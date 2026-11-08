@@ -1,0 +1,165 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="usecase" name="Use Case Diagram">
+    <mxGraphModel dx="1792" dy="898" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=16;spacingTop=8;" value="Web Design Company Management System" vertex="1">
+          <mxGeometry height="880" width="760" x="260" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="aVisitor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;fontSize=14;" value="Visitor" vertex="1">
+          <mxGeometry height="60" width="30" x="100" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="aCustomer" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;fontSize=14;" value="Customer" vertex="1">
+          <mxGeometry height="60" width="30" x="100" y="595" as="geometry" />
+        </mxCell>
+        <mxCell id="aAdmin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;fontSize=14;" value="Admin" vertex="1">
+          <mxGeometry height="60" width="30" x="1090" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="aTeam" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;fontSize=14;" value="Team Member" vertex="1">
+          <mxGeometry height="60" width="30" x="1090" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="ucViewServices" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="View services" vertex="1">
+          <mxGeometry height="46" width="210" x="290" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ucViewPortfolio" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="View portfolio" vertex="1">
+          <mxGeometry height="46" width="210" x="290" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="ucRegister" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Register" vertex="1">
+          <mxGeometry height="40" width="190" x="330" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="ucPlaceOrder" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Place order" vertex="1">
+          <mxGeometry height="40" width="190" x="410" y="301" as="geometry" />
+        </mxCell>
+        <mxCell id="ucAIAssist" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;" value="Get AI help&lt;br&gt;with order" vertex="1">
+          <mxGeometry height="46" width="150" x="525" y="214" as="geometry" />
+        </mxCell>
+        <mxCell id="ucAcceptProposal" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;" value="Accept proposal&lt;br&gt;(price &amp;amp; deadline)" vertex="1">
+          <mxGeometry height="78" width="170" x="440" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="ucTrack" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Track progress" vertex="1">
+          <mxGeometry height="60" width="190" x="440" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="ucReviewPreview" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="Review preview&lt;br&gt;(approve /&amp;nbsp;&lt;div&gt;request revision)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="180" x="410" y="508" as="geometry" />
+        </mxCell>
+        <mxCell id="ucReceive" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Receive delivery" vertex="1">
+          <mxGeometry height="46" width="210" x="330" y="699" as="geometry" />
+        </mxCell>
+        <mxCell id="ucPayment" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="Make payment&lt;br&gt;(30% advance / 70% final)" vertex="1">
+          <mxGeometry height="46" width="210" x="290" y="778" as="geometry" />
+        </mxCell>
+        <mxCell id="ucLogin" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Login / Logout" vertex="1">
+          <mxGeometry height="46" width="200" x="510" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="ucReviewOrder" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="Review order&lt;div&gt;&amp;nbsp;(approve/reject,&lt;br&gt;set price &amp;amp; deadline)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="190" x="820" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="ucManageTeam" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Manage team members" vertex="1">
+          <mxGeometry height="60" width="190" x="740" y="167" as="geometry" />
+        </mxCell>
+        <mxCell id="ucCreateProject" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Create project &amp;amp; tasks" vertex="1">
+          <mxGeometry height="46" width="190" x="680" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="ucAssign" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Assign tasks" vertex="1">
+          <mxGeometry height="46" width="190" x="630" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="ucReviewWork" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="Monitor &amp;amp;&amp;nbsp;&lt;div&gt;review work&lt;br&gt;(approve /&lt;div&gt;&amp;nbsp;request correction)&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78" width="190" x="620" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="ucSendPreview" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Send preview to customer" vertex="1">
+          <mxGeometry height="46" width="210" x="640" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="ucDeliver" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Deliver project" vertex="1">
+          <mxGeometry height="60" width="210" x="630" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="ucPortfolio" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;" value="Add to portfolio&lt;br&gt;(optional)" vertex="1">
+          <mxGeometry height="46" width="210" x="640" y="557" as="geometry" />
+        </mxCell>
+        <mxCell id="ucViewTasks" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="View assigned tasks" vertex="1">
+          <mxGeometry height="46" width="210" x="730" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="ucUpdateProgress" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Update progress" vertex="1">
+          <mxGeometry height="46" width="210" x="720" y="778" as="geometry" />
+        </mxCell>
+        <mxCell id="ucSubmit" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;" value="Submit work (note + link)" vertex="1">
+          <mxGeometry height="46" width="210" x="740" y="856" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="aVisitor" style="endArrow=none;html=1;strokeColor=#000000;" target="ucViewServices">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="aVisitor" style="endArrow=none;html=1;strokeColor=#000000;" target="ucViewPortfolio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucRegister">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucPlaceOrder">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAIExtend" edge="1" parent="1" source="ucAIAssist" style="endArrow=open;endSize=10;dashed=1;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;labelBackgroundColor=#ffffff;" target="ucPlaceOrder" value="«extend»">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="38" y="-4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucAcceptProposal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucTrack">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucReviewPreview">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucLogin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucReceive">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="aCustomer" style="endArrow=none;html=1;strokeColor=#000000;" target="ucPayment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucReviewOrder">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucManageTeam">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucCreateProject">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucAssign">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucReviewWork">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucSendPreview">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucDeliver">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucPortfolio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" edge="1" parent="1" source="aAdmin" style="endArrow=none;html=1;strokeColor=#000000;" target="ucLogin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" edge="1" parent="1" source="aTeam" style="endArrow=none;html=1;strokeColor=#000000;" target="ucViewTasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e31" edge="1" parent="1" source="aTeam" style="endArrow=none;html=1;strokeColor=#000000;" target="ucUpdateProgress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32" edge="1" parent="1" source="aTeam" style="endArrow=none;html=1;strokeColor=#000000;" target="ucSubmit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" edge="1" parent="1" source="aTeam" style="endArrow=none;html=1;strokeColor=#000000;" target="ucLogin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
