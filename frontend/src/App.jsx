@@ -10,6 +10,7 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import CustomerDashboard from './pages/customer/CustomerDashboard'
 import MyOrders from './pages/customer/MyOrders'
+import OrderDetail from './pages/customer/OrderDetail'
 import PlaceOrder from './pages/customer/PlaceOrder'
 import Contact from './pages/public/Contact'
 import Home from './pages/public/Home'
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/customer" element={<CustomerDashboard />} />
           <Route path="/customer/orders/new" element={<PlaceOrder />} />
           <Route path="/customer/orders" element={<MyOrders />} />
+          <Route path="/customer/orders/:id" element={<OrderDetail />} />
           <Route path="/customer/profile" element={<Placeholder title="Profile" />} />
         </Route>
       </Route>

@@ -25,10 +25,13 @@ class AuthController extends Controller
         // Only validated fields are used. The role is always "customer":
         // nobody can make themselves an admin by sending role=admin.
         $user = User::create([
-            ...$request->validated(),
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'password' => $request->password, // hashed automatically (see casts() in User)
             'role' => User::ROLE_CUSTOMER,
             'status' => 'active',
-        ]); // the password is hashed automatically (see casts() in User)
+        ]);
 
         $token = $user->createToken('web')->plainTextToken;
 

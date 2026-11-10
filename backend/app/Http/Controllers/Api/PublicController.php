@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PortfolioItem;
 use App\Models\Service;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Data for the public website. No login is needed for these routes.
@@ -26,19 +27,26 @@ class PublicController extends Controller
      * GET /api/portfolio — finished projects the customer allowed us to show.
      * Optional ?limit=3 is used by the Home page ("Recent work").
      */
-    public function portfolio(): JsonResponse
+    public function portfolio(Request $request): JsonResponse
     {
-        $limit = min((int) request('limit', 50), 50);
+        // How many items to send: what the page asked for, but never more than 50.
+        $limit = (int) $request->input('limit', 50);
+        if ($limit < 1 || $limit > 50) {
+            $limit = 50;
+        }
 
-        $items = PortfolioItem::with('order.service:id,name')
-            // Business rule: only approved projects with the customer's permission.
-            ->whereHas('order', fn ($q) => $q
-                ->where('status', 'Completed')
-                ->where('portfolio_permission', true))
-            ->latest('published_at')
+        // Business rule 8.3: only Completed orders where the customer gave permission.
+        $items = PortfolioItem::whereHas('order', function ($query) {
+            $query->where('status', 'Completed');
+            $query->where('portfolio_permission', true);
+        })
+            ->orderBy('published_at', 'desc')
             ->limit($limit)
-            ->get()
-            ->map(fn (PortfolioItem $item) => [
+            ->get();
+
+        $result = [];
+        foreach ($items as $item) {
+            $result[] = [
                 'id' => $item->id,
                 'title' => $item->title,
                 'description' => $item->description,
@@ -46,8 +54,9 @@ class PublicController extends Controller
                 'image_url' => asset($item->image), // full URL the browser can load
                 'live_link' => $item->live_link,
                 'published_at' => $item->published_at->toDateString(),
-            ]);
+            ];
+        }
 
-        return response()->json(['data' => $items]);
+        return response()->json(['data' => $result]);
     }
 }
