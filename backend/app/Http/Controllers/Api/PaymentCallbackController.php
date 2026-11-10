@@ -11,93 +11,151 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * SSLCOMMERZ sends the customer's browser here after the payment page (POST with tran_id, val_id...).
- * There is no login token on these requests, so we trust nothing from the browser:
- * the payment is confirmed only by asking SSLCOMMERZ directly (validate()).
+ * SSLCOMMERZ sends the customer's browser here after the payment page (POST with tran_id, val_id ...).
+ * These requests have no login token, so we trust nothing from the browser:
+ * a payment is confirmed only by asking SSLCOMMERZ directly (validate()).
  * At the end the customer is sent back to the React "My Orders" page with ?payment=...
+ *
+ *   success()  POST /api/payment/sslcommerz/success
+ *   fail()     POST /api/payment/sslcommerz/fail
+ *   cancel()   POST /api/payment/sslcommerz/cancel
  */
 class PaymentCallbackController extends Controller
 {
-    /** POST /api/payment/sslcommerz/success */
+    /** The customer paid (says the browser). We check it with SSLCOMMERZ before believing it. */
     public function success(Request $request, SslCommerzService $gateway): RedirectResponse
     {
-        $payment = Payment::where('transaction_id', (string) $request->input('tran_id'))->first();
+        // 1. Find our payment by its transaction ID.
+        $payment = Payment::where('transaction_id', $request->input('tran_id'))->first();
         if (! $payment) {
-            return $this->backToApp('failed');
+            return $this->backToApp('failed', null);
         }
 
-        // Already confirmed earlier (e.g. the page was refreshed): do nothing twice.
-        if ($payment->status === Payment::PAID) {
+        // 2. Already confirmed earlier (e.g. the page was refreshed): do nothing twice.
+        if ($payment->status == Payment::PAID) {
             return $this->backToApp('success', $payment->order_id);
         }
 
-        $answer = $request->filled('val_id') ? $gateway->validate((string) $request->input('val_id')) : null;
+        // 3. Ask SSLCOMMERZ: is this payment really VALID?
+        $answer = null;
+        if ($request->input('val_id')) {
+            $answer = $gateway->validate($request->input('val_id'));
+        }
 
-        // The gateway must say VALID, for THIS transaction, THIS amount, in BDT.
-        $isGenuine = $answer
-            && ($answer['tran_id'] ?? null) === $payment->transaction_id
-            && abs((float) ($answer['amount'] ?? 0) - (float) $payment->amount) < 0.01
-            && ($answer['currency'] ?? null) === 'BDT';
-
-        if (! $isGenuine) {
-            $payment->update(['status' => Payment::FAILED, 'gateway_response' => $answer ?? $request->except('val_id')]);
+        // 4. It must be VALID, for THIS transaction, for THIS amount, in BDT.
+        if (! $this->isGenuine($answer, $payment)) {
+            $payment->status = Payment::FAILED;
+            $payment->gateway_response = $answer;
+            $payment->save();
 
             return $this->backToApp('failed', $payment->order_id);
         }
 
-        // Payment and order change together, or not at all (database transaction).
-        DB::transaction(function () use ($payment, $answer) {
-            // lockForUpdate: if two "success" calls arrive at the same moment, the second one waits,
-            // then sees Paid and stops, so the order is never updated twice.
-            $payment = Payment::lockForUpdate()->find($payment->id);
-            if ($payment->status === Payment::PAID) {
-                return;
-            }
-
-            $payment->update([
-                'status' => Payment::PAID,
-                'paid_at' => now(),
-                'gateway_response' => $answer,
-            ]);
-
-            // Business rule 8.2: work begins only after a successful 30% advance.
-            if ($payment->type === Payment::TYPE_ADVANCE && $payment->order->status === Order::ACCEPTED) {
-                $payment->order->update(['status' => Order::ADVANCE_PAID]);
-            }
-        });
+        // 5. Mark the payment Paid and the order Advance Paid together (database transaction).
+        $this->markPaid($payment, $answer);
 
         return $this->backToApp('success', $payment->order_id);
     }
 
-    /** POST /api/payment/sslcommerz/fail — the payment did not go through. */
+    /** The payment did not go through. */
     public function fail(Request $request): RedirectResponse
     {
-        return $this->closePending($request, 'failed');
+        $orderId = $this->closePendingPayment($request);
+
+        return $this->backToApp('failed', $orderId);
     }
 
-    /** POST /api/payment/sslcommerz/cancel — the customer pressed Cancel on the payment page. */
+    /** The customer pressed Cancel on the payment page. */
     public function cancel(Request $request): RedirectResponse
     {
-        return $this->closePending($request, 'cancelled');
+        $orderId = $this->closePendingPayment($request);
+
+        return $this->backToApp('cancelled', $orderId);
     }
 
-    /** Marks a still-Pending payment as Failed and sends the customer back. */
-    private function closePending(Request $request, string $result): RedirectResponse
-    {
-        $payment = Payment::where('transaction_id', (string) $request->input('tran_id'))->first();
+    // ---------------------------------------------------------------------
+    // Helper methods (used only inside this controller)
+    // ---------------------------------------------------------------------
 
-        if ($payment && $payment->status === Payment::PENDING) {
-            $payment->update(['status' => Payment::FAILED, 'gateway_response' => $request->all()]);
+    /** True only if SSLCOMMERZ's answer matches our payment exactly. */
+    private function isGenuine(?array $answer, Payment $payment): bool
+    {
+        if (! $answer) {
+            return false;
+        }
+        if (($answer['tran_id'] ?? null) != $payment->transaction_id) {
+            return false;
+        }
+        if (($answer['currency'] ?? null) != 'BDT') {
+            return false;
+        }
+        // Compare money with a small tolerance (3000 and "3000.00" are the same).
+        if (abs(($answer['amount'] ?? 0) - $payment->amount) > 0.01) {
+            return false;
         }
 
-        return $this->backToApp($result, $payment?->order_id);
+        return true;
     }
 
-    /** Redirect to the React app, e.g. http://localhost:5173/customer/orders?payment=success&order=5 */
-    private function backToApp(string $result, ?int $orderId = null): RedirectResponse
+    /**
+     * Payment -> Paid and order -> Advance Paid, both or neither.
+     * DB::beginTransaction() ... DB::commit(): if anything fails in between, DB::rollBack() undoes it all.
+     */
+    private function markPaid(Payment $payment, array $answer): void
     {
-        $query = http_build_query(array_filter(['payment' => $result, 'order' => $orderId]));
+        DB::beginTransaction();
 
-        return redirect()->away(rtrim(config('services.frontend_url'), '/').'/customer/orders?'.$query);
+        try {
+            // lockForUpdate: if two "success" calls arrive at the same moment, the second one waits
+            // here, then sees "Paid" and stops, so nothing is updated twice.
+            $payment = Payment::where('id', $payment->id)->lockForUpdate()->first();
+
+            if ($payment->status != Payment::PAID) {
+                $payment->status = Payment::PAID;
+                $payment->paid_at = now();
+                $payment->gateway_response = $answer;
+                $payment->save();
+
+                // Business rule 8.2: work begins only after a successful 30% advance.
+                $order = $payment->order;
+                if ($payment->type == Payment::TYPE_ADVANCE && $order->status == Order::ACCEPTED) {
+                    $order->status = Order::ADVANCE_PAID;
+                    $order->save();
+                }
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    /** Marks a still-Pending payment as Failed. Returns its order id (or null). */
+    private function closePendingPayment(Request $request): ?int
+    {
+        $payment = Payment::where('transaction_id', $request->input('tran_id'))->first();
+        if (! $payment) {
+            return null;
+        }
+
+        if ($payment->status == Payment::PENDING) {
+            $payment->status = Payment::FAILED;
+            $payment->gateway_response = $request->all();
+            $payment->save();
+        }
+
+        return $payment->order_id;
+    }
+
+    /** Sends the browser to the React app, e.g. http://localhost:5173/customer/orders?payment=success&order=5 */
+    private function backToApp(string $result, ?int $orderId): RedirectResponse
+    {
+        $url = config('services.frontend_url').'/customer/orders?payment='.$result;
+        if ($orderId) {
+            $url = $url.'&order='.$orderId;
+        }
+
+        return redirect()->away($url);
     }
 }

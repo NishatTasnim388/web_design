@@ -38,6 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:customer')->prefix('customer')->group(function () {
         Route::get('/orders', [CustomerOrderController::class, 'index']);
         Route::post('/orders', [CustomerOrderController::class, 'store']);
+        Route::get('/orders/{order}', [CustomerOrderController::class, 'show']);
         Route::post('/orders/{order}/accept', [CustomerOrderController::class, 'accept']);
         Route::post('/orders/{order}/decline', [CustomerOrderController::class, 'decline']);
         Route::post('/orders/{order}/pay-advance', [CustomerPaymentController::class, 'advance']);
