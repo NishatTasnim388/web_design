@@ -62,7 +62,12 @@ export default function PublicLayout() {
       <footer className="bg-gray-800 py-8 text-sm text-gray-300">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 md:flex-row md:justify-between">
           <p>© {new Date().getFullYear()} {company.name}. All rights reserved.</p>
-          <p>{company.phone} · {company.email}</p>
+          <p>
+            {company.phone} · {company.email}
+            {/* Kept small in the footer: visitors do not need it, the admin knows where it is. */}
+            {' · '}
+            <Link to="/admin/login" className="text-gray-400 hover:text-white hover:underline">Admin Login</Link>
+          </p>
         </div>
       </footer>
     </div>

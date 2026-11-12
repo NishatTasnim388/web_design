@@ -20,8 +20,15 @@ export default function ProtectedRoute({ roles }) {
   // Still checking the saved token with GET /me: wait instead of redirecting too early.
   if (loading) return <p className="p-8 text-gray-500">Loading...</p>
 
+  // Not logged in: admin pages go to the Admin Login page, all other pages to the normal Login page.
   // "from" keeps the full address, e.g. /customer/orders/new?service=2, so the chosen service is not lost.
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  if (!user) {
+    let loginPage = '/login'
+    if (location.pathname.startsWith('/admin')) {
+      loginPage = '/admin/login'
+    }
+    return <Navigate to={loginPage} replace state={{ from: location.pathname + location.search }} />
+  }
 
   if (roles && !roles.includes(user.role)) return <Navigate to={homePathFor(user)} replace />
 

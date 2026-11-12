@@ -33,6 +33,7 @@ export default function App() {
 
       {/* Login and Register have their own full-page design */}
       <Route path="/login" element={<Login />} />
+      <Route path="/admin/login" element={<Login adminOnly />} />
       <Route path="/register" element={<Register />} />
 
       {/* 2. Customer area: only role "customer" */}
