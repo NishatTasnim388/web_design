@@ -24,8 +24,13 @@ export default function AuthProvider({ children }) {
     return data.user
   }
 
-  async function login(email, password) {
-    const res = await api.post('/login', { email, password })
+  // adminOnly = true is used by the Admin Login page: the server then lets only the admin in.
+  async function login(email, password, adminOnly) {
+    let url = '/login'
+    if (adminOnly) {
+      url = '/admin/login'
+    }
+    const res = await api.post(url, { email, password })
     return saveSession(res.data)
   }
 

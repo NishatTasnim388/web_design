@@ -27,6 +27,7 @@ Route::prefix('payment/sslcommerz')->group(function () {
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/admin/login', [AuthController::class, 'adminLogin']); // Admin Login page: admin only
 });
 
 // Logged in: a valid Sanctum token is required.
