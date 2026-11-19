@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\PortfolioItem;
+use App\Models\Service;
+use Illuminate\View\View;
+
+/**
+ * The public website. No login is needed for these pages.
+ * Each method gets data from the database and gives it to a Blade page (view).
+ *
+ *   home()       GET /            Home page
+ *   services()   GET /services    all services
+ *   portfolio()  GET /portfolio   all finished projects
+ *   contact()    GET /contact     company details
+ */
+class PageController extends Controller
+{
+    public function home(): View
+    {
+        $services = $this->activeServices();
+        $portfolio = $this->portfolioItems(3); // only the latest 3 for "Recent Work"
+
+        // The 4 steps in "How it works": [title, text]
+        $steps = [
+            ['Place an order', 'Tell us what website you need.'],
+            ['Get an offer', 'We send you a price and a deadline.'],
+            ['Pay 30% advance', 'Our team starts working on your website.'],
+            ['Review and receive', 'Approve the preview, pay the rest and get your website.'],
+        ];
+
+        // view('pages.home', [...]) opens resources/views/pages/home.blade.php
+        // and gives it these variables: $services, $portfolio, $steps.
+        return view('pages.home', [
+            'services' => $services,
+            'portfolio' => $portfolio,
+            'steps' => $steps,
+        ]);
+    }
+
+    public function services(): View
+    {
+        return view('pages.services', [
+            'services' => $this->activeServices(),
+        ]);
+    }
+
+    public function portfolio(): View
+    {
+        return view('pages.portfolio', [
+            'portfolio' => $this->portfolioItems(50),
+        ]);
+    }
+
+    public function contact(): View
+    {
+        // The details come from config/company.php, so the page needs no data from here.
+        return view('pages.contact');
+    }
+
+    // ---------------------------------------------------------------------
+    // Helper methods (used only inside this controller)
+    // ---------------------------------------------------------------------
+
+    /** Services the admin has not hidden, oldest first. */
+    private function activeServices()
+    {
+        return Service::where('is_active', true)
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Finished projects, newest first.
+     * Business rule 8.3: only Completed orders whose customer gave permission.
+     */
+    private function portfolioItems(int $limit)
+    {
+        return PortfolioItem::with('order.service')
+            ->whereHas('order', function ($query) {
+                $query->where('status', 'Completed');
+                $query->where('portfolio_permission', true);
+            })
+            ->orderBy('published_at', 'desc')
+            ->limit($limit)
+            ->get();
+    }
+}

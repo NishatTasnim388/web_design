@@ -42,7 +42,4 @@ return [
         'sandbox' => env('SSLCZ_SANDBOX', true), // true = test mode, no real money
     ],
 
-    // Where the React app runs; the payment callbacks send the customer back here.
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
-
 ];

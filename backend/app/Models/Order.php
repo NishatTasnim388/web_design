@@ -34,6 +34,34 @@ class Order extends Model
 
     public const ADVANCE_PERCENT = 30;
 
+    /** Tailwind colours for the small status label on the pages. */
+    public const STATUS_COLORS = [
+        self::PENDING => 'bg-yellow-100 text-yellow-800',
+        self::OFFERED => 'bg-blue-100 text-blue-800',
+        self::ACCEPTED => 'bg-indigo-100 text-indigo-800',
+        self::ADVANCE_PAID => 'bg-purple-100 text-purple-800',
+        self::PREVIEW_SENT => 'bg-cyan-100 text-cyan-800',
+        self::PREVIEW_APPROVED => 'bg-teal-100 text-teal-800',
+        self::FULLY_PAID => 'bg-emerald-100 text-emerald-800',
+        self::COMPLETED => 'bg-green-100 text-green-800',
+        self::REJECTED => 'bg-red-100 text-red-800',
+        self::CANCELLED => 'bg-gray-200 text-gray-700',
+    ];
+
+    /** What happens next, in the customer's words. */
+    public const NEXT_STEPS = [
+        self::PENDING => 'We are reviewing your order. You will get a price and deadline soon.',
+        self::OFFERED => 'We sent a price and deadline. Please check and accept the offer.',
+        self::ACCEPTED => 'Offer accepted. Please pay the 30% advance to start the work.',
+        self::ADVANCE_PAID => 'Advance received. Our team is working on your website.',
+        self::PREVIEW_SENT => 'A preview is ready. Please review it and approve or ask for changes.',
+        self::PREVIEW_APPROVED => 'Preview approved. Please pay the remaining 70%.',
+        self::FULLY_PAID => 'Payment complete. We are preparing the final delivery.',
+        self::COMPLETED => 'Your website has been delivered.',
+        self::REJECTED => 'We could not take this order.',
+        self::CANCELLED => 'This order was cancelled.',
+    ];
+
     protected $fillable = [
         'customer_id', 'service_id', 'requirements', 'reference_links', 'budget_idea',
         'price', 'deadline', 'status', 'rejection_reason', 'preview_link',
@@ -59,6 +87,18 @@ class Order extends Model
     public function finalAmount(): float
     {
         return round($this->price - $this->advanceAmount(), 2);
+    }
+
+    /** Colour classes for this order's status label, e.g. "bg-yellow-100 text-yellow-800". */
+    public function statusColor(): string
+    {
+        return self::STATUS_COLORS[$this->status];
+    }
+
+    /** The "what happens next" sentence for this order's status. */
+    public function nextStep(): string
+    {
+        return self::NEXT_STEPS[$this->status];
     }
 
     public function customer(): BelongsTo

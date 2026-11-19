@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 
 /**
  * One User class for all three roles (Party/Role pattern):
@@ -16,7 +15,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
     public const ROLE_CUSTOMER = 'customer';
     public const ROLE_ADMIN = 'admin';
@@ -63,6 +62,19 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    /** The user's own start page after login: /admin, /team or /customer. */
+    public function homePath(): string
+    {
+        if ($this->isAdmin()) {
+            return '/admin';
+        }
+        if ($this->isTeamMember()) {
+            return '/team';
+        }
+
+        return '/customer';
     }
 
     /** Orders placed by this user (customer). */
