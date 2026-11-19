@@ -13,7 +13,7 @@ class StoreOrderRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // The route already allows only logged-in customers (auth:sanctum + role:customer).
+        // The route already allows only logged-in customers (auth + role:customer).
         return true;
     }
 

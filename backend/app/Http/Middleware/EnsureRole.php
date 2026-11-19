@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Role-based access control.
  *
  * Used on routes like:  ->middleware('role:admin')  or  ->middleware('role:admin,team_member')
- * If the logged-in user's role is not in the list, the request is stopped with 403 Forbidden.
+ * If the logged-in user's role is not in the list, the user is sent to his or her own start page
+ * (for example a customer who opens /admin goes to /customer).
  */
 class EnsureRole
 {
@@ -19,7 +20,11 @@ class EnsureRole
         $user = $request->user();
 
         if (! $user || ! in_array($user->role, $roles, true)) {
-            return response()->json(['message' => 'You are not allowed to do this.'], 403);
+            if ($user) {
+                return redirect($user->homePath());
+            }
+
+            return redirect()->route('login');
         }
 
         return $next($request);
