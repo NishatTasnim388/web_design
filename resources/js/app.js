@@ -1,13 +1,17 @@
 // Small JavaScript for all pages. Most of the work is done by Laravel on the server.
 
-// Mobile menu: the "Menu" button shows or hides the menu links.
+// Mobile menu: the menu button (id="menu-button") and any close button (data-menu-toggle)
+// show or hide the menu links (id="menu-links").
 document.addEventListener('DOMContentLoaded', function () {
-    const button = document.getElementById('menu-button');
     const menu = document.getElementById('menu-links');
+    const buttons = document.querySelectorAll('#menu-button, [data-menu-toggle]');
 
-    if (button && menu) {
-        button.addEventListener('click', function () {
-            menu.classList.toggle('hidden');
+    if (menu) {
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                menu.classList.toggle('hidden');
+                menu.classList.toggle('flex');
+            });
         });
     }
 });
@@ -25,8 +29,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 const final = price - advance;
                 preview.textContent = 'Customer pays ' + advance.toLocaleString('en-US') + ' BDT advance (30%) and '
                     + final.toLocaleString('en-US') + ' BDT at the end (70%).';
+                preview.classList.remove('hidden');
             } else {
                 preview.textContent = '';
+                preview.classList.add('hidden');
             }
         }
 

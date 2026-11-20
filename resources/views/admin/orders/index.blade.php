@@ -7,70 +7,110 @@
 @section('title', 'Orders')
 
 @section('content')
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">Orders</h1>
-            <p class="text-gray-600">Review new orders and follow every order's progress.</p>
+            <h1 class="page-title">Orders</h1>
+            <p class="page-subtitle">Review new orders and follow every order's progress.</p>
         </div>
 
         {{-- Status filter: a GET form, so the choice goes into the address (?status=Pending).
              onchange="this.form.submit()" sends the form as soon as a status is chosen. --}}
-        <form method="GET" action="{{ route('admin.orders.index') }}">
-            <label class="text-sm text-gray-700">
-                Status
-                <select name="status" onchange="this.form.submit()" class="ml-1 rounded-md border border-gray-300 bg-white px-3 py-2">
-                    <option value="">All orders</option>
-                    @foreach ($statuses as $s)
-                        <option value="{{ $s }}" @selected($status == $s)>{{ $s }}</option>
-                    @endforeach
-                </select>
-            </label>
+        <form method="GET" action="{{ route('admin.orders.index') }}" class="flex items-center gap-2">
+            <label for="status" class="text-sm font-medium text-gray-600">Status</label>
+            <select id="status" name="status" onchange="this.form.submit()" class="form-field w-auto border-gray-300 py-2">
+                <option value="">All orders</option>
+                @foreach ($statuses as $s)
+                    <option value="{{ $s }}" @selected($status == $s)>{{ $s }}</option>
+                @endforeach
+            </select>
         </form>
     </div>
 
+    {{-- Quick filter buttons for the most used statuses --}}
+    <div class="mb-6 flex flex-wrap gap-2">
+        @foreach (['' => 'All', 'Pending' => 'New', 'Offered' => 'Offered', 'Accepted' => 'Accepted', 'Advance Paid' => 'Advance Paid', 'Completed' => 'Completed'] as $value => $label)
+            @if ($status == $value)
+                <a href="{{ route('admin.orders.index', $value ? ['status' => $value] : []) }}" class="rounded-full bg-gray-900 px-3.5 py-1.5 text-sm font-medium text-white">{{ $label }}</a>
+            @else
+                <a href="{{ route('admin.orders.index', $value ? ['status' => $value] : []) }}" class="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-600 hover:border-gray-300 hover:text-gray-900">{{ $label }}</a>
+            @endif
+        @endforeach
+    </div>
+
     @if ($orders->isEmpty())
-        <p class="py-8 text-center text-gray-500">No orders found.</p>
+        <div class="card px-6 py-16 text-center">
+            <x-icon name="inbox" class="mx-auto h-10 w-10 text-gray-300" />
+            <p class="mt-3 text-gray-500">No orders found.</p>
+        </div>
     @else
-        {{-- overflow-x-auto: on a phone the table scrolls sideways inside the box, not the whole page --}}
-        <div class="overflow-x-auto rounded-lg bg-white shadow-sm">
-            <table class="w-full min-w-[640px] text-left text-sm">
-                <thead class="border-b bg-gray-50 text-gray-600">
-                    <tr>
-                        <th class="px-4 py-3">Order</th>
-                        <th class="px-4 py-3">Customer</th>
-                        <th class="px-4 py-3">Service</th>
-                        <th class="px-4 py-3">Price</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($orders as $order)
-                        <tr class="border-b last:border-0 hover:bg-gray-50">
-                            <td class="px-4 py-3">
-                                #{{ $order->id }}
-                                <span class="block text-xs text-gray-500">{{ $order->created_at->format('Y-m-d') }}</span>
-                            </td>
-                            <td class="px-4 py-3">{{ $order->customer->name }}</td>
-                            <td class="px-4 py-3">{{ $order->service->name }}</td>
-                            <td class="px-4 py-3">
-                                @if ($order->price)
-                                    {{ number_format($order->price) }} BDT
-                                @else
-                                    -
-                                @endif
-                            </td>
-                            <td class="px-4 py-3"><x-status-badge :order="$order" /></td>
-                            <td class="px-4 py-3 text-right">
-                                {{-- A Pending order needs a review; the others can only be viewed --}}
-                                <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-blue-600 hover:underline">
-                                    {{ $order->status == 'Pending' ? 'Review' : 'View' }}
-                                </a>
-                            </td>
+        {{-- On a phone: one card per order (md:hidden). The table is shown from "md" screens up. --}}
+        <div class="space-y-3 md:hidden">
+            @foreach ($orders as $order)
+                <a href="{{ route('admin.orders.show', $order) }}" class="card block p-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs text-gray-400">#{{ $order->id }} · {{ $order->created_at->format('d M Y') }}</p>
+                            <p class="mt-0.5 truncate font-semibold text-gray-900">{{ $order->customer->name }}</p>
+                            <p class="truncate text-sm text-gray-500">{{ $order->service->name }}</p>
+                        </div>
+                        <x-status-badge :order="$order" />
+                    </div>
+                    <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm">
+                        <span class="font-medium text-gray-900">{{ $order->price ? number_format($order->price) . ' BDT' : 'No price yet' }}</span>
+                        <span class="inline-flex items-center gap-1 font-semibold text-brand-600">
+                            {{ $order->status == 'Pending' ? 'Review' : 'View' }} <x-icon name="arrow-right" class="h-4 w-4" />
+                        </span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+
+        <div class="card hidden overflow-hidden md:block">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[720px] text-left text-sm">
+                    <thead class="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                        <tr>
+                            <th class="px-6 py-3 font-medium">Order</th>
+                            <th class="px-6 py-3 font-medium">Customer</th>
+                            <th class="px-6 py-3 font-medium">Service</th>
+                            <th class="px-6 py-3 font-medium">Price</th>
+                            <th class="px-6 py-3 font-medium">Status</th>
+                            <th class="px-6 py-3"></th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach ($orders as $order)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4">
+                                    <span class="font-semibold text-gray-900">#{{ $order->id }}</span>
+                                    <span class="block text-xs text-gray-400">{{ $order->created_at->format('d M Y') }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="font-medium text-gray-900">{{ $order->customer->name }}</span>
+                                    <span class="block text-xs text-gray-400">{{ $order->customer->email }}</span>
+                                </td>
+                                <td class="px-6 py-4 text-gray-600">{{ $order->service->name }}</td>
+                                <td class="px-6 py-4 font-medium text-gray-900">
+                                    @if ($order->price)
+                                        {{ number_format($order->price) }} BDT
+                                    @else
+                                        <span class="text-gray-400">-</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4"><x-status-badge :order="$order" /></td>
+                                <td class="px-6 py-4 text-right">
+                                    {{-- A Pending order needs a review; the others can only be viewed --}}
+                                    @if ($order->status == 'Pending')
+                                        <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-primary px-3 py-1.5 text-xs">Review</a>
+                                    @else
+                                        <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-outline px-3 py-1.5 text-xs">View</a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     @endif
 @endsection

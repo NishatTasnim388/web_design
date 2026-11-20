@@ -8,82 +8,113 @@
 @section('title', 'Order #' . $order->id)
 
 @section('content')
-    <div class="mx-auto max-w-3xl">
-        <a href="{{ route('admin.orders.index') }}" class="text-sm text-blue-600 hover:underline">← All orders</a>
+    <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-900">
+        <x-icon name="arrow-left" class="h-4 w-4" /> All orders
+    </a>
 
-        <div class="my-4 flex flex-wrap items-center justify-between gap-2">
-            <h1 class="text-2xl font-bold text-gray-800">Order #{{ $order->id }}</h1>
-            <x-status-badge :order="$order" />
+    <div class="mb-6 mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="page-title">Order #{{ $order->id }}</h1>
+            <p class="page-subtitle">{{ $order->service->name }} · placed {{ $order->created_at->format('d M Y') }}</p>
+        </div>
+        <x-status-badge :order="$order" />
+    </div>
+
+    <div class="card mb-6 p-6">
+        <x-order-progress :order="$order" />
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+
+        {{-- 1. Order details --}}
+        <div class="card min-w-0 p-6 lg:col-span-2">
+            <h2 class="font-semibold text-gray-900">Requirements</h2>
+            <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirements }}</p>
+
+            @if ($order->reference_links)
+                <h3 class="mt-6 text-sm font-semibold text-gray-900">Reference links</h3>
+                <p class="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{{ $order->reference_links }}</p>
+            @endif
+
+            @if ($order->rejection_reason)
+                <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                    <strong>Rejection reason:</strong> {{ $order->rejection_reason }}
+                </div>
+            @endif
         </div>
 
-        {{-- 1. Order and customer details --}}
-        <div class="mb-6 rounded-lg bg-white p-6 shadow-sm">
-            <dl class="grid gap-4 sm:grid-cols-2">
-                <x-info-item label="Service" :value="$order->service->name" />
-                <x-info-item label="Placed on" :value="$order->created_at->format('Y-m-d')" />
-                <x-info-item label="Customer" :value="$order->customer->name" />
-                <x-info-item label="Contact" :value="$order->customer->email . ' · ' . $order->customer->phone" />
+        {{-- 2. Customer and offer --}}
+        <div class="card h-fit p-6">
+            <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700">
+                    {{ strtoupper(substr($order->customer->name, 0, 1)) }}
+                </span>
+                <div class="min-w-0">
+                    <p class="truncate font-semibold text-gray-900">{{ $order->customer->name }}</p>
+                    <p class="text-sm text-gray-500">Customer</p>
+                </div>
+            </div>
+            <ul class="mt-5 space-y-2 text-sm text-gray-600">
+                <li class="flex items-center gap-2"><x-icon name="mail" class="h-4 w-4 text-gray-400" /> <span class="truncate">{{ $order->customer->email }}</span></li>
+                <li class="flex items-center gap-2"><x-icon name="phone" class="h-4 w-4 text-gray-400" /> {{ $order->customer->phone }}</li>
+            </ul>
+
+            <dl class="mt-6 space-y-5 border-t border-gray-100 pt-6">
                 <x-info-item label="Budget idea" :value="$order->budget_idea ?: '-'" />
                 @if ($order->price)
-                    <x-info-item label="Price / Deadline" :value="number_format($order->price) . ' BDT · ' . $order->deadline->format('Y-m-d')" />
+                    <x-info-item label="Price" :value="number_format($order->price) . ' BDT'" />
+                    <x-info-item label="Deadline" :value="$order->deadline->format('d M Y')" />
                 @endif
             </dl>
-
-            <div class="mt-5">
-                <h3 class="mb-1 text-sm text-gray-500">Requirements</h3>
-                <p class="whitespace-pre-line text-gray-800">{{ $order->requirements }}</p>
-            </div>
-            @if ($order->reference_links)
-                <div class="mt-5">
-                    <h3 class="mb-1 text-sm text-gray-500">Reference links</h3>
-                    <p class="whitespace-pre-line text-gray-800">{{ $order->reference_links }}</p>
-                </div>
-            @endif
-            @if ($order->rejection_reason)
-                <div class="mt-5">
-                    <h3 class="mb-1 text-sm text-gray-500">Rejection reason</h3>
-                    <p class="whitespace-pre-line text-gray-800">{{ $order->rejection_reason }}</p>
-                </div>
-            @endif
         </div>
+    </div>
 
-        {{-- 2. The review forms: only while the order is Pending (same rule as the controller) --}}
-        @if ($order->status == 'Pending')
-            <div class="grid gap-6 md:grid-cols-2">
+    {{-- 3. The review forms: only while the order is Pending (same rule as the controller) --}}
+    @if ($order->status == 'Pending')
+        <h2 class="mb-4 mt-10 text-lg font-semibold text-gray-900">Review this order</h2>
+        <div class="grid gap-6 lg:grid-cols-2">
 
-                {{-- Approve: price + deadline --}}
-                <div class="rounded-lg bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-lg font-semibold text-gray-800">Approve and send an offer</h2>
-                    <form method="POST" action="{{ route('admin.orders.approve', $order) }}" novalidate>
-                        @csrf
-                        <x-form-input label="Price (BDT)" name="price" type="number" min="1" />
+            {{-- Approve: price + deadline --}}
+            <div class="card border-t-4 border-t-brand-500 p-6">
+                <div class="mb-5 flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="check-circle" /></span>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Approve and send an offer</h3>
+                        <p class="text-sm text-gray-500">The customer can then accept or decline.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('admin.orders.approve', $order) }}" novalidate>
+                    @csrf
+                    <div class="grid gap-x-4 sm:grid-cols-2">
+                        <x-form-input label="Price (BDT)" name="price" type="number" min="1" placeholder="25000" />
                         {{-- min = tomorrow: the date picker does not allow today or an earlier day --}}
                         <x-form-input label="Deadline" name="deadline" type="date" :min="now()->addDay()->format('Y-m-d')" />
+                    </div>
 
-                        {{-- app.js fills this line while the admin types the price --}}
-                        <p id="split-preview" class="mb-4 text-sm text-gray-600"></p>
+                    {{-- app.js fills this line while the admin types the price --}}
+                    <p id="split-preview" class="mb-5 hidden rounded-lg bg-brand-50 p-3 text-sm text-brand-800"></p>
 
-                        <button type="submit" class="w-full rounded-md bg-blue-600 py-2.5 font-semibold text-white hover:bg-blue-700">
-                            Send offer to customer
-                        </button>
-                    </form>
-                </div>
-
-                {{-- Reject: a reason the customer will see --}}
-                <div class="rounded-lg bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-lg font-semibold text-gray-800">Reject this order</h2>
-                    <form method="POST" action="{{ route('admin.orders.reject', $order) }}" novalidate
-                          onsubmit="return confirm('Reject this order? The customer will see your reason.')">
-                        @csrf
-                        <x-form-textarea label="Reason for rejection" name="rejection_reason" rows="5"
-                            hint="The customer will see this message." />
-                        <button type="submit" class="w-full rounded-md bg-gray-800 py-2.5 font-semibold text-white hover:bg-gray-900">
-                            Reject order
-                        </button>
-                    </form>
-                </div>
-
+                    <button type="submit" class="btn btn-primary w-full">Send offer to customer</button>
+                </form>
             </div>
-        @endif
-    </div>
+
+            {{-- Reject: a reason the customer will see --}}
+            <div class="card border-t-4 border-t-red-400 p-6">
+                <div class="mb-5 flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600"><x-icon name="x-circle" /></span>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Reject this order</h3>
+                        <p class="text-sm text-gray-500">The customer will see your reason.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('admin.orders.reject', $order) }}" novalidate
+                      onsubmit="return confirm('Reject this order? The customer will see your reason.')">
+                    @csrf
+                    <x-form-textarea label="Reason for rejection" name="rejection_reason" rows="4" />
+                    <button type="submit" class="btn btn-danger w-full">Reject order</button>
+                </form>
+            </div>
+
+        </div>
+    @endif
 @endsection

@@ -3,26 +3,71 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\Payment;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
  * The first page each role sees after login.
  * The routes already make sure only the right role reaches each method (role middleware).
  *
- *   customer()  GET /customer   customer dashboard
- *   admin()     GET /admin      admin dashboard
+ *   customer()  GET /customer   customer dashboard: my numbers + latest orders
+ *   admin()     GET /admin      admin dashboard: company numbers + latest orders
  *   team()      GET /team       team member's page (My Tasks)
  */
 class DashboardController extends Controller
 {
-    public function customer(): View
+    /** Orders where the work is going on (after the advance, before delivery). */
+    private const IN_PROGRESS = [
+        Order::ADVANCE_PAID, Order::PREVIEW_SENT, Order::PREVIEW_APPROVED, Order::FULLY_PAID,
+    ];
+
+    public function customer(Request $request): View
     {
-        return view('customer.dashboard');
+        $customerId = $request->user()->id;
+
+        // The 4 numbers on the cards
+        $stats = [
+            'total' => Order::where('customer_id', $customerId)->count(),
+            // Offered = answer the offer, Accepted = pay the advance, Preview Sent = review the preview
+            'action' => Order::where('customer_id', $customerId)
+                ->whereIn('status', [Order::OFFERED, Order::ACCEPTED, Order::PREVIEW_SENT])
+                ->count(),
+            'progress' => Order::where('customer_id', $customerId)->whereIn('status', self::IN_PROGRESS)->count(),
+            'completed' => Order::where('customer_id', $customerId)->where('status', Order::COMPLETED)->count(),
+        ];
+
+        $latestOrders = Order::with('service')
+            ->where('customer_id', $customerId)
+            ->orderBy('id', 'desc')
+            ->limit(4)
+            ->get();
+
+        return view('customer.dashboard', [
+            'stats' => $stats,
+            'latestOrders' => $latestOrders,
+        ]);
     }
 
     public function admin(): View
     {
-        return view('admin.dashboard');
+        $stats = [
+            'pending' => Order::where('status', Order::PENDING)->count(),
+            'progress' => Order::whereIn('status', self::IN_PROGRESS)->count(),
+            'completed' => Order::where('status', Order::COMPLETED)->count(),
+            'received' => Payment::where('status', Payment::PAID)->sum('amount'), // money received (BDT)
+        ];
+
+        $latestOrders = Order::with(['customer', 'service'])
+            ->orderBy('id', 'desc')
+            ->limit(6)
+            ->get();
+
+        return view('admin.dashboard', [
+            'stats' => $stats,
+            'latestOrders' => $latestOrders,
+        ]);
     }
 
     public function team(): View

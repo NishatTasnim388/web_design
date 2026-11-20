@@ -4,17 +4,17 @@
 --}}
 @props(['label', 'name', 'hint' => null, 'rows' => 4])
 
-<div class="mb-4">
-    <label for="{{ $name }}" class="mb-1 block text-sm font-medium text-gray-700">{{ $label }}</label>
+<div class="mb-5">
+    <label for="{{ $name }}" class="form-label">{{ $label }}</label>
 
     @if ($hint)
-        <p class="mb-1 text-xs text-gray-500">{{ $hint }}</p>
+        <p class="-mt-0.5 mb-2 text-xs text-gray-500">{{ $hint }}</p>
     @endif
 
     <textarea id="{{ $name }}" name="{{ $name }}" rows="{{ $rows }}"
-        class="w-full rounded-md border px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 {{ $errors->has($name) ? 'border-red-500' : 'border-gray-300' }}">{{ old($name) }}</textarea>
+        class="form-field {{ $errors->has($name) ? 'border-red-400 bg-red-50/40' : 'border-gray-300' }}">{{ old($name) }}</textarea>
 
     @error($name)
-        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+        <p class="form-error">{{ $message }}</p>
     @enderror
 </div>

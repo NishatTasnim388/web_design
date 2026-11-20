@@ -1,80 +1,88 @@
 {{--
     My Orders page: GET /customer/orders  (requirement 6.8)
-    OrderController@index gives $orders. Each order is a short card; "View details" opens the Order Detail page.
+    OrderController@index gives $orders. Each order is a short card; the card opens the Order Detail page.
 --}}
 @extends('layouts.dashboard')
 
 @section('title', 'My Orders')
 
 @section('content')
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">My Orders</h1>
-            <p class="text-gray-600">Follow each website order from request to delivery.</p>
+            <h1 class="page-title">My Orders</h1>
+            <p class="page-subtitle">Follow each website order from request to delivery.</p>
         </div>
-        <a href="{{ route('customer.orders.create') }}" class="rounded-md bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700">Place a new order</a>
+        <a href="{{ route('customer.orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" /> Place a new order</a>
     </div>
 
     {{-- Payment result: green for success, red for failed, yellow for cancelled --}}
     @if ($paymentMessage)
         @php
-            $color = 'bg-yellow-50 text-yellow-800';
+            $color = 'border-amber-200 bg-amber-50 text-amber-800';
+            $icon = 'info';
             if ($payment == 'success') {
-                $color = 'bg-green-50 text-green-800';
+                $color = 'border-green-200 bg-green-50 text-green-800';
+                $icon = 'check-circle';
             }
             if ($payment == 'failed') {
-                $color = 'bg-red-50 text-red-700';
+                $color = 'border-red-200 bg-red-50 text-red-800';
+                $icon = 'x-circle';
             }
         @endphp
-        <div class="mb-4 flex items-start justify-between gap-3 rounded-md p-4 text-sm {{ $color }}">
-            <p>
+        <div class="mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm {{ $color }}">
+            <x-icon :name="$icon" class="h-5 w-5" />
+            <p class="flex-1">
                 @if ($paymentOrderId)
                     <strong>Order #{{ $paymentOrderId }}:</strong>
                 @endif
                 {{ $paymentMessage }}
             </p>
             {{-- Opening the page without ?payment=... hides the message --}}
-            <a href="{{ route('customer.orders.index') }}" class="font-semibold" aria-label="Close">✕</a>
+            <a href="{{ route('customer.orders.index') }}" class="opacity-60 hover:opacity-100" aria-label="Close"><x-icon name="x" class="h-5 w-5" /></a>
         </div>
     @endif
 
     @if ($orders->isEmpty())
-        <p class="py-8 text-center text-gray-500">You have not placed any orders yet.</p>
+        <div class="card px-6 py-16 text-center">
+            <x-icon name="clipboard" class="mx-auto h-10 w-10 text-gray-300" />
+            <p class="mt-3 text-gray-500">You have not placed any orders yet.</p>
+            <a href="{{ route('customer.orders.create') }}" class="btn btn-primary mt-5">Place your first order</a>
+        </div>
     @endif
 
-    <div class="space-y-4">
+    <div class="grid gap-5 lg:grid-cols-2">
         @foreach ($orders as $order)
-            <div class="rounded-lg bg-white p-6 shadow-sm">
-                <div class="flex flex-wrap items-start justify-between gap-2">
+            {{-- Offered and Accepted orders need the customer to do something: show that in colour --}}
+            @php
+                $needsAction = $order->status == 'Offered' || $order->status == 'Accepted';
+            @endphp
+            <a href="{{ route('customer.orders.show', $order) }}"
+               class="card group flex flex-col p-6 transition hover:border-brand-200 hover:shadow-lg hover:shadow-brand-600/5">
+                <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-sm text-gray-500">Order #{{ $order->id }} · placed {{ $order->created_at->format('Y-m-d') }}</p>
-                        <h2 class="text-lg font-semibold text-gray-800">{{ $order->service->name }}</h2>
+                        <p class="text-xs font-medium text-gray-400">Order #{{ $order->id }} · {{ $order->created_at->format('d M Y') }}</p>
+                        <h2 class="mt-1 text-lg font-semibold text-gray-900">{{ $order->service->name }}</h2>
                     </div>
                     <x-status-badge :order="$order" />
                 </div>
 
                 {{-- Price and deadline appear only after the admin sends an offer. --}}
-                <dl class="mt-4 grid gap-3 sm:grid-cols-3">
-                    <x-info-item label="Your budget idea" :value="$order->budget_idea ?: '-'" />
+                <dl class="mt-5 grid grid-cols-3 gap-3">
+                    <x-info-item label="Budget idea" :value="$order->budget_idea ?: '-'" />
                     @if ($order->price)
                         <x-info-item label="Price" :value="number_format($order->price) . ' BDT'" />
-                        <x-info-item label="Deadline" :value="$order->deadline->format('Y-m-d')" />
+                        <x-info-item label="Deadline" :value="$order->deadline->format('d M Y')" />
                     @else
                         <x-info-item label="Price" value="Not set yet" />
                         <x-info-item label="Deadline" value="Not set yet" />
                     @endif
                 </dl>
 
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-gray-50 p-3 text-sm">
-                    {{-- Offered and Accepted orders need the customer to do something: show that in blue --}}
-                    @if ($order->status == 'Offered' || $order->status == 'Accepted')
-                        <p class="font-semibold text-blue-700">{{ $order->nextStep() }}</p>
-                    @else
-                        <p class="text-gray-700">{{ $order->nextStep() }}</p>
-                    @endif
-                    <a href="{{ route('customer.orders.show', $order) }}" class="font-semibold text-blue-600 hover:underline">View details →</a>
+                <div class="mt-5 flex items-center justify-between gap-3 rounded-xl p-3 text-sm {{ $needsAction ? 'bg-brand-50 font-medium text-brand-800' : 'bg-gray-50 text-gray-600' }}">
+                    <p>{{ $order->nextStep() }}</p>
+                    <x-icon name="arrow-right" class="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
                 </div>
-            </div>
+            </a>
         @endforeach
     </div>
 @endsection

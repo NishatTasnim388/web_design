@@ -4,41 +4,48 @@
 @section('title', 'Contact')
 
 @section('content')
-    <section class="mx-auto max-w-4xl px-4 py-12">
-        <x-section-title title="Contact Us" subtitle="Have a question before you order? Get in touch." />
+    <x-page-header eyebrow="Contact" title="Get in touch" subtitle="Have a question before you order? Call or email us." />
 
-        <div class="grid gap-6 md:grid-cols-2">
+    @php
+        // [icon, label, text, link (or null)]
+        $details = [
+            ['phone', 'Phone', config('company.phone'), 'tel:' . config('company.phone')],   // tel: link starts a call on a phone
+            ['mail', 'Email', config('company.email'), 'mailto:' . config('company.email')],  // mailto: link opens the email app
+            ['map-pin', 'Address', config('company.address'), null],
+            ['clock', 'Office hours', config('company.hours'), null],
+        ];
+    @endphp
+
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
+        <div class="grid gap-6 lg:grid-cols-5">
 
             {{-- Company details --}}
-            <div class="rounded-lg bg-white p-6 shadow-sm">
-                <h3 class="mb-4 text-lg font-semibold text-gray-800">{{ config('company.name') }}</h3>
-                <dl class="space-y-3">
-                    <div>
-                        <dt class="text-sm text-gray-500">Address</dt>
-                        <dd class="font-medium text-gray-800">{{ config('company.address') }}</dd>
+            <div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-3">
+                @foreach ($details as $detail)
+                    {{-- Phone: icon on the left, text on the right. Bigger screens: icon above the text. --}}
+                    <div class="card flex items-start gap-4 p-4 sm:block sm:p-6">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                            <x-icon :name="$detail[0]" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm text-gray-500 sm:mt-4">{{ $detail[1] }}</p>
+                        @if ($detail[3])
+                            <a href="{{ $detail[3] }}" class="mt-1 block break-words font-semibold text-gray-900 hover:text-brand-600">{{ $detail[2] }}</a>
+                        @else
+                            <p class="mt-1 font-semibold text-gray-900">{{ $detail[2] }}</p>
+                        @endif
+                        </div>
                     </div>
-                    <div>
-                        <dt class="text-sm text-gray-500">Phone</dt>
-                        {{-- tel: link: on a phone, tapping it starts a call --}}
-                        <dd class="font-medium"><a href="tel:{{ config('company.phone') }}" class="text-blue-600 hover:underline">{{ config('company.phone') }}</a></dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500">Email</dt>
-                        {{-- mailto: link: opens the email app --}}
-                        <dd class="font-medium"><a href="mailto:{{ config('company.email') }}" class="text-blue-600 hover:underline">{{ config('company.email') }}</a></dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm text-gray-500">Office hours</dt>
-                        <dd class="font-medium text-gray-800">{{ config('company.hours') }}</dd>
-                    </div>
-                </dl>
+                @endforeach
             </div>
 
-            {{-- Call to action --}}
-            <div class="flex flex-col justify-center rounded-lg bg-white p-6 text-center shadow-sm">
-                <h3 class="text-lg font-semibold text-gray-800">Ready to start?</h3>
-                <p class="mb-5 mt-2 text-gray-600">Create a free account and tell us about the website you need.</p>
-                <a href="{{ route('customer.orders.create') }}" class="inline-block rounded-md bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700">Place an Order</a>
+            {{-- Call to action. There is no contact form: chat and tickets are out of scope. --}}
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-700 p-6 text-white sm:p-8 lg:col-span-2">
+                <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+                <span class="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><x-icon name="sparkles" /></span>
+                <h2 class="relative mt-6 text-2xl font-bold">Ready to start?</h2>
+                <p class="relative mt-3 leading-relaxed text-brand-100">Create a free account and tell us about the website you need. We reply with a price and a deadline.</p>
+                <a href="{{ route('customer.orders.create') }}" class="btn btn-white relative mt-8">Place an Order <x-icon name="arrow-right" class="h-4 w-4" /></a>
             </div>
 
         </div>

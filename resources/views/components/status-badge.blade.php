@@ -5,4 +5,7 @@
 --}}
 @props(['order'])
 
-<span class="inline-block rounded-full px-3 py-1 text-xs font-semibold {{ $order->statusColor() }}">{{ $order->status }}</span>
+<span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $order->statusColor() }}">
+    <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
+    {{ $order->status }}
+</span>

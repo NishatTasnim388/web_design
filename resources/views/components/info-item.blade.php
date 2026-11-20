@@ -5,6 +5,7 @@
 @props(['label', 'value'])
 
 <div>
-    <dt class="text-sm text-gray-500">{{ $label }}</dt>
-    <dd class="font-medium text-gray-800">{{ $value }}</dd>
+    <dt class="text-xs font-medium uppercase tracking-wide text-gray-400">{{ $label }}</dt>
+    {{-- A little smaller on a phone (text-sm), normal from "sm" screens up --}}
+    <dd class="mt-1 text-sm font-semibold text-gray-900 sm:text-base">{{ $value }}</dd>
 </div>
