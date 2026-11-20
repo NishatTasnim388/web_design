@@ -45,10 +45,10 @@ A single **User** class is used for all three account types, with a `role` attri
 ## 3. Software Analysis Patterns
 
 ### 3.1 Model–View–Controller (MVC)
-The Laravel backend follows MVC. **Models** (User, Order, Payment, Task, ...) hold the data and business rules, **Controllers** receive the API requests, and the **View** is the React frontend, which receives JSON. This keeps the business logic separate from the user interface.
+The system is one Laravel application that follows MVC. **Models** (User, Order, Payment, Task, ...) hold the data and business rules, **Controllers** receive the browser's requests and check the rules, and the **Views** are Laravel Blade templates that build the HTML pages. This keeps the business logic separate from the user interface.
 
 ### 3.2 Client–Server and Layered Architecture
-The system is split into layers: the React client, the Laravel REST API, and the MySQL database. Each layer talks only to the next one, as the swim-lane diagrams show. The frontend never accesses the database directly.
+The system is split into layers: the web browser, the Laravel application (routes, controllers and Blade views on the server), and the MySQL database. Each layer talks only to the next one, as the swim-lane diagrams show. The browser never accesses the database directly.
 
 ### 3.3 Party and Role
 One User (the party) can have one of several roles: customer, admin or team member. Access to features is decided by the role through middleware. This pattern avoids three separate user tables and makes it easy to add a new role later.

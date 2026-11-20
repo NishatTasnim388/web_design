@@ -92,10 +92,10 @@ The system is built on the following technology stack and development tools.
 
 | Component | Technology |
 |---|---|
-| Frontend | React (Vite) with Tailwind CSS or a comparable styling framework |
-| Backend | Laravel REST API with authentication and role-based access control |
+| Frontend | Laravel Blade templates with Tailwind CSS or a comparable styling framework |
+| Backend | Laravel (MVC) with authentication and role-based access control |
 | Database | MySQL |
-| Development tools | VS Code, Git and GitHub, Postman, and a web browser |
+| Development tools | VS Code, Git and GitHub, PHPUnit, and a web browser |
 | Payment testing | SSLCOMMERZ sandbox or equivalent; clearly labelled bKash and Nagad simulation where the sandbox does not support them |
 | AI service | A large language model API (for example Google Gemini, OpenAI or Anthropic Claude, free or trial tier), called only from the Laravel backend |
 
@@ -229,7 +229,7 @@ Success is measured by a fully working end-to-end process rather than the number
 
 ## 11. Changes from Version 1
 
-Only the AI Order Assistant was added. All other text is the same as the original specification.
+The AI Order Assistant was added, and the frontend technology was changed from React to Laravel Blade. All other text is the same as the original specification.
 
 | Section | Change |
 |---|---|
@@ -243,3 +243,4 @@ Only the AI Order Assistant was added. All other text is the same as the origina
 | 8.1 Business Rules | One new rule: the assistant only helps prepare the order. |
 | 9 Out of Scope | Clarified that the assistant is not internal chat; added AI price estimation, automatic approval and a general chatbot. |
 | 10 Demonstration | The demo also shows the assistant in the Order step. |
+| 5 Software Requirements | Frontend changed from React (Vite) to Laravel Blade, and Postman replaced by PHPUnit feature tests (November 2026). The supervisor must approve this change. |

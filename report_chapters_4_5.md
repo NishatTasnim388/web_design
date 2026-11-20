@@ -120,7 +120,7 @@ The admin sends a preview link. If the customer requests a revision, correction 
 
 ## 4.5 Swim-lane Diagrams
 
-Swim-lane diagrams divide each activity into lanes, one for each person or part of the system: the user, the React frontend, the Laravel API, the payment gateway and the database. They show where each step is carried out.
+Swim-lane diagrams divide each activity into lanes, one for each person or part of the system: the user, the Blade pages in the browser, the Laravel application, the payment gateway and the database. They show where each step is carried out.
 
 **[Insert Figure 4.10: `activity_swimlane_day6.drawio`, page 8]**
 
@@ -150,7 +150,7 @@ Swim-lane diagrams divide each activity into lanes, one for each person or part 
 
 *Figure 4.16: Swim-lane diagram for the customer review and the final delivery*
 
-The swim-lane diagrams follow the same paths as the activity diagrams. They also show that every rule is checked in the Laravel API, not only in the browser: the user's role, the order status before payment, the validation of the gateway result, and full payment before delivery. The frontend validates forms only to give quick feedback.
+The swim-lane diagrams follow the same paths as the activity diagrams. They also show that every rule is checked in the Laravel application on the server, not only in the browser: the user's role, the order status before payment, the validation of the gateway result, and full payment before delivery. The Blade pages only show the forms and the error messages that Laravel returns.
 
 ## 4.6 Data Flow Diagrams
 
@@ -227,9 +227,9 @@ Risks were found by going through the requirements, the technology stack, the 12
 | R2 | Schedule delay | Project | Coding is planned for only six weeks (Weeks 3–8); any delay pushes back testing and documentation. |
 | R3 | Scope creep | Project | New features (for example extra AI features, chat or invoices) may be added and take time from the core workflow. |
 | R4 | Requirement changes | Business | The supervisor or the company may change rules, such as the payment split or the review steps, after development starts. |
-| R5 | Learning curve | Technical / People | Laravel Sanctum, role middleware, React routing and the gateway are new, so first versions may take longer. |
-| R6 | Frontend–backend integration issues | Technical | CORS, token handling and different field names can break communication between React and the Laravel API. |
-| R7 | Security weaknesses | Technical | A user might access another user's order or task by changing an ID in the URL, or call an admin API without the admin role. |
+| R5 | Learning curve | Technical / People | Laravel Blade, session login, role middleware and the gateway are new, so first versions may take longer. |
+| R6 | Frontend–backend integration issues | Technical | A Blade form and its controller may use different field names, a form may miss its CSRF key, or a page may show data the controller did not send. The frontend was also changed from React to Blade during development, so the pages had to be rebuilt. |
+| R7 | Security weaknesses | Technical | A user might access another user's order or task by changing an ID in the URL, or open an admin page or send an admin form without the admin role. |
 | R8 | Wrong payment status | Technical | A payment could be confirmed twice or marked paid without backend verification, which breaks the payment rules. |
 | R9 | AI service problems | Technical | The AI API may be unavailable, slow, costly or give unsuitable answers, and the API key could be exposed. |
 | R10 | Data loss | Technical | The local database or code could be lost through a disk failure or a mistake. |
@@ -267,8 +267,8 @@ Each risk has a strategy: **avoid** (remove the cause), **mitigate** (lower the 
 | R2 | Mitigate | Follow the weekly plan; build Must-Have features first; track progress every day in the Daily Evaluation form; use the review days in Weeks 10–11 as buffer. |
 | R3 | Avoid | Keep to the MoSCoW list and the out-of-scope list. Add a new feature only if the supervisor agrees and the core workflow already works end to end. |
 | R4 | Mitigate | Get the requirements and diagrams approved in Weeks 1–2. Keep business rules (percentages, statuses) in one place in the code so they are easy to change. |
-| R5 | Mitigate | Learn each tool just before its increment, using the official Laravel, Sanctum and React documentation, and build small test examples first. |
-| R6 | Mitigate | Agree on the API endpoints and JSON fields first, test every endpoint in Postman before connecting React, and configure CORS and the Axios interceptor in Week 3. |
+| R5 | Mitigate | Learn each tool just before its increment, using the official Laravel and Blade documentation, and build small test examples first. |
+| R6 | Mitigate | Keep the frontend and backend in one Laravel project (Blade), so no API, token or CORS setup is needed; use the same field names in the form, the FormRequest and the model; add `@csrf` to every form; cover each page with a feature test. |
 | R7 | Mitigate | Use role middleware on every protected route; check ownership in the controller or a policy (an order belongs to its customer, a task to its member); validate all input with FormRequest classes; test with users of other roles. |
 | R8 | Avoid | Mark a payment as paid only after backend validation; make `transaction_id` unique; check the current order status before every change; write tests for these rules. |
 | R9 | Accept / Mitigate | Keep the API key only in the Laravel `.env` file; limit the number of messages per customer; validate the AI reply on the server; show a message and keep the manual form available if the AI fails. |
@@ -297,13 +297,13 @@ RMMM stands for **Risk Mitigation, Monitoring and Management**. Mitigation is wh
 
 ### R7: Security weaknesses
 - **Mitigation:** Middleware, ownership checks, FormRequest validation and hashed passwords.
-- **Monitoring:** Test each API endpoint in Postman with a user of the wrong role and with another user's IDs.
+- **Monitoring:** Feature tests (PHPUnit) open each page and send each form as a user of the wrong role and with another user's IDs.
 - **Management:** Fix the endpoint at once, add a test for it, and check similar endpoints for the same mistake.
 
 ### R6: Frontend–backend integration issues
-- **Mitigation:** Agree on the API first and test it in Postman.
-- **Monitoring:** Check the browser console and network tab after connecting each page.
-- **Management:** Compare the request and response with the Postman version, fix the mismatch in one place (the service layer in React or the resource in Laravel), and update the API list.
+- **Mitigation:** One Laravel project with Blade pages; the same field names in the form, the FormRequest and the model; `@csrf` in every form.
+- **Monitoring:** Open each page in the browser after every change and check the Laravel log (`storage/logs/laravel.log`).
+- **Management:** Read the validation errors and the Laravel log, fix the mismatch in the Blade view or the controller, and add a feature test that covers the page.
 
 ### R3: Scope creep
 - **Mitigation:** Follow the MoSCoW and out-of-scope lists.
