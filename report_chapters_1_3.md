@@ -30,7 +30,7 @@ At present, website orders, advance and final payments, task work and customer r
 
 The company needs one place where the customer, the admin and the team members can all see the same order, the same tasks and the same payment status. A system that enforces the business rules, for example "no work before the advance payment" and "no delivery before the full payment", reduces mistakes and saves time for everyone.
 
-For the student, the project is a chance to build a complete full-stack application with a React frontend, a Laravel REST API, a MySQL database, role-based access control and a payment gateway, following a real software engineering process.
+For the student, the project is a chance to build a complete full-stack application with Laravel (Blade pages), a MySQL database, role-based access control and a payment gateway, following a real software engineering process.
 
 ## 1.4 Objectives
 
@@ -141,7 +141,7 @@ These problems are the reason for the project described in this report.
 
 ## 2.7 My Role in the Organisation
 
-During the practicum I worked as a **[Software Developer Intern]** under the supervision of **[Supervisor Name, Designation]**, from **[start date]** to **[end date]**. My responsibilities were to collect the requirements, design the system, develop the Laravel API and the React frontend, test the workflow and document the project.
+During the practicum I worked as a **[Software Developer Intern]** under the supervision of **[Supervisor Name, Designation]**, from **[start date]** to **[end date]**. My responsibilities were to collect the requirements, design the system, develop the Laravel application and its Blade pages, test the workflow and document the project.
 
 ---
 
@@ -217,10 +217,10 @@ The team member must be able to:
 
 | Component | Technology |
 |---|---|
-| Frontend | React (Vite) with Tailwind CSS |
-| Backend | Laravel REST API with Sanctum authentication and role-based access control |
+| Frontend | Laravel Blade templates with Tailwind CSS (built with Vite) |
+| Backend | Laravel 12 (MVC) with session-based authentication and role-based access control |
 | Database | MySQL |
-| Development tools | VS Code, Git and GitHub, Postman, Figma and a web browser |
+| Development tools | VS Code, Git and GitHub, PHPUnit, Figma and a web browser |
 | Payment testing | SSLCOMMERZ sandbox; clearly labelled bKash and Nagad simulation where the sandbox does not support them |
 | AI service | An LLM API called only from the Laravel backend (for the AI Order Assistant) |
 

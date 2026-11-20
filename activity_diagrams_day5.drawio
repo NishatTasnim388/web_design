@@ -76,7 +76,7 @@
         <mxCell id="a1-end2" parent="1" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="30" width="30" x="1045" y="1150" as="geometry" />
         </mxCell>
-        <mxCell id="a1-l4" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;" value="Create login token" vertex="1">
+        <mxCell id="a1-l4" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;" value="Start login session" vertex="1">
           <mxGeometry height="40" width="220" x="630" y="1150" as="geometry" />
         </mxCell>
         <mxCell id="a1-ld4" parent="1" style="rhombus;html=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">

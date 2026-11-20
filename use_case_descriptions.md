@@ -51,8 +51,8 @@ Format: **Actor**, **Precondition** (what must be true before), **Main flow** (m
 - **Main flow:**
   1. The user enters email and password.
   2. The system checks the details and the account status.
-  3. The system creates a login token and opens the dashboard for the user's role.
-  4. When the user clicks Logout, the system deletes the token and returns to the Home page.
+  3. The system starts a login session and opens the dashboard for the user's role.
+  4. When the user clicks Logout, the system ends the session and returns to the Home page.
 - **Alternative flow:**
   - 2a. Wrong email or password: the system shows an error message.
   - 2b. The team member account is deactivated: the system blocks the login.

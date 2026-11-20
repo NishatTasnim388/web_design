@@ -203,7 +203,7 @@ Laravel conventions are used: `id` as the primary key, `created_at` / `updated_a
 | live_link | VARCHAR(255) | NULL |
 | published_at | TIMESTAMP | NOT NULL |
 
-Laravel also creates its own tables (`personal_access_tokens` for Sanctum login tokens, `migrations`, `password_reset_tokens`). They are not part of the business data, so they are not shown in the ER diagram.
+Laravel also creates its own tables (`sessions` for the logged-in users, `migrations`, `password_reset_tokens`, `cache` and `jobs`). They are not part of the business data, so they are not shown in the ER diagram.
 
 ---
 

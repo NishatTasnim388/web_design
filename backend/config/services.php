@@ -35,7 +35,7 @@ return [
         ],
     ],
 
-    // SSLCOMMERZ payment gateway. The store password stays on the server only (.env), never in React.
+    // SSLCOMMERZ payment gateway. The store password stays on the server only (.env), never in a Blade page.
     'sslcommerz' => [
         'store_id' => env('SSLCZ_STORE_ID'),
         'store_password' => env('SSLCZ_STORE_PASSWORD'),
