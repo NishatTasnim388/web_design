@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    // Builds the tables in the test database before each test (the Home page reads the services table).
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */
