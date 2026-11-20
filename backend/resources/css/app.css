@@ -1,7 +1,0 @@
-@import 'tailwindcss';
-
-/* Tailwind looks in these files for class names (for example "bg-blue-600") and adds only those to the CSS. */
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';

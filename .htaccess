@@ -1,0 +1,29 @@
+# XAMPP (Apache): http://localhost/Nishat/ opens the website.
+#
+#  1. A file that exists in public/ (CSS, JS, images, favicon) is sent straight from public/.
+#  2. Every other request goes to index.php, which runs Laravel (public/index.php).
+#
+# So files outside public/ (.env, app/, docs/, vendor/ ...) can never be opened from the
+# browser: Laravel just answers "404 Not Found".
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Find this folder's address (for example /Nishat/), so the rules work in any folder name.
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
+
+    # Send Authorization header to Laravel (same as public/.htaccess)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # 1. A real file inside public/
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:BASE}public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [END]
+
+    # 2. Everything else: Laravel
+    RewriteRule ^ index.php [END]
+</IfModule>
