@@ -33,7 +33,7 @@ Payment Gateway (SSLCOMMERZ) আর AI service **actor না**, এগুলো
 | Database | MySQL (XAMPP-এর MariaDB 10.4) | relational data, foreign key, সহজে চালানো যায় |
 | Testing | PHPUnit feature test + browser | প্রতিটা নিয়ম automatic test |
 
-> **কী বদলেছে (১৯ নভেম্বর ২০২৬):** আগে frontend ছিল আলাদা React (Vite) app, যা Laravel REST API থেকে JSON নিত, আর login ছিল Sanctum token দিয়ে। এখন পুরো website **Laravel Blade** দিয়ে, এক project-এ (`backend/`)। কারণ: একটা project চালানো, বোঝা আর viva-তে ব্যাখ্যা করা সহজ; token, CORS, Axios-এর ঝামেলা নেই; সব নিয়ম আগের মতোই Laravel-এ। Requirement-এ "React" লেখা আছে, তাই এই বদলের জন্য **supervisor-এর অনুমতি নিতে হবে** আর report-এ কারণ লিখতে হবে।
+> **কী বদলেছে (১৯ নভেম্বর ২০২৬):** আগে frontend ছিল আলাদা React (Vite) app, যা Laravel REST API থেকে JSON নিত, আর login ছিল Sanctum token দিয়ে। এখন পুরো website **Laravel Blade** দিয়ে, এক Laravel project-এ (repo-র মূল folder-এ; আলাদা `` বা `frontend/` folder নেই)। কারণ: একটা project চালানো, বোঝা আর viva-তে ব্যাখ্যা করা সহজ; token, CORS, Axios-এর ঝামেলা নেই; সব নিয়ম আগের মতোই Laravel-এ। Requirement-এ "React" লেখা আছে, তাই এই বদলের জন্য **supervisor-এর অনুমতি নিতে হবে** আর report-এ কারণ লিখতে হবে।
 
 **Architecture:** একটাই Laravel app (port 8000)। Browser একটা URL চায় → Laravel route → Controller database থেকে data নেয় → Blade view দিয়ে পুরো HTML page বানিয়ে ফেরত দেয়। সব নিয়ম (validation, role check, business rule) Laravel-এ।
 
@@ -48,7 +48,7 @@ Browser  --HTTP (form + session cookie)-->  Laravel (Route → Controller → Bl
 
 ## অংশ ২: Week 1–2 (Day 1–10), Requirements আর Design
 
-এই দুই সপ্তাহে কোনো code নেই, শুধু document আর diagram।
+এই দুই সপ্তাহে কোনো code নেই, শুধু document আর diagram। সব ফাইল এখন `docs/` folder-এ।
 
 | Day | কাজ | ফাইল |
 |---|---|---|
@@ -70,7 +70,7 @@ Browser  --HTTP (form + session cookie)-->  Laravel (Route → Controller → Bl
 
 ### ৩.১ Day 11: Database, Model, Seeder
 
-**Database:** MySQL-এ `webdesign_company_ms`। সংযোগের তথ্য `backend/.env`-এ:
+**Database:** MySQL-এ `webdesign_company_ms`। সংযোগের তথ্য `.env`-এ:
 ```
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -84,7 +84,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
 - যেকোনো computer-এ `php artisan migrate` দিলেই একই table তৈরি হয়,
 - Git-এ table-এর ইতিহাস থাকে।
 
-ফাইল: `backend/database/migrations/`
+ফাইল: `database/migrations/`
 
 | Migration | Table | গুরুত্বপূর্ণ জিনিস |
 |---|---|---|
@@ -105,7 +105,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
 **Foreign key** (`foreignId('customer_id')->constrained('users')`): এমন order বানানো যাবে না যার customer নেই।
 
 #### Model আর Relationship (Eloquent)
-ফাইল: `backend/app/Models/`। প্রতিটা table-এর জন্য একটা Model class। Model দিয়ে SQL না লিখেই data পড়া/লেখা যায়: `Order::where('status', 'Pending')->get()`।
+ফাইল: `app/Models/`। প্রতিটা table-এর জন্য একটা Model class। Model দিয়ে SQL না লিখেই data পড়া/লেখা যায়: `Order::where('status', 'Pending')->get()`।
 
 | Model | Relationship |
 |---|---|
@@ -131,10 +131,10 @@ Migration হলো **database table বানানোর PHP code**। হা�
 **`$fillable`**: কোন field গুলো `create()`/`update()` দিয়ে একসাথে বসানো যাবে তার তালিকা (**mass assignment protection**)।
 
 #### Seeder
-ফাইল: `backend/database/seeders/DatabaseSeeder.php`। চালানো: `php artisan db:seed`।
+ফাইল: `database/seeders/DatabaseSeeder.php`। চালানো: `php artisan db:seed`।
 - ৩টা account: admin, team member, customer (login তথ্য ফাইলের উপরে comment-এ আছে)।
 - ৫টা service: Business, E-commerce, Portfolio, Landing Page, Website Redesign।
-- ৩টা Completed নমুনা order + portfolio item (ছবি: `backend/public/portfolio-samples/sample-1..3.svg`)।
+- ৩টা Completed নমুনা order + portfolio item (ছবি: `public/portfolio-samples/sample-1..3.svg`)।
 - `updateOrCreate()` ব্যবহার করেছি, তাই seeder দুবার চালালেও duplicate হয় না।
 - **Admin কেন seeder দিয়ে?** Requirement অনুযায়ী admin নিজে register করতে পারে না; admin হলো system account।
 
@@ -150,7 +150,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
 5. Login-এর পর `session()->regenerate()`: নতুন session id (session fixation attack আটকায়)।
 6. Logout-এ `Auth::logout()`, `session()->invalidate()` আর `regenerateToken()`: পুরনো session আর কাজ করে না।
 
-#### Web Route (`backend/routes/web.php`)
+#### Web Route (`routes/web.php`)
 | Method | URL | কে | কাজ |
 |---|---|---|---|
 | GET / POST | `/login` | শুধু guest (প্রতি মিনিটে ১০ বার POST) | Login page / login করা |
@@ -165,7 +165,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
 - `routes/api.php`-এ এখন শুধু SSLCOMMERZ-এর payment callback আছে (ওগুলো অন্য website থেকে আসে, তাই session আর CSRF ছাড়া)।
 
 #### FormRequest (Validation)
-ফাইল: `backend/app/Http/Requests/Auth/`
+ফাইল: `app/Http/Requests/Auth/`
 - `RegisterRequest`:
   - name: required, max 100
   - email: required, email, **unique:users**
@@ -174,7 +174,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
 - `LoginRequest`: email আর password লাগবে।
 - কোনো নিয়ম না মিললে Laravel **নিজেই আগের form-এ ফেরত পাঠায়**, সাথে error message আর লেখা মানগুলো (password ছাড়া); controller চলেই না। Blade-এ `@error('email')` দিয়ে field-এর নিচে message দেখাই, `old('email')` দিয়ে আগের লেখা ফেরত বসাই।
 
-#### AuthController (`backend/app/Http/Controllers/Web/AuthController.php`)
+#### AuthController (`app/Http/Controllers/Web/AuthController.php`)
 - **register:** প্রতিটা field আলাদা করে বসায় (`$user->name = $request->name` ...)। **role সবসময় customer** বসায়; কেউ `role=admin` পাঠালেও কাজ হবে না। তারপর সাথে সাথে login করিয়ে `/customer`-এ পাঠায়।
 - **login / adminLogin:** দুটোই `attemptLogin()` helper ব্যবহার করে।
   - ভুল email আর ভুল password-এ **একই message** ("The email or password is incorrect.")। আলাদা message দিলে attacker বুঝে যেত কোন email registered।
@@ -184,7 +184,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
   - `redirect()->intended(...)`: login-এর আগে কোনো protected page খুলতে চাইলে login-এর পর সেখানে ফেরত পাঠায়, নাহলে নিজের home-এ (`homePath()`)।
 - **logout:** session মুছে Home page-এ পাঠায়।
 
-#### Role middleware (`backend/app/Http/Middleware/EnsureRole.php`)
+#### Role middleware (`app/Http/Middleware/EnsureRole.php`)
 ```php
 public function handle(Request $request, Closure $next, string ...$roles)
 {
@@ -206,7 +206,7 @@ public function handle(Request $request, Closure $next, string ...$roles)
 - `redirectUsersTo(...)`: login করা user `/login` বা `/register` খুললে নিজের home-এ পাঠায়।
 
 #### Postman কেন নেই?
-API আর নেই, সব page Blade form দিয়ে চলে। তাই Postman collection মুছে ফেলা হয়েছে। এর বদলে **PHPUnit feature test** (`backend/tests/Feature/`) প্রতিটা নিয়ম automatic পরীক্ষা করে: `php artisan test`।
+API আর নেই, সব page Blade form দিয়ে চলে। তাই Postman collection মুছে ফেলা হয়েছে। এর বদলে **PHPUnit feature test** (`tests/Feature/`) প্রতিটা নিয়ম automatic পরীক্ষা করে: `php artisan test`।
 
 ---
 
@@ -220,15 +220,15 @@ API আর নেই, সব page Blade form দিয়ে চলে। তা
 
 | ফাইল | কাজ |
 |---|---|
-| `backend/vite.config.js` | Laravel আর Tailwind plugin; `resources/css/app.css` আর `resources/js/app.js` build করে |
-| `backend/resources/css/app.css` | `@import 'tailwindcss';` আর `@source` (Tailwind কোন ফাইলে class খুঁজবে) |
-| `backend/resources/js/app.js` | খুব ছোট JavaScript: mobile-এর "Menu" বাটন, আর admin price লিখলে 30%/70% হিসাব দেখানো |
-| `backend/config/company.php` | company-র নাম, ঠিকানা, ফোন, email এক জায়গায় (**এখন নমুনা, আসল তথ্য বসাতে হবে**) |
+| `vite.config.js` | Laravel আর Tailwind plugin; `resources/css/app.css` আর `resources/js/app.js` build করে |
+| `resources/css/app.css` | `@import 'tailwindcss';` আর `@source` (Tailwind কোন ফাইলে class খুঁজবে) |
+| `resources/js/app.js` | খুব ছোট JavaScript: mobile-এর "Menu" বাটন, আর admin price লিখলে 30%/70% হিসাব দেখানো |
+| `config/company.php` | company-র নাম, ঠিকানা, ফোন, email এক জায়গায় (**এখন নমুনা, আসল তথ্য বসাতে হবে**) |
 
 - Layout-এ `@vite([...])` লিখলে build করা CSS/JS page-এ যোগ হয়। প্রথমবার `npm install` আর `npm run build` লাগে; Blade বা CSS বদলানোর সময় `npm run dev`।
 - **CORS আর API URL আর লাগে না:** page আর server একই জায়গা (127.0.0.1:8000) থেকে আসে।
 
-**Folder (`backend/resources/views/`):**
+**Folder (`resources/views/`):**
 | Folder | কী আছে |
 |---|---|
 | `layouts/` | `public.blade.php` (navbar + footer), `dashboard.blade.php` (sidebar), `auth.blade.php` (login/register-এর ছোট বাক্স) |
@@ -281,7 +281,7 @@ customer → `/customer`, admin → `/admin`, team_member → `/team`। Login, 
 
 ### ৪.৩ Day 15: Public Website
 
-#### Controller: `backend/app/Http/Controllers/Web/PageController.php`
+#### Controller: `app/Http/Controllers/Web/PageController.php`
 - `home()`: চালু service, সর্বশেষ ৩টা portfolio কাজ, আর "How it works"-এর ৪ ধাপ → `pages.home` view।
 - `services()`, `portfolio()`, `contact()`: একই ভাবে নিজের view।
 - `activeServices()`: শুধু `is_active = true` service।
@@ -458,7 +458,7 @@ Chat আর support ticket requirement-এর Out of Scope-এ। তাই Cont
 
 ### Testing আর Tools
 **৪৬. কীভাবে test করেছেন?**
-- **PHPUnit feature test** (`php artisan test`): `backend/tests/Feature/OrderWorkflowTest.php`-এ ২০টা test (Day 20): order দেওয়া, ভুল form, login ছাড়া বা ভুল role-এ আটকানো, admin approve/reject, শুধু Pending order review, offer accept/decline, অন্যের order-এ 404, accept-এর আগে payment না, 30%/70% হিসাব, আর পুরো flow। প্রতিটা test নিজের খালি database-এ চলে (`RefreshDatabase`, SQLite in memory), তাই আসল data নষ্ট হয় না।
+- **PHPUnit feature test** (`php artisan test`): `tests/Feature/OrderWorkflowTest.php`-এ ২০টা test (Day 20): order দেওয়া, ভুল form, login ছাড়া বা ভুল role-এ আটকানো, admin approve/reject, শুধু Pending order review, offer accept/decline, অন্যের order-এ 404, accept-এর আগে payment না, 30%/70% হিসাব, আর পুরো flow। প্রতিটা test নিজের খালি database-এ চলে (`RefreshDatabase`, SQLite in memory), তাই আসল data নষ্ট হয় না।
 - **Relationship test:** 10,000 price-এ advance 3,000 আর final 7,000; duplicate transaction, amount 0, progress 150 আর দ্বিতীয় project database আটকায়।
 - **Browser:** তিন role দিয়ে login/redirect, ভুল input-এ field-এর নিচে message, mobile আর desktop layout।
 - (আগে React-এর সময় Postman দিয়ে API test করা হতো; API না থাকায় এখন feature test সেই কাজ করে।)
@@ -472,7 +472,7 @@ Repo: `github.com/NishatTasnim388/web_design`। `.env` Git-এ যায় ন
 ---
 
 ## অংশ ৬: নিজে করে দেখার তালিকা (viva-র আগে)
-1. XAMPP-এ MySQL চালু → `cd backend` → `php artisan serve` → browser-এ http://127.0.0.1:8000 । (CSS না এলে একবার `npm run build`।)
+1. XAMPP-এ Apache আর MySQL চালু → browser-এ http://localhost/Nishat/ । (অথবা project folder-এ `php artisan serve` → http://127.0.0.1:8000 । CSS না এলে একবার `npm run build`।)
 2. `php artisan migrate:fresh --seed` দিলে কী হয় দেখুন (**সাবধান: সব data মুছে যায়**)।
 3. `php artisan test` চালান → সব test সবুজ (passed) দেখুন। তারপর Register page-এ ভুল phone দিয়ে দেখুন, field-এর নিচে কী message আসে।
 4. Browser-এ customer হিসেবে login করে `/admin` লিখে দেখুন, কোথায় পাঠায়।

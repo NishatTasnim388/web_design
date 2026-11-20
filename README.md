@@ -1,13 +1,13 @@
 # web_design
 A Web Design Company Management System built with Laravel (Blade pages), Tailwind CSS, and MySQL. Features include customer order management, admin dashboard, team task assignment, project tracking, payment management (SSLCOMMERZ), and AI-powered customer assistance.
 
-All code is in the `backend/` folder (one Laravel project).
+This folder is one Laravel project (no separate backend or frontend folder). The project documents, diagrams and study notes are in `docs/`.
 
 ## First-time setup
-1. Start **MySQL** in the XAMPP Control Panel, and create a database named `webdesign_company_ms` in phpMyAdmin.
-2. In a terminal:
+1. Put this folder in `C:\xampp\htdocs\` (or `E:\xampp\htdocs\`) with the name `Nishat`.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel, and create a database named `webdesign_company_ms` in phpMyAdmin.
+3. In a terminal, inside this folder:
    ```
-   cd backend
    composer install
    npm install
    copy .env.example .env
@@ -17,15 +17,21 @@ All code is in the `backend/` folder (one Laravel project).
    ```
 
 ## Run it every day
-1. Start **MySQL** in the XAMPP Control Panel.
-2. In a terminal:
-   ```
-   cd backend
-   php artisan serve
-   ```
-3. Open http://127.0.0.1:8000
+1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+2. Open http://localhost/Nishat/
+
+`.htaccess` and `index.php` in this folder send XAMPP's requests to Laravel (`public/`), so no `php artisan serve` is needed. Files outside `public/` (like `.env`) cannot be opened from the browser.
+
+If the folder has another name, change `APP_URL` in `.env` to match (for example `http://localhost/web_design`).
+
+Without Apache you can also run `php artisan serve` and open http://127.0.0.1:8000.
 
 While changing Blade or CSS files, run `npm run dev` in a second terminal (or `npm run build` once after the changes).
 
+## Tests
+```
+php artisan test
+```
+
 ## Demo logins
-See the comment at the top of `backend/database/seeders/UserSeeder.php`.
+See the comment at the top of `database/seeders/UserSeeder.php`.

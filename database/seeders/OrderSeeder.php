@@ -285,7 +285,7 @@ class OrderSeeder extends Seeder
             [
                 'title' => $portfolio['title'],
                 'description' => $portfolio['description'],
-                'image' => $portfolio['image'], // the file is in backend/public
+                'image' => $portfolio['image'], // the file is in public/
                 'live_link' => 'https://example.com/work/'.$order->id,
                 'published_at' => now(),
             ]
