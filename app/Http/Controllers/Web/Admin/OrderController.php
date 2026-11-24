@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ApproveOrderRequest;
 use App\Http\Requests\Admin\RejectOrderRequest;
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -18,6 +20,7 @@ use Illuminate\View\View;
  *   show()     GET  /admin/orders/{id}             one order + the review forms
  *   approve()  POST /admin/orders/{id}/approve     send price + deadline (Pending -> Offered)
  *   reject()   POST /admin/orders/{id}/reject      reject with a reason (Pending -> Rejected)
+ *   destroy()  DELETE /admin/orders/{id}           delete a Rejected or Cancelled order
  */
 class OrderController extends Controller
 {
@@ -79,6 +82,39 @@ class OrderController extends Controller
         $order->save();
 
         return back()->with('success', 'Order rejected. The customer will see the reason.');
+    }
+
+    /**
+     * Delete a closed order (Rejected or Cancelled) that has no paid payment and no project.
+     * Orders with money or work in them are never deleted: they are business records.
+     */
+    public function destroy(Order $order): RedirectResponse
+    {
+        // 1. Only Rejected / Cancelled orders.
+        if (! $order->canBeDeleted()) {
+            return back()->with('error', 'Order #'.$order->id.' is '.$order->status.'. Only Rejected or Cancelled orders can be deleted.');
+        }
+
+        // 2. Extra safety: never delete an order that has a paid payment or a project.
+        $hasPaidPayment = $order->payments()->where('status', Payment::PAID)->exists();
+        if ($hasPaidPayment || $order->project()->exists()) {
+            return back()->with('error', 'Order #'.$order->id.' has a payment or a project, so it is kept as a record.');
+        }
+
+        // 3. Delete the unpaid payment attempts and the order together (both or neither).
+        $orderId = $order->id;
+        DB::beginTransaction();
+        try {
+            $order->payments()->delete();
+            $order->revisionRequests()->delete();
+            $order->delete();   // the AI conversation (if any) keeps its text; its order_id becomes NULL
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return redirect()->route('admin.orders.index')->with('success', 'Order #'.$orderId.' was deleted.');
     }
 
     // ---------------------------------------------------------------------

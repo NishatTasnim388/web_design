@@ -17,7 +17,21 @@
             <h1 class="page-title">Order #{{ $order->id }}</h1>
             <p class="page-subtitle">{{ $order->service->name }} · placed {{ $order->created_at->format('d M Y') }}</p>
         </div>
-        <x-status-badge :order="$order" />
+        <div class="flex items-center gap-3">
+            <x-status-badge :order="$order" />
+
+            {{-- Delete only for Rejected / Cancelled orders (see Order::DELETABLE_STATUSES) --}}
+            @if ($order->canBeDeleted())
+                <form method="POST" action="{{ route('admin.orders.destroy', $order) }}"
+                      onsubmit="return confirm('Delete order #{{ $order->id }}? This cannot be undone.')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn px-3 py-1.5 text-sm border border-red-200 text-red-600 hover:bg-red-50">
+                        Delete order
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
 
     <div class="card mb-6 p-6">

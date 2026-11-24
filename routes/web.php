@@ -63,6 +63,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/orders/{order}', [AdminOrderController::class, 'show'])->name('admin.orders.show');
         Route::post('/admin/orders/{order}/approve', [AdminOrderController::class, 'approve'])->name('admin.orders.approve');
         Route::post('/admin/orders/{order}/reject', [AdminOrderController::class, 'reject'])->name('admin.orders.reject');
+        // DELETE: an HTML form can only send POST, so the form adds @method('DELETE').
+        Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
     });
 
     // Team member area: only role "team_member"

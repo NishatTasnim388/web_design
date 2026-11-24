@@ -32,6 +32,12 @@ class Order extends Model
         self::PREVIEW_APPROVED, self::FULLY_PAID, self::COMPLETED, self::REJECTED, self::CANCELLED,
     ];
 
+    /**
+     * Only closed orders where no work and no money happened can be deleted.
+     * From "Offered" on, the order is a deal with the customer (and later holds payments), so it is kept.
+     */
+    public const DELETABLE_STATUSES = [self::REJECTED, self::CANCELLED];
+
     public const ADVANCE_PERCENT = 30;
 
     /** Tailwind colours for the small status label on the pages. */
@@ -99,6 +105,12 @@ class Order extends Model
     public function nextStep(): string
     {
         return self::NEXT_STEPS[$this->status];
+    }
+
+    /** True when the admin may delete this order (Rejected or Cancelled). */
+    public function canBeDeleted(): bool
+    {
+        return in_array($this->status, self::DELETABLE_STATUSES);
     }
 
     public function customer(): BelongsTo

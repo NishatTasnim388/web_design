@@ -105,6 +105,16 @@
                                     @else
                                         <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-outline px-3 py-1.5 text-xs">View</a>
                                     @endif
+
+                                    {{-- Delete only for Rejected / Cancelled orders (see Order::DELETABLE_STATUSES) --}}
+                                    @if ($order->canBeDeleted())
+                                        <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" class="ml-2 inline"
+                                              onsubmit="return confirm('Delete order #{{ $order->id }}? This cannot be undone.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn px-3 py-1.5 text-xs border border-red-200 text-red-600 hover:bg-red-50">Delete</button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
