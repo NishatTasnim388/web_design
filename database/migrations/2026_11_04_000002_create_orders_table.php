@@ -29,7 +29,13 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement('ALTER TABLE orders ADD CONSTRAINT orders_price_positive CHECK (price IS NULL OR price > 0)');
+        // Extra database rule: a price, when set, must be more than 0.
+        // This "ALTER TABLE ... ADD CONSTRAINT" is MySQL syntax. The tests use SQLite, which cannot add
+        // a rule to an existing table, so there it is skipped (the price rule is still checked by
+        // ApproveOrderRequest: 'min:1').
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE orders ADD CONSTRAINT orders_price_positive CHECK (price IS NULL OR price > 0)');
+        }
     }
 
     public function down(): void
