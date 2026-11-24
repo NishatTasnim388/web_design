@@ -76,20 +76,28 @@
                     </div>
                 @endif
 
-                {{-- Accepted: pay the 30% advance. The button sends the customer to the SSLCOMMERZ page. --}}
+                {{-- Accepted: pay the 30% advance, with bKash or on the SSLCOMMERZ page. --}}
                 @if ($order->status == 'Accepted')
                     <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-brand-50/60 p-5">
                         <div>
                             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Advance payment (30%)</p>
                             <p class="mt-1 text-2xl font-bold text-gray-900">{{ number_format($order->advanceAmount()) }} BDT</p>
-                            <p class="mt-1 text-sm text-gray-500">Card, bKash, Nagad or internet banking on the secure SSLCOMMERZ page.</p>
+                            <p class="mt-1 text-sm text-gray-500">Pay with bKash, or with card / Nagad / internet banking on the SSLCOMMERZ page.</p>
                         </div>
-                        <form method="POST" action="{{ route('customer.orders.pay-advance', $order) }}" class="w-full sm:w-auto">
-                            @csrf
-                            <button type="submit" class="btn btn-primary btn-lg w-full sm:w-auto">
-                                <x-icon name="shield" class="h-5 w-5" /> Pay {{ number_format($order->advanceAmount()) }} BDT
-                            </button>
-                        </form>
+                        <div class="flex w-full flex-col gap-3 sm:w-auto">
+                            <form method="POST" action="{{ route('customer.orders.pay-bkash', $order) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-lg w-full bg-[#e2136e] text-white hover:bg-[#c40f5f]">
+                                    Pay with bKash
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('customer.orders.pay-advance', $order) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-outline btn-lg w-full">
+                                    <x-icon name="shield" class="h-5 w-5" /> Card / other (SSLCOMMERZ)
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @endif
             </div>

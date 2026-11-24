@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
 use App\Models\Payment;
 use App\Services\SslCommerzService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * SSLCOMMERZ sends the customer's browser here after the payment page (POST with tran_id, val_id ...).
@@ -54,8 +52,8 @@ class PaymentCallbackController extends Controller
             return $this->backToApp('failed', $payment->order_id);
         }
 
-        // 5. Mark the payment Paid and the order Advance Paid together (database transaction).
-        $this->markPaid($payment, $answer);
+        // 5. Mark the payment Paid and the order Advance Paid together (see Payment::markAsPaid).
+        $payment->markAsPaid($answer);
 
         return $this->backToApp('success', $payment->order_id);
     }
@@ -98,40 +96,6 @@ class PaymentCallbackController extends Controller
         }
 
         return true;
-    }
-
-    /**
-     * Payment -> Paid and order -> Advance Paid, both or neither.
-     * DB::beginTransaction() ... DB::commit(): if anything fails in between, DB::rollBack() undoes it all.
-     */
-    private function markPaid(Payment $payment, array $answer): void
-    {
-        DB::beginTransaction();
-
-        try {
-            // lockForUpdate: if two "success" calls arrive at the same moment, the second one waits
-            // here, then sees "Paid" and stops, so nothing is updated twice.
-            $payment = Payment::where('id', $payment->id)->lockForUpdate()->first();
-
-            if ($payment->status != Payment::PAID) {
-                $payment->status = Payment::PAID;
-                $payment->paid_at = now();
-                $payment->gateway_response = $answer;
-                $payment->save();
-
-                // Business rule 8.2: work begins only after a successful 30% advance.
-                $order = $payment->order;
-                if ($payment->type == Payment::TYPE_ADVANCE && $order->status == Order::ACCEPTED) {
-                    $order->status = Order::ADVANCE_PAID;
-                    $order->save();
-                }
-            }
-
-            DB::commit();
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            throw $e;
-        }
     }
 
     /** Marks a still-Pending payment as Failed. Returns its order id (or null). */

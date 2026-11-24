@@ -42,4 +42,14 @@ return [
         'sandbox' => env('SSLCZ_SANDBOX', true), // true = test mode, no real money
     ],
 
+    // bKash Tokenized Checkout. All keys stay on the server only (.env).
+    // The sandbox address = test mode, no real money.
+    'bkash' => [
+        'base_url' => env('BKASH_BASE_URL', 'https://tokenized.sandbox.bka.sh/v1.2.0-beta'),
+        'username' => env('BKASH_USERNAME'),
+        'password' => env('BKASH_PASSWORD'),
+        'app_key' => env('BKASH_APP_KEY'),
+        'app_secret' => env('BKASH_APP_SECRET'),
+    ],
+
 ];
