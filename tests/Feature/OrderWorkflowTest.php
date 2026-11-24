@@ -343,6 +343,67 @@ class OrderWorkflowTest extends TestCase
     }
 
     // ---------------------------------------------------------------------
+    // 5. Delete (admin only, only Rejected or Cancelled orders)
+    // ---------------------------------------------------------------------
+
+    public function test_admin_can_delete_a_rejected_or_cancelled_order(): void
+    {
+        $admin = $this->makeUser(User::ROLE_ADMIN);
+        $rejected = $this->makeOrder(Order::REJECTED);
+        $cancelled = $this->makeOrder(Order::CANCELLED);
+
+        $this->actingAs($admin)->delete('/admin/orders/'.$rejected->id)
+            ->assertRedirect('/admin/orders')
+            ->assertSessionHas('success');
+        $this->actingAs($admin)->delete('/admin/orders/'.$cancelled->id)
+            ->assertSessionHas('success');
+
+        $this->assertEquals(0, Order::count());
+    }
+
+    public function test_an_order_in_progress_cannot_be_deleted(): void
+    {
+        $admin = $this->makeUser(User::ROLE_ADMIN);
+
+        // Pending (must be reviewed), Offered (the customer is deciding) and every later status stay.
+        foreach ([Order::PENDING, Order::OFFERED, Order::ACCEPTED, Order::ADVANCE_PAID, Order::COMPLETED] as $status) {
+            $order = $this->makeOrder($status);
+
+            $this->actingAs($admin)->delete('/admin/orders/'.$order->id)->assertSessionHas('error');
+            $this->assertNotNull($order->fresh(), $status.' order was deleted');
+        }
+    }
+
+    public function test_an_order_with_a_paid_payment_is_never_deleted(): void
+    {
+        $admin = $this->makeUser(User::ROLE_ADMIN);
+        $order = $this->makeOrder(Order::CANCELLED);
+        Payment::create([
+            'order_id' => $order->id,
+            'type' => Payment::TYPE_ADVANCE,
+            'amount' => 6000,
+            'status' => Payment::PAID,
+            'transaction_id' => 'WDC-TEST-PAID',
+        ]);
+
+        $this->actingAs($admin)->delete('/admin/orders/'.$order->id)->assertSessionHas('error');
+
+        $this->assertNotNull($order->fresh());
+        $this->assertEquals(1, Payment::count());
+    }
+
+    public function test_only_the_admin_can_delete_orders(): void
+    {
+        $customer = $this->makeUser(User::ROLE_CUSTOMER);
+        $order = $this->makeOrder(Order::REJECTED, $customer);
+
+        // The customer is sent to his or her own dashboard; the order stays.
+        $this->actingAs($customer)->delete('/admin/orders/'.$order->id)->assertRedirect('/customer');
+
+        $this->assertNotNull($order->fresh());
+    }
+
+    // ---------------------------------------------------------------------
     // Helper methods (used only inside this test file)
     // ---------------------------------------------------------------------
 

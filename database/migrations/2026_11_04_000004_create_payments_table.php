@@ -21,7 +21,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement('ALTER TABLE payments ADD CONSTRAINT payments_amount_positive CHECK (amount > 0)');
+        // Extra database rule: an amount must be more than 0. MySQL syntax, so skipped in the SQLite tests.
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE payments ADD CONSTRAINT payments_amount_positive CHECK (amount > 0)');
+        }
     }
 
     public function down(): void

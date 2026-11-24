@@ -22,7 +22,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement('ALTER TABLE tasks ADD CONSTRAINT tasks_progress_range CHECK (progress BETWEEN 0 AND 100)');
+        // Extra database rule: progress is 0 to 100 (%). MySQL syntax, so skipped in the SQLite tests.
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE tasks ADD CONSTRAINT tasks_progress_range CHECK (progress BETWEEN 0 AND 100)');
+        }
     }
 
     public function down(): void

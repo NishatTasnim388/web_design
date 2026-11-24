@@ -50,6 +50,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/customer/orders/{order}/accept', [CustomerOrderController::class, 'accept'])->name('customer.orders.accept');
         Route::post('/customer/orders/{order}/decline', [CustomerOrderController::class, 'decline'])->name('customer.orders.decline');
         Route::post('/customer/orders/{order}/pay-advance', [CustomerPaymentController::class, 'advance'])->name('customer.orders.pay-advance');
+        Route::post('/customer/orders/{order}/pay-bkash', [CustomerPaymentController::class, 'advanceBkash'])->name('customer.orders.pay-bkash');
+        // bKash sends the customer back here (GET), so the login cookie comes along.
+        Route::get('/customer/payments/{payment}/bkash-callback', [CustomerPaymentController::class, 'bkashCallback'])->name('customer.payments.bkash-callback');
     });
 
     // Admin area: only role "admin"
@@ -60,6 +63,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/orders/{order}', [AdminOrderController::class, 'show'])->name('admin.orders.show');
         Route::post('/admin/orders/{order}/approve', [AdminOrderController::class, 'approve'])->name('admin.orders.approve');
         Route::post('/admin/orders/{order}/reject', [AdminOrderController::class, 'reject'])->name('admin.orders.reject');
+        // DELETE: an HTML form can only send POST, so the form adds @method('DELETE').
+        Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
     });
 
     // Team member area: only role "team_member"
