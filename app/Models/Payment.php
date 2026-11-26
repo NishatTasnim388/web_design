@@ -35,7 +35,9 @@ class Payment extends Model
     }
 
     /**
-     * Payment -> Paid and order -> Advance Paid, both or neither. Used by SSLCOMMERZ and bKash.
+     * Payment -> Paid and the order moves on, both or neither. Used by the SSLCOMMERZ success page and the IPN.
+     *   advance (30%) paid: Accepted         -> Advance Paid
+     *   final   (70%) paid: Preview Approved -> Fully Paid
      * DB::beginTransaction() ... DB::commit(): if anything fails in between, DB::rollBack() undoes it all.
      */
     public function markAsPaid(array $gatewayAnswer): void
@@ -57,6 +59,12 @@ class Payment extends Model
                 $order = $payment->order;
                 if ($payment->type == self::TYPE_ADVANCE && $order->status == Order::ACCEPTED) {
                     $order->status = Order::ADVANCE_PAID;
+                    $order->save();
+                }
+
+                // Business rule 8.2: delivery only after the full payment (the 70% after the preview).
+                if ($payment->type == self::TYPE_FINAL && $order->status == Order::PREVIEW_APPROVED) {
+                    $order->status = Order::FULLY_PAID;
                     $order->save();
                 }
             }

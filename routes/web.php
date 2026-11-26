@@ -50,9 +50,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/customer/orders/{order}/accept', [CustomerOrderController::class, 'accept'])->name('customer.orders.accept');
         Route::post('/customer/orders/{order}/decline', [CustomerOrderController::class, 'decline'])->name('customer.orders.decline');
         Route::post('/customer/orders/{order}/pay-advance', [CustomerPaymentController::class, 'advance'])->name('customer.orders.pay-advance');
-        Route::post('/customer/orders/{order}/pay-bkash', [CustomerPaymentController::class, 'advanceBkash'])->name('customer.orders.pay-bkash');
-        // bKash sends the customer back here (GET), so the login cookie comes along.
-        Route::get('/customer/payments/{payment}/bkash-callback', [CustomerPaymentController::class, 'bkashCallback'])->name('customer.payments.bkash-callback');
+        // 70% final payment, only after the customer approves the preview
+        Route::post('/customer/orders/{order}/pay-final', [CustomerPaymentController::class, 'finalPayment'])->name('customer.orders.pay-final');
     });
 
     // Admin area: only role "admin"
