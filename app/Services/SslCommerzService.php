@@ -51,6 +51,8 @@ class SslCommerzService
             'success_url' => url('/api/payment/sslcommerz/success'),
             'fail_url' => url('/api/payment/sslcommerz/fail'),
             'cancel_url' => url('/api/payment/sslcommerz/cancel'),
+            // SSLCOMMERZ's server also calls this (IPN), even if the customer closes the browser.
+            'ipn_url' => url('/api/payment/sslcommerz/ipn'),
             'cus_name' => $customer->name,
             'cus_email' => $customer->email,
             'cus_phone' => $customer->phone,

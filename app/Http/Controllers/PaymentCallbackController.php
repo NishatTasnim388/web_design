@@ -6,6 +6,7 @@ use App\Models\Payment;
 use App\Services\SslCommerzService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * SSLCOMMERZ sends the customer's browser here after the payment page (POST with tran_id, val_id ...).
@@ -17,9 +18,14 @@ use Illuminate\Http\Request;
  * SSLCOMMERZ's POST comes from another website, so it has neither; a web route would refuse it
  * and could even replace the customer's login cookie with an empty one.
  *
- *   success()  POST /api/payment/sslcommerz/success
+ *   success()  POST /api/payment/sslcommerz/success   the customer's browser, after paying
  *   fail()     POST /api/payment/sslcommerz/fail
  *   cancel()   POST /api/payment/sslcommerz/cancel
+ *   ipn()      POST /api/payment/sslcommerz/ipn       SSLCOMMERZ's own server (IPN), not a browser
+ *
+ * Why IPN? If the customer closes the browser right after paying, success() is never called.
+ * SSLCOMMERZ then still tells our server through the IPN, so the payment is not lost.
+ * Both success() and ipn() may arrive for the same payment: markAsPaid() makes sure it counts once.
  */
 class PaymentCallbackController extends Controller
 {
@@ -72,6 +78,44 @@ class PaymentCallbackController extends Controller
         $orderId = $this->closePendingPayment($request);
 
         return $this->backToApp('cancelled', $orderId);
+    }
+
+    /**
+     * IPN (Instant Payment Notification): SSLCOMMERZ's server tells us about a payment.
+     * The answer is a short text for SSLCOMMERZ, not a page for a person.
+     *
+     * Anyone could send a POST to this address, so we only ever CONFIRM a payment here, and only
+     * after SSLCOMMERZ's validation API says it is VALID. A failed or cancelled IPN changes nothing:
+     * the customer's own fail/cancel return (or a new attempt) handles that.
+     */
+    public function ipn(Request $request, SslCommerzService $gateway): Response
+    {
+        // 1. Find our payment by its transaction ID.
+        $payment = Payment::where('transaction_id', $request->input('tran_id'))->first();
+        if (! $payment) {
+            return response('Unknown transaction', 404);
+        }
+
+        // 2. Already confirmed (by success() or an earlier IPN): nothing to do.
+        if ($payment->status == Payment::PAID) {
+            return response('Already paid', 200);
+        }
+
+        // 3. SSLCOMMERZ says the payment did not go through: do not change anything.
+        if ($request->input('status') != 'VALID' || ! $request->input('val_id')) {
+            return response('Not paid', 200);
+        }
+
+        // 4. Ask SSLCOMMERZ directly. It must be VALID, for THIS transaction, amount and currency.
+        $answer = $gateway->validate($request->input('val_id'));
+        if (! $this->isGenuine($answer, $payment)) {
+            return response('Not valid', 400);
+        }
+
+        // 5. Payment -> Paid and the order moves on (Advance Paid or Fully Paid), together.
+        $payment->markAsPaid($answer);
+
+        return response('OK', 200);
     }
 
     // ---------------------------------------------------------------------

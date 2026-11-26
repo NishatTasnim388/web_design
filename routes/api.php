@@ -16,4 +16,6 @@ Route::prefix('payment/sslcommerz')->group(function () {
     Route::post('/success', [PaymentCallbackController::class, 'success']);
     Route::post('/fail', [PaymentCallbackController::class, 'fail']);
     Route::post('/cancel', [PaymentCallbackController::class, 'cancel']);
+    // IPN: SSLCOMMERZ's server confirms a payment even if the customer closed the browser.
+    Route::post('/ipn', [PaymentCallbackController::class, 'ipn']);
 });
