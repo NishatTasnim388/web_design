@@ -10,6 +10,7 @@ use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -108,11 +109,14 @@ class OrderController extends Controller
             $order->payments()->delete();
             $order->revisionRequests()->delete();
             $order->delete();   // the AI conversation (if any) keeps its text; its order_id becomes NULL
-            DB::commit();
+            DB::commit();       // the attachment rows go with the order (cascade)
         } catch (\Throwable $e) {
             DB::rollBack();
             throw $e;
         }
+
+        // 4. Remove the order's attached files from the disk too.
+        Storage::disk('local')->deleteDirectory('order-attachments/'.$orderId);
 
         return redirect()->route('admin.orders.index')->with('success', 'Order #'.$orderId.' was deleted.');
     }

@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Web\Team;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Team\UpdateTaskProgressRequest;
+use App\Models\Task;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * A TEAM MEMBER's own tasks (plan Day 30, requirement 6.6).
+ * Only routes with auth + role:team_member reach this controller.
+ * A member never sees or changes another member's task: that gives 404.
+ *
+ *   index()           GET  /team                     My Tasks (only the tasks given to me)
+ *   show()            GET  /team/tasks/{id}          one task + the customer's requirements and files
+ *   updateProgress()  POST /team/tasks/{id}/progress change status (To Do / In Progress) and progress %
+ */
+class TaskController extends Controller
+{
+    public function index(Request $request): View
+    {
+        // where('assigned_to', me): the filtered query is the main protection here.
+        $tasks = Task::with(['project.order.service'])
+            ->where('assigned_to', $request->user()->id)
+            ->orderByRaw("CASE WHEN status = 'Approved' THEN 1 ELSE 0 END") // finished tasks last
+            ->orderBy('due_date')
+            ->get();
+
+        $stats = [
+            'open' => $tasks->where('status', '!=', Task::APPROVED)->count(),
+            'in_progress' => $tasks->where('status', Task::IN_PROGRESS)->count(),
+            'late' => $tasks->filter(function ($task) {
+                return $task->isOverdue();
+            })->count(),
+            'approved' => $tasks->where('status', Task::APPROVED)->count(),
+        ];
+
+        return view('team.dashboard', [
+            'tasks' => $tasks,
+            'stats' => $stats,
+        ]);
+    }
+
+    public function show(Request $request, Task $task): View
+    {
+        $this->checkMine($request, $task);
+
+        return view('team.tasks.show', [
+            'task' => $task,
+            'project' => $task->project,
+            'order' => $task->project->order,
+        ]);
+    }
+
+    public function updateProgress(UpdateTaskProgressRequest $request, Task $task): RedirectResponse
+    {
+        $this->checkMine($request, $task);
+
+        // Work that is waiting for review or already approved cannot be changed here.
+        if (! $task->memberCanUpdate()) {
+            return back()->with('error', 'This task is '.$task->status.', so it cannot be changed now.');
+        }
+
+        $task->status = $request->status;
+        $task->progress = $request->progress;
+
+        // Some progress means the work has started.
+        if ($task->progress > 0 && $task->status == Task::TO_DO) {
+            $task->status = Task::IN_PROGRESS;
+        }
+
+        $task->save();
+
+        return back()->with('success', 'Saved: '.$task->status.', '.$task->progress.'% done.');
+    }
+
+    // ---------------------------------------------------------------------
+    // Helper methods (used only inside this controller)
+    // ---------------------------------------------------------------------
+
+    /** Someone else's task: 404, so we do not even admit it exists. */
+    private function checkMine(Request $request, Task $task): void
+    {
+        if ($task->assigned_to != $request->user()->id) {
+            abort(404);
+        }
+    }
+}

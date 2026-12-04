@@ -22,10 +22,10 @@
 <head>
     <x-head />
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-gray-700 antialiased">
+<body class="flex min-h-screen flex-col bg-canvas font-sans text-gray-700 antialiased">
 
     {{-- 1. Top menu. "sticky top-0" keeps it at the top while scrolling. --}}
-    <header class="sticky top-0 z-30 border-b border-gray-200/70 bg-white/85 backdrop-blur">
+    <header class="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur">
         <nav class="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
             <x-logo />
 
@@ -34,7 +34,7 @@
                 <x-icon name="menu" class="h-6 w-6" />
             </button>
 
-            <div id="menu-links" class="absolute left-0 top-16 hidden w-full flex-col border-b md:flex-row border-gray-200 bg-white p-4 shadow-lg md:static md:flex md:w-auto md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+            <div id="menu-links" class="absolute left-0 top-16 hidden w-full flex-col border-b md:flex-row border-line bg-white p-4 shadow-lg md:static md:flex md:w-auto md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
                 @foreach ($links as $routeName => $label)
                     {{-- request()->routeIs(...) is true on the page we are on, so that link is highlighted --}}
                     @if (request()->routeIs($routeName))
@@ -44,7 +44,7 @@
                     @endif
                 @endforeach
 
-                <div class="mt-3 flex flex-col gap-2 border-t border-gray-100 pt-3 md:ml-3 md:mt-0 md:flex-row md:items-center md:border-0 md:pt-0">
+                <div class="mt-3 flex flex-col gap-2 border-t border-line pt-3 md:ml-3 md:mt-0 md:flex-row md:items-center md:border-0 md:pt-0">
                     {{-- @auth = someone is logged in; @guest = a visitor --}}
                     @auth
                         <a href="{{ url(auth()->user()->homePath()) }}" class="btn btn-primary">
@@ -66,7 +66,7 @@
     </main>
 
     {{-- 3. Footer --}}
-    <footer class="bg-gray-950 text-sm text-gray-400">
+    <footer class="bg-ink text-sm text-gray-400">
         <div class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:py-14 md:grid-cols-4">
             <div class="col-span-2">
                 <x-logo dark />

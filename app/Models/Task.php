@@ -14,6 +14,22 @@ class Task extends Model
     public const CORRECTION_NEEDED = 'Correction Needed';
     public const APPROVED = 'Approved';
 
+    public const STATUSES = [
+        self::TO_DO, self::IN_PROGRESS, self::SUBMITTED, self::CORRECTION_NEEDED, self::APPROVED,
+    ];
+
+    /** The statuses a team member can choose himself or herself (Week 6). Submitting comes in Week 7. */
+    public const MEMBER_STATUSES = [self::TO_DO, self::IN_PROGRESS];
+
+    /** Tailwind colours for the status label. */
+    public const STATUS_COLORS = [
+        self::TO_DO => 'bg-gray-100 text-gray-700',
+        self::IN_PROGRESS => 'bg-sky-100 text-sky-800',
+        self::SUBMITTED => 'bg-purple-100 text-purple-800',
+        self::CORRECTION_NEEDED => 'bg-amber-100 text-amber-800',
+        self::APPROVED => 'bg-green-100 text-green-800',
+    ];
+
     protected $fillable = [
         'project_id', 'assigned_to', 'title', 'description', 'due_date',
         'status', 'progress', 'correction_note',
@@ -25,6 +41,41 @@ class Task extends Model
             'due_date' => 'date',
             'progress' => 'integer',
         ];
+    }
+
+    public function statusColor(): string
+    {
+        return self::STATUS_COLORS[$this->status];
+    }
+
+    /** The thick coloured left edge of a task card; a late task gets red. */
+    public function statusAccent(): string
+    {
+        $accents = [
+            self::TO_DO => 'border-l-gray-400',
+            self::IN_PROGRESS => 'border-l-sky-500',
+            self::SUBMITTED => 'border-l-purple-500',
+            self::CORRECTION_NEEDED => 'border-l-amber-500',
+            self::APPROVED => 'border-l-green-500',
+        ];
+
+        if ($this->isOverdue()) {
+            return 'border-l-4 border-l-red-500';
+        }
+
+        return 'border-l-4 '.$accents[$this->status];
+    }
+
+    /** Past the due date and not finished yet. */
+    public function isOverdue(): bool
+    {
+        return $this->status != self::APPROVED && $this->due_date->isPast() && ! $this->due_date->isToday();
+    }
+
+    /** May the team member change the progress now? Not while the work is waiting for review or done. */
+    public function memberCanUpdate(): bool
+    {
+        return in_array($this->status, [self::TO_DO, self::IN_PROGRESS, self::CORRECTION_NEEDED]);
     }
 
     public function project(): BelongsTo

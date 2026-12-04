@@ -14,7 +14,7 @@
     {{-- 1. Title and status --}}
     <div class="mb-6 mt-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="page-title">Order #{{ $order->id }}</h1>
+            <h1 class="page-title flex items-center gap-3"><x-page-icon name="clipboard" color="brand" /> <span class="min-w-0">Order #{{ $order->id }}</span></h1>
             <p class="page-subtitle">{{ $order->service->name }} · placed {{ $order->created_at->format('d M Y') }}</p>
         </div>
         <x-status-badge :order="$order" />
@@ -50,7 +50,7 @@
 
                 {{-- Offered: show the payment split and the Accept / Decline buttons --}}
                 @if ($order->status == 'Offered')
-                    <div class="mt-5 rounded-xl border border-brand-200 bg-brand-50/60 p-5">
+                    <div class="mt-5 rounded-xl border border-brand-200 bg-white p-5">
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="rounded-lg bg-white p-4">
                                 <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Pay now (30%)</p>
@@ -76,9 +76,22 @@
                     </div>
                 @endif
 
+                @php
+                    // Already paid? Then no Pay button (the server refuses a second payment anyway).
+                    $advancePaid = $payments->where('type', 'advance')->where('status', 'Paid')->isNotEmpty();
+                    $finalPaid = $payments->where('type', 'final')->where('status', 'Paid')->isNotEmpty();
+                @endphp
+
+                @if (($order->status == 'Accepted' && $advancePaid) || ($order->status == 'Preview Approved' && $finalPaid))
+                    <div class="mt-5 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                        <x-icon name="check-circle" class="h-5 w-5 text-green-600" />
+                        Your payment has been received. The order will move to the next step shortly.
+                    </div>
+                @endif
+
                 {{-- Accepted: pay the 30% advance on the SSLCOMMERZ page (card, bKash, Nagad or internet banking). --}}
-                @if ($order->status == 'Accepted')
-                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-brand-50/60 p-5">
+                @if ($order->status == 'Accepted' && ! $advancePaid)
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-white p-5">
                         <div>
                             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Advance payment (30%)</p>
                             <p class="mt-1 text-2xl font-bold text-gray-900">{{ number_format($order->advanceAmount()) }} BDT</p>
@@ -95,8 +108,8 @@
 
                 {{-- Preview Approved: pay the remaining 70% on the SSLCOMMERZ page.
                      After this payment the order becomes Fully Paid and the delivery can start. --}}
-                @if ($order->status == 'Preview Approved')
-                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-brand-50/60 p-5">
+                @if ($order->status == 'Preview Approved' && ! $finalPaid)
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-white p-5">
                         <div>
                             <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Final payment (70%)</p>
                             <p class="mt-1 text-2xl font-bold text-gray-900">{{ number_format($order->finalAmount()) }} BDT</p>
@@ -121,17 +134,19 @@
                     <h3 class="mt-6 text-sm font-semibold text-gray-900">Reference links</h3>
                     <p class="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{{ $order->reference_links }}</p>
                 @endif
+                <h3 class="mb-3 mt-6 text-sm font-semibold text-gray-900">Attachments</h3>
+                <x-attachment-list :attachments="$order->attachments" />
             </div>
 
             {{-- 5. Payment history --}}
             <div class="card overflow-hidden">
-                <h2 class="border-b border-gray-100 px-6 py-4 font-semibold text-gray-900">Payments</h2>
+                <h2 class="card-header font-semibold text-gray-900">Payments</h2>
 
                 @if ($payments->isEmpty())
                     <p class="px-6 py-8 text-center text-sm text-gray-500">No payments yet.</p>
                 @else
                     {{-- On a phone: one small block per payment (md:hidden). The table is shown from "md" screens up. --}}
-                    <ul class="divide-y divide-gray-100 md:hidden">
+                    <ul class="divide-y divide-line md:hidden">
                         @foreach ($payments as $payment)
                             @php
                                 $color = 'bg-amber-50 text-amber-700';
@@ -155,7 +170,7 @@
 
                     <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[480px] text-left text-sm">
-                            <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                            <thead class="border-b border-line bg-tint text-xs uppercase tracking-wide text-gray-500">
                                 <tr>
                                     <th class="px-6 py-3 font-medium">Date</th>
                                     <th class="px-6 py-3 font-medium">Type</th>
@@ -164,7 +179,7 @@
                                     <th class="px-6 py-3 font-medium">Transaction</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-line">
                                 @foreach ($payments as $payment)
                                     @php
                                         $color = 'bg-amber-50 text-amber-700';
@@ -175,7 +190,7 @@
                                             $color = 'bg-red-50 text-red-700';
                                         }
                                     @endphp
-                                    <tr>
+                                    <tr class="even:bg-soft">
                                         <td class="px-6 py-3">{{ $payment->created_at->format('d M Y') }}</td>
                                         <td class="px-6 py-3 capitalize">{{ $payment->type }}</td>
                                         <td class="px-6 py-3 font-semibold text-gray-900">{{ number_format($payment->amount) }} BDT</td>
@@ -191,7 +206,7 @@
         </div>
 
         {{-- 6. Summary on the right (large screens only; phones see the box at the top) --}}
-        <div class="card hidden h-fit p-6 lg:block">
+        <div class="card hidden h-fit border-t-4 border-t-sky-500 p-6 lg:block">
             <h2 class="font-semibold text-gray-900">Summary</h2>
             <dl class="mt-5 space-y-5">
                 <x-info-item label="Service" :value="$order->service->name" />

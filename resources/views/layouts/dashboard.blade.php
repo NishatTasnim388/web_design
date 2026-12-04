@@ -16,6 +16,8 @@
         'admin' => [
             ['admin.dashboard', 'Dashboard', 'chart'],
             ['admin.orders.index', 'Orders', 'inbox'],
+            ['admin.projects.index', 'Projects', 'briefcase'],
+            ['admin.team.index', 'Team', 'user'],
         ],
         'team_member' => [
             ['team.dashboard', 'My Tasks', 'tasks'],
@@ -29,6 +31,12 @@
             $active = true;
         }
         if ($item[0] == 'admin.orders.index' && request()->routeIs('admin.orders.show')) {
+            $active = true;
+        }
+        if ($item[0] == 'admin.projects.index' && request()->routeIs('admin.projects.show', 'admin.tasks.edit')) {
+            $active = true;
+        }
+        if ($item[0] == 'team.dashboard' && request()->routeIs('team.tasks.show')) {
             $active = true;
         }
         $item[3] = $active; // [route name, text, icon, active?]
@@ -49,35 +57,35 @@
 <head>
     <x-head />
 </head>
-<body class="flex min-h-screen bg-slate-50 font-sans text-gray-700 antialiased">
+<body class="flex min-h-screen bg-canvas bg-[radial-gradient(56rem_24rem_at_75%_-6rem,rgba(37,99,235,0.07),transparent)] bg-no-repeat font-sans text-gray-700 antialiased">
 
     {{-- 1. Sidebar: always visible on a computer (md:flex); on a phone the menu button shows it --}}
-    <aside id="menu-links" class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-gray-200 bg-white shadow-2xl md:sticky md:shadow-none md:top-0 md:flex md:h-screen">
-        <div class="flex h-16 items-center justify-between border-b border-gray-100 px-5">
-            <x-logo />
-            <button type="button" data-menu-toggle class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 md:hidden" aria-label="Close menu">
+    <aside id="menu-links" class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-gradient-to-b from-brand-900 via-brand-800 to-brand-700 text-white shadow-2xl md:sticky md:shadow-none md:top-0 md:flex md:h-screen">
+        <div class="flex h-16 items-center justify-between border-b border-white/10 px-5">
+            <x-logo dark />
+            <button type="button" data-menu-toggle class="rounded-lg p-1.5 text-blue-100 hover:bg-white/10 md:hidden" aria-label="Close menu">
                 <x-icon name="x" />
             </button>
         </div>
 
         <nav class="flex-1 space-y-1 p-4">
-            <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Menu</p>
+            <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-blue-200/70">Menu</p>
             @foreach ($menu as $item)
                 @if ($item[3])
-                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg bg-brand-50 px-3 py-2.5 text-sm font-semibold text-brand-700">
+                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-brand-800 shadow-sm">
                         <x-icon :name="$item[2]" class="h-5 w-5 text-brand-600" /> {{ $item[1] }}
                     </a>
                 @else
-                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900">
-                        <x-icon :name="$item[2]" class="h-5 w-5 text-gray-400" /> {{ $item[1] }}
+                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
+                        <x-icon :name="$item[2]" class="h-5 w-5 text-blue-200" /> {{ $item[1] }}
                     </a>
                 @endif
             @endforeach
         </nav>
 
-        <div class="border-t border-gray-100 p-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900">
-                <x-icon name="globe" class="h-5 w-5 text-gray-400" /> View website
+        <div class="border-t border-white/10 p-4">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
+                <x-icon name="globe" class="h-5 w-5 text-blue-200" /> View website
             </a>
         </div>
     </aside>
@@ -86,13 +94,13 @@
     <div class="flex min-w-0 flex-1 flex-col">
 
         {{-- 2. Top bar: menu button (phone), name + role, Logout --}}
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white/85 px-4 backdrop-blur sm:px-6">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-white/85 px-4 backdrop-blur sm:px-6">
             {{-- Phone: menu button + logo. Computer: the sidebar already shows them. --}}
             <div class="flex items-center gap-2 md:hidden">
                 <button id="menu-button" type="button" class="-ml-2 rounded-lg p-2 text-gray-600 hover:bg-gray-100" aria-label="Open menu">
                     <x-icon name="menu" class="h-6 w-6" />
                 </button>
-                <a href="{{ route('home') }}" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-violet-600 text-sm font-extrabold text-white">
+                <a href="{{ route('home') }}" class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-extrabold text-white">
                     {{ substr(config('company.name'), 0, 1) }}
                 </a>
             </div>
@@ -118,7 +126,7 @@
 
         {{-- 3. The page --}}
         {{-- pb-28 on a phone: space so the bottom menu does not cover the end of the page --}}
-        <main class="flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-8 md:pt-8 lg:px-8">
+        <main class="flex-1 px-4 pt-6 sm:px-6 md:pb-8 md:pt-8 lg:px-8 {{ count($menu) > 1 ? 'pb-28' : 'pb-8' }}">
             <div class="mx-auto max-w-6xl">
                 {{-- One-time messages from the controller: redirect(...)->with('success', '...') or ->with('error', '...') --}}
                 @if (session('success'))
@@ -141,7 +149,9 @@
 
     {{-- 4. Bottom menu: only on a phone (md:hidden), like the tab bar of a mobile app.
          The same links as the sidebar, so they are always one tap away. --}}
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    {{-- With only one menu link (team member) the bar is not needed. --}}
+    @if (count($menu) > 1)
+    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div class="grid {{ $bottomColumns[count($menu)] }}">
             @foreach ($menu as $item)
                 <a href="{{ route($item[0]) }}"
@@ -154,6 +164,7 @@
             @endforeach
         </div>
     </nav>
+    @endif
 
 </body>
 </html>

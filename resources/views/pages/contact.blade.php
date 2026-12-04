@@ -7,12 +7,12 @@
     <x-page-header eyebrow="Contact" title="Get in touch" subtitle="Have a question before you order? Call or email us." />
 
     @php
-        // [icon, label, text, link (or null)]
+        // [icon, label, text, link (or null), icon colour]
         $details = [
-            ['phone', 'Phone', config('company.phone'), 'tel:' . config('company.phone')],   // tel: link starts a call on a phone
-            ['mail', 'Email', config('company.email'), 'mailto:' . config('company.email')],  // mailto: link opens the email app
-            ['map-pin', 'Address', config('company.address'), null],
-            ['clock', 'Office hours', config('company.hours'), null],
+            ['phone', 'Phone', config('company.phone'), 'tel:' . config('company.phone'), 'from-blue-500 to-blue-700 shadow-blue-600/30'],   // tel: link starts a call on a phone
+            ['mail', 'Email', config('company.email'), 'mailto:' . config('company.email'), 'from-emerald-400 to-teal-600 shadow-emerald-600/30'],  // mailto: link opens the email app
+            ['map-pin', 'Address', config('company.address'), null, 'from-rose-400 to-pink-600 shadow-pink-600/30'],
+            ['clock', 'Office hours', config('company.hours'), null, 'from-amber-400 to-orange-500 shadow-orange-500/30'],
         ];
     @endphp
 
@@ -24,7 +24,7 @@
                 @foreach ($details as $detail)
                     {{-- Phone: icon on the left, text on the right. Bigger screens: icon above the text. --}}
                     <div class="card flex items-start gap-4 p-4 sm:block sm:p-6">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg {{ $detail[4] }}">
                             <x-icon :name="$detail[0]" />
                         </span>
                         <div class="min-w-0">
@@ -40,7 +40,7 @@
             </div>
 
             {{-- Call to action. There is no contact form: chat and tickets are out of scope. --}}
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-700 p-6 text-white sm:p-8 lg:col-span-2">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 p-6 text-white sm:p-8 lg:col-span-2">
                 <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
                 <span class="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><x-icon name="sparkles" /></span>
                 <h2 class="relative mt-6 text-2xl font-bold">Ready to start?</h2>

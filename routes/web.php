@@ -1,11 +1,16 @@
 <?php
 
 use App\Http\Controllers\Web\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Web\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Web\Admin\TaskController as AdminTaskController;
+use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
+use App\Http\Controllers\Web\AttachmentController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Web\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\Team\TaskController as TeamTaskController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +43,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Files attached to an order: admin, the order's customer, or a team member with a task on it
+    // (AttachmentController checks who is asking; anyone else gets 404).
+    Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+
     // Customer area: only role "customer"
     Route::middleware('role:customer')->group(function () {
         Route::get('/customer', [DashboardController::class, 'customer'])->name('customer.dashboard');
@@ -64,10 +73,27 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/orders/{order}/reject', [AdminOrderController::class, 'reject'])->name('admin.orders.reject');
         // DELETE: an HTML form can only send POST, so the form adds @method('DELETE').
         Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
+
+        // Team members (plan Day 26-27)
+        Route::get('/admin/team', [AdminTeamController::class, 'index'])->name('admin.team.index');
+        Route::post('/admin/team', [AdminTeamController::class, 'store'])->name('admin.team.store');
+        Route::post('/admin/team/{user}/deactivate', [AdminTeamController::class, 'deactivate'])->name('admin.team.deactivate');
+        Route::post('/admin/team/{user}/activate', [AdminTeamController::class, 'activate'])->name('admin.team.activate');
+
+        // Projects and tasks (plan Day 28-29)
+        Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
+        Route::post('/admin/orders/{order}/project', [AdminProjectController::class, 'store'])->name('admin.projects.store');
+        Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
+        Route::post('/admin/projects/{project}/tasks', [AdminTaskController::class, 'store'])->name('admin.tasks.store');
+        Route::get('/admin/tasks/{task}/edit', [AdminTaskController::class, 'edit'])->name('admin.tasks.edit');
+        Route::put('/admin/tasks/{task}', [AdminTaskController::class, 'update'])->name('admin.tasks.update');
+        Route::delete('/admin/tasks/{task}', [AdminTaskController::class, 'destroy'])->name('admin.tasks.destroy');
     });
 
-    // Team member area: only role "team_member"
+    // Team member area: only role "team_member" (plan Day 30)
     Route::middleware('role:team_member')->group(function () {
-        Route::get('/team', [DashboardController::class, 'team'])->name('team.dashboard');
+        Route::get('/team', [TeamTaskController::class, 'index'])->name('team.dashboard');
+        Route::get('/team/tasks/{task}', [TeamTaskController::class, 'show'])->name('team.tasks.show');
+        Route::post('/team/tasks/{task}/progress', [TeamTaskController::class, 'updateProgress'])->name('team.tasks.progress');
     });
 });

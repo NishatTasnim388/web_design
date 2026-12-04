@@ -7,7 +7,7 @@
 
 <div class="mx-auto mb-8 max-w-2xl text-center sm:mb-12">
     @if ($eyebrow)
-        <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-600 sm:mb-3 sm:text-sm">{{ $eyebrow }}</p>
+        <p class="mb-3 inline-block rounded-full bg-gradient-to-r from-brand-600 to-sky-500 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm shadow-brand-600/30 sm:mb-4">{{ $eyebrow }}</p>
     @endif
     <h2 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl">{{ $title }}</h2>
     @if ($subtitle)

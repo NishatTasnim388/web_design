@@ -14,7 +14,7 @@
 
     <div class="mb-6 mt-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="page-title">Order #{{ $order->id }}</h1>
+            <h1 class="page-title flex items-center gap-3"><x-page-icon name="clipboard" color="brand" /> <span class="min-w-0">Order #{{ $order->id }}</span></h1>
             <p class="page-subtitle">{{ $order->service->name }} · placed {{ $order->created_at->format('d M Y') }}</p>
         </div>
         <div class="flex items-center gap-3">
@@ -50,6 +50,9 @@
                 <p class="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{{ $order->reference_links }}</p>
             @endif
 
+            <h3 class="mb-3 mt-6 text-sm font-semibold text-gray-900">Attachments from the customer</h3>
+            <x-attachment-list :attachments="$order->attachments" />
+
             @if ($order->rejection_reason)
                 <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                     <strong>Rejection reason:</strong> {{ $order->rejection_reason }}
@@ -58,7 +61,7 @@
         </div>
 
         {{-- 2. Customer and offer --}}
-        <div class="card h-fit p-6">
+        <div class="card h-fit border-t-4 border-t-sky-500 p-6">
             <div class="flex items-center gap-3">
                 <span class="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700">
                     {{ strtoupper(substr($order->customer->name, 0, 1)) }}
@@ -73,13 +76,30 @@
                 <li class="flex items-center gap-2"><x-icon name="phone" class="h-4 w-4 text-gray-400" /> {{ $order->customer->phone }}</li>
             </ul>
 
-            <dl class="mt-6 space-y-5 border-t border-gray-100 pt-6">
+            <dl class="mt-6 space-y-5 border-t border-line pt-6">
                 <x-info-item label="Budget idea" :value="$order->budget_idea ?: '-'" />
                 @if ($order->price)
                     <x-info-item label="Price" :value="number_format($order->price) . ' BDT'" />
                     <x-info-item label="Deadline" :value="$order->deadline->format('d M Y')" />
                 @endif
             </dl>
+
+            {{-- Project (plan Day 28): open it, or start it once the 30% advance is paid --}}
+            <div class="mt-6 border-t border-line pt-6">
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Project</p>
+                @if ($order->project)
+                    <a href="{{ route('admin.projects.show', $order->project) }}" class="btn btn-outline mt-3 w-full">
+                        <x-icon name="briefcase" class="h-4 w-4" /> Open project
+                    </a>
+                @elseif ($order->canStartProject())
+                    <form method="POST" action="{{ route('admin.projects.store', $order) }}" class="mt-3">
+                        @csrf
+                        <button type="submit" class="btn btn-primary w-full"><x-icon name="plus" class="h-4 w-4" /> Start project</button>
+                    </form>
+                @else
+                    <p class="mt-1 text-sm text-gray-500">A project can be started after the 30% advance is paid.</p>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -91,7 +111,7 @@
             {{-- Approve: price + deadline --}}
             <div class="card border-t-4 border-t-brand-500 p-6">
                 <div class="mb-5 flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><x-icon name="check-circle" /></span>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700"><x-icon name="check-circle" /></span>
                     <div>
                         <h3 class="font-semibold text-gray-900">Approve and send an offer</h3>
                         <p class="text-sm text-gray-500">The customer can then accept or decline.</p>

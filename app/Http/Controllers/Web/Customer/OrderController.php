@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\StoreOrderRequest;
 use App\Models\Order;
+use App\Models\OrderAttachment;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,6 +77,18 @@ class OrderController extends Controller
         $order->status = Order::PENDING;            // every new order starts as Pending
         $order->save();
         // Price and deadline stay empty: only the admin sets them (business rule 8.1).
+
+        // Save the attached files (if any) in a private folder for this order.
+        foreach ($request->file('attachments', []) as $file) {
+            $attachment = new OrderAttachment();
+            $attachment->order_id = $order->id;
+            $attachment->uploaded_by = $request->user()->id;
+            $attachment->original_name = $file->getClientOriginalName();
+            $attachment->path = $file->store('order-attachments/'.$order->id, 'local'); // random safe file name
+            $attachment->mime_type = $file->getMimeType(); // what the file really is (read from its content)
+            $attachment->size = $file->getSize();
+            $attachment->save();
+        }
 
         return redirect()
             ->route('customer.orders.show', $order)

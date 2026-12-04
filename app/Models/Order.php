@@ -38,6 +38,11 @@ class Order extends Model
      */
     public const DELETABLE_STATUSES = [self::REJECTED, self::CANCELLED];
 
+    /** Orders where the work is going on: a project and tasks are allowed (after the advance). */
+    public const PROJECT_STATUSES = [
+        self::ADVANCE_PAID, self::PREVIEW_SENT, self::PREVIEW_APPROVED, self::FULLY_PAID,
+    ];
+
     public const ADVANCE_PERCENT = 30;
 
     /** Tailwind colours for the small status label on the pages. */
@@ -52,6 +57,20 @@ class Order extends Model
         self::COMPLETED => 'bg-green-100 text-green-800',
         self::REJECTED => 'bg-red-100 text-red-800',
         self::CANCELLED => 'bg-gray-200 text-gray-700',
+    ];
+
+    /** The thick coloured left edge of an order card, in the same colour as its status label. */
+    public const STATUS_ACCENTS = [
+        self::PENDING => 'border-l-yellow-400',
+        self::OFFERED => 'border-l-blue-500',
+        self::ACCEPTED => 'border-l-indigo-500',
+        self::ADVANCE_PAID => 'border-l-purple-500',
+        self::PREVIEW_SENT => 'border-l-cyan-500',
+        self::PREVIEW_APPROVED => 'border-l-teal-500',
+        self::FULLY_PAID => 'border-l-emerald-500',
+        self::COMPLETED => 'border-l-green-500',
+        self::REJECTED => 'border-l-red-500',
+        self::CANCELLED => 'border-l-gray-400',
     ];
 
     /** What happens next, in the customer's words. */
@@ -101,6 +120,12 @@ class Order extends Model
         return self::STATUS_COLORS[$this->status];
     }
 
+    /** e.g. "border-l-4 border-l-yellow-400" for a Pending order card */
+    public function statusAccent(): string
+    {
+        return 'border-l-4 '.self::STATUS_ACCENTS[$this->status];
+    }
+
     /** The "what happens next" sentence for this order's status. */
     public function nextStep(): string
     {
@@ -131,6 +156,53 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /** Files the customer added to the requirements (PDF, Word, pictures). */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(OrderAttachment::class);
+    }
+
+    /**
+     * May the admin start a project for this order? (plan Day 28, business rule 8.2)
+     * Only after the 30% advance is paid, and only once per order.
+     */
+    public function canStartProject(): bool
+    {
+        if (! in_array($this->status, self::PROJECT_STATUSES)) {
+            return false;
+        }
+        if ($this->project()->exists()) {
+            return false;
+        }
+
+        return $this->payments()
+            ->where('type', Payment::TYPE_ADVANCE)
+            ->where('status', Payment::PAID)
+            ->exists();
+    }
+
+    /**
+     * Who may see this order's details and files?
+     *   admin        every order
+     *   customer     only his or her own orders
+     *   team member  only orders with a task given to him or her
+     */
+    public function canBeSeenBy(User $user): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+        if ($user->isCustomer()) {
+            return $this->customer_id == $user->id;
+        }
+
+        return Task::where('assigned_to', $user->id)
+            ->whereHas('project', function ($query) {
+                $query->where('order_id', $this->id);
+            })
+            ->exists();
     }
 
     public function project(): HasOne

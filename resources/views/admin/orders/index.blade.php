@@ -9,7 +9,7 @@
 @section('content')
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="page-title">Orders</h1>
+            <h1 class="page-title flex items-center gap-3"><x-page-icon name="inbox" color="amber" /> <span class="min-w-0">Orders</span></h1>
             <p class="page-subtitle">Review new orders and follow every order's progress.</p>
         </div>
 
@@ -32,7 +32,7 @@
             @if ($status == $value)
                 <a href="{{ route('admin.orders.index', $value ? ['status' => $value] : []) }}" class="rounded-full bg-gray-900 px-3.5 py-1.5 text-sm font-medium text-white">{{ $label }}</a>
             @else
-                <a href="{{ route('admin.orders.index', $value ? ['status' => $value] : []) }}" class="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-600 hover:border-gray-300 hover:text-gray-900">{{ $label }}</a>
+                <a href="{{ route('admin.orders.index', $value ? ['status' => $value] : []) }}" class="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-gray-600 hover:border-gray-300 hover:text-gray-900">{{ $label }}</a>
             @endif
         @endforeach
     </div>
@@ -46,7 +46,7 @@
         {{-- On a phone: one card per order (md:hidden). The table is shown from "md" screens up. --}}
         <div class="space-y-3 md:hidden">
             @foreach ($orders as $order)
-                <a href="{{ route('admin.orders.show', $order) }}" class="card block p-4">
+                <a href="{{ route('admin.orders.show', $order) }}" class="card block p-4 {{ $order->statusAccent() }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-xs text-gray-400">#{{ $order->id }} · {{ $order->created_at->format('d M Y') }}</p>
@@ -55,7 +55,7 @@
                         </div>
                         <x-status-badge :order="$order" />
                     </div>
-                    <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm">
+                    <div class="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm">
                         <span class="font-medium text-gray-900">{{ $order->price ? number_format($order->price) . ' BDT' : 'No price yet' }}</span>
                         <span class="inline-flex items-center gap-1 font-semibold text-brand-600">
                             {{ $order->status == 'Pending' ? 'Review' : 'View' }} <x-icon name="arrow-right" class="h-4 w-4" />
@@ -67,8 +67,8 @@
 
         <div class="card hidden overflow-hidden md:block">
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[720px] text-left text-sm">
-                    <thead class="border-b border-gray-100 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <table class="w-full min-w-[780px] text-left text-sm">
+                    <thead class="border-b border-line bg-tint text-xs uppercase tracking-wide text-gray-500">
                         <tr>
                             <th class="px-6 py-3 font-medium">Order</th>
                             <th class="px-6 py-3 font-medium">Customer</th>
@@ -78,19 +78,19 @@
                             <th class="px-6 py-3"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-line">
                         @foreach ($orders as $order)
-                            <tr class="hover:bg-gray-50">
+                            <tr class="even:bg-soft hover:bg-brand-50">
                                 <td class="px-6 py-4">
                                     <span class="font-semibold text-gray-900">#{{ $order->id }}</span>
-                                    <span class="block text-xs text-gray-400">{{ $order->created_at->format('d M Y') }}</span>
+                                    <span class="block whitespace-nowrap text-xs text-gray-400">{{ $order->created_at->format('d M Y') }}</span>
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="font-medium text-gray-900">{{ $order->customer->name }}</span>
                                     <span class="block text-xs text-gray-400">{{ $order->customer->email }}</span>
                                 </td>
                                 <td class="px-6 py-4 text-gray-600">{{ $order->service->name }}</td>
-                                <td class="px-6 py-4 font-medium text-gray-900">
+                                <td class="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
                                     @if ($order->price)
                                         {{ number_format($order->price) }} BDT
                                     @else
@@ -98,7 +98,8 @@
                                     @endif
                                 </td>
                                 <td class="px-6 py-4"><x-status-badge :order="$order" /></td>
-                                <td class="px-6 py-4 text-right">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-end gap-2">
                                     {{-- A Pending order needs a review; the others can only be viewed --}}
                                     @if ($order->status == 'Pending')
                                         <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-primary px-3 py-1.5 text-xs">Review</a>
@@ -108,13 +109,14 @@
 
                                     {{-- Delete only for Rejected / Cancelled orders (see Order::DELETABLE_STATUSES) --}}
                                     @if ($order->canBeDeleted())
-                                        <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" class="ml-2 inline"
-                                              onsubmit="return confirm('Delete order #{{ $order->id }}? This cannot be undone.')">
+                                        <form method="POST" action="{{ route('admin.orders.destroy', $order) }}"
+                                              onsubmit="return confirm(@js('Delete order #' . $order->id . '? This cannot be undone.'))">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn px-3 py-1.5 text-xs border border-red-200 text-red-600 hover:bg-red-50">Delete</button>
                                         </form>
                                     @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
