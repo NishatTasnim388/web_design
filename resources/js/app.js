@@ -16,6 +16,34 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+// Place Order page: show the names of the files the customer chose.
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('attachments');
+    const names = document.getElementById('attachments-names');
+
+    if (input && names) {
+        input.addEventListener('change', function () {
+            const list = [];
+            for (const file of input.files) {
+                list.push(file.name);
+            }
+            names.textContent = list.length ? list.join(', ') : 'No file chosen';
+        });
+    }
+});
+
+// Team member's task page: show the number while the progress slider moves.
+document.addEventListener('DOMContentLoaded', function () {
+    const slider = document.getElementById('progress');
+    const label = document.getElementById('progress-value');
+
+    if (slider && label && slider.type === 'range') {
+        slider.addEventListener('input', function () {
+            label.textContent = slider.value;
+        });
+    }
+});
+
 // Admin review page: while the admin types the price, show the customer's 30% and 70% payments.
 document.addEventListener('DOMContentLoaded', function () {
     const priceInput = document.getElementById('price');

@@ -27,7 +27,7 @@
 @endphp
 
 @if ($current === false)
-    <div class="flex items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+    <div class="flex items-center gap-3 rounded-xl bg-soft p-4 text-sm text-gray-600">
         <x-icon name="x-circle" class="h-5 w-5 text-gray-400" />
         This order is {{ strtolower($order->status) }}, so it will not go further.
     </div>
@@ -53,7 +53,7 @@
                         <span class="h-2.5 w-2.5 rounded-full bg-brand-600"></span>
                     </span>
                 @else
-                    <span class="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-200 bg-white text-xs font-semibold text-gray-400">
+                    <span class="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-white text-xs font-semibold text-gray-400">
                         {{ $loop->iteration }}
                     </span>
                 @endif

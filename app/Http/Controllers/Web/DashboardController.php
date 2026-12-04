@@ -14,7 +14,7 @@ use Illuminate\View\View;
  *
  *   customer()  GET /customer   customer dashboard: my numbers + latest orders
  *   admin()     GET /admin      admin dashboard: company numbers + latest orders
- *   team()      GET /team       team member's page (My Tasks)
+ *   (The team member's page, GET /team, is Team\TaskController@index.)
  */
 class DashboardController extends Controller
 {
@@ -68,10 +68,5 @@ class DashboardController extends Controller
             'stats' => $stats,
             'latestOrders' => $latestOrders,
         ]);
-    }
-
-    public function team(): View
-    {
-        return view('team.dashboard');
     }
 }

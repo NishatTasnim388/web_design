@@ -9,7 +9,7 @@
 @section('content')
     <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="page-title">My Orders</h1>
+            <h1 class="page-title flex items-center gap-3"><x-page-icon name="clipboard" color="emerald" /> <span class="min-w-0">My Orders</span></h1>
             <p class="page-subtitle">Follow each website order from request to delivery.</p>
         </div>
         <a href="{{ route('customer.orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" /> Place a new order</a>
@@ -57,7 +57,7 @@
                 $needsAction = $order->status == 'Offered' || $order->status == 'Accepted';
             @endphp
             <a href="{{ route('customer.orders.show', $order) }}"
-               class="card group flex flex-col p-6 transition hover:border-brand-200 hover:shadow-lg hover:shadow-brand-600/5">
+               class="card group flex min-w-0 flex-col p-6 transition hover:shadow-lg hover:shadow-brand-600/10 {{ $order->statusAccent() }}">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="text-xs font-medium text-gray-400">Order #{{ $order->id }} · {{ $order->created_at->format('d M Y') }}</p>
@@ -67,7 +67,7 @@
                 </div>
 
                 {{-- Price and deadline appear only after the admin sends an offer. --}}
-                <dl class="mt-5 grid grid-cols-3 gap-3">
+                <dl class="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-line bg-soft p-3">
                     <x-info-item label="Budget idea" :value="$order->budget_idea ?: '-'" />
                     @if ($order->price)
                         <x-info-item label="Price" :value="number_format($order->price) . ' BDT'" />
@@ -78,7 +78,7 @@
                     @endif
                 </dl>
 
-                <div class="mt-5 flex items-center justify-between gap-3 rounded-xl p-3 text-sm {{ $needsAction ? 'bg-brand-50 font-medium text-brand-800' : 'bg-gray-50 text-gray-600' }}">
+                <div class="mt-5 flex items-center justify-between gap-3 rounded-xl p-3 text-sm {{ $needsAction ? 'bg-brand-50 font-medium text-brand-800' : 'bg-soft text-gray-600' }}">
                     <p>{{ $order->nextStep() }}</p>
                     <x-icon name="arrow-right" class="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
                 </div>

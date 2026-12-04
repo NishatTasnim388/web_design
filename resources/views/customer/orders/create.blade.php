@@ -9,7 +9,7 @@
 
 @section('content')
     <div class="mb-8">
-        <h1 class="page-title">Place an Order</h1>
+        <h1 class="page-title flex items-center gap-3"><x-page-icon name="plus" color="brand" /> <span class="min-w-0">Place an Order</span></h1>
         <p class="page-subtitle">Tell us about the website you need. We will reply with a price and a deadline.</p>
     </div>
 
@@ -17,8 +17,9 @@
         <p class="card px-6 py-16 text-center text-gray-500">No services are available right now.</p>
     @else
         <div class="grid gap-6 lg:grid-cols-3">
-            <div class="card p-6 sm:p-8 lg:col-span-2">
-                <form method="POST" action="{{ route('customer.orders.store') }}" novalidate>
+            <div class="card border-t-4 border-t-brand-600 p-6 sm:p-8 lg:col-span-2">
+                {{-- enctype="multipart/form-data" is needed so the browser can send files --}}
+                <form method="POST" action="{{ route('customer.orders.store') }}" enctype="multipart/form-data" novalidate>
                     @csrf
 
                     {{-- Service dropdown. old('service_id') keeps the choice after an error;
@@ -46,6 +47,28 @@
                     <x-form-textarea label="Reference links (optional)" name="reference_links" rows="2"
                         hint="Websites you like, one per line." />
 
+                    {{-- Attachments: up to 5 files (PDF, Word, pictures), each up to 10 MB.
+                         name="attachments[]" + multiple = the browser sends a list of files. --}}
+                    @php
+                        $fileError = $errors->first('attachments') ?: $errors->first('attachments.*');
+                    @endphp
+                    <div class="mb-5">
+                        <label for="attachments" class="form-label">Attachments (optional)</label>
+                        <p class="-mt-0.5 mb-2 text-xs text-gray-500">A brief, a logo, sketches or pictures of websites you like. PDF, Word or pictures, up to 5 files, 10 MB each.</p>
+                        <label for="attachments"
+                               class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition hover:border-brand-400 hover:bg-brand-50/40 {{ $fileError ? 'border-red-300 bg-red-50/40' : 'border-gray-300' }}">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700"><x-icon name="plus" /></span>
+                            <span class="text-sm font-medium text-gray-700">Choose files</span>
+                            {{-- app.js writes the chosen file names here --}}
+                            <span id="attachments-names" class="text-xs text-gray-400">No file chosen</span>
+                        </label>
+                        <input id="attachments" name="attachments[]" type="file" multiple class="sr-only"
+                               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
+                        @if ($fileError)
+                            <p class="form-error">{{ $fileError }}</p>
+                        @endif
+                    </div>
+
                     <x-form-input label="Budget idea (optional)" name="budget_idea" placeholder="e.g. 20,000 - 30,000 BDT" />
 
                     <button type="submit" class="btn btn-primary btn-lg w-full">
@@ -55,7 +78,7 @@
             </div>
 
             {{-- What happens after placing the order --}}
-            <div class="card h-fit p-6">
+            <div class="card h-fit border-t-4 border-t-emerald-500 p-6">
                 <h2 class="font-semibold text-gray-900">What happens next?</h2>
                 <ol class="mt-5 space-y-5">
                     @foreach ([
@@ -72,7 +95,7 @@
                         </li>
                     @endforeach
                 </ol>
-                <p class="mt-6 flex items-center gap-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
+                <p class="mt-6 flex items-center gap-2 rounded-lg bg-soft p-3 text-xs text-gray-500">
                     <x-icon name="shield" class="h-4 w-4 text-gray-400" /> Placing an order is free. You pay nothing until you accept the offer.
                 </p>
             </div>

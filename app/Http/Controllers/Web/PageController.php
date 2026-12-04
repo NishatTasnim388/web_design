@@ -21,7 +21,8 @@ class PageController extends Controller
     public function home(): View
     {
         $services = $this->activeServices();
-        $portfolio = $this->portfolioItems(3); // only the latest 3 for "Recent Work"
+        $featured = $this->liveWebsites();     // our live shop websites, featured in "Recent work"
+        $portfolio = $this->portfolioItems(3); // customer projects, shown when there is no live website
 
         // The 4 steps in "How it works": [title, text]
         $steps = [
@@ -32,9 +33,10 @@ class PageController extends Controller
         ];
 
         // view('pages.home', [...]) opens resources/views/pages/home.blade.php
-        // and gives it these variables: $services, $portfolio, $steps.
+        // and gives it these variables: $services, $featured, $portfolio, $steps.
         return view('pages.home', [
             'services' => $services,
+            'featured' => $featured,
             'portfolio' => $portfolio,
             'steps' => $steps,
         ]);
@@ -50,6 +52,7 @@ class PageController extends Controller
     public function portfolio(): View
     {
         return view('pages.portfolio', [
+            'featured' => $this->liveWebsites(),
             'portfolio' => $this->portfolioItems(50),
         ]);
     }
@@ -68,6 +71,15 @@ class PageController extends Controller
     private function activeServices()
     {
         return Service::where('is_active', true)
+            ->orderBy('id')
+            ->get();
+    }
+
+    /** Active services that have a live demo website (the four online shops). */
+    private function liveWebsites()
+    {
+        return Service::where('is_active', true)
+            ->whereNotNull('demo_url')
             ->orderBy('id')
             ->get();
     }

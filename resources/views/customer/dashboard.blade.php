@@ -5,8 +5,9 @@
 
 @section('content')
     {{-- 1. Welcome banner --}}
-    <div class="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-700 p-5 text-white sm:mb-8 sm:p-8">
+    <div class="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 via-brand-600 to-sky-500 p-5 text-white sm:mb-8 sm:p-8">
         <div class="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-pink-400/25 blur-2xl"></div>
         <p class="relative text-sm text-brand-100">Customer dashboard</p>
         <h1 class="relative mt-1 text-xl font-bold sm:text-2xl md:text-3xl">Welcome, {{ auth()->user()->name }}</h1>
         <p class="relative mt-2 max-w-xl text-sm text-brand-100 sm:text-base">Place an order and follow your website project from the offer to the final delivery.</p>
@@ -27,7 +28,7 @@
 
     {{-- 3. Latest orders --}}
     <div class="card">
-        <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div class="card-header">
             <h2 class="font-semibold text-gray-900">Latest orders</h2>
             <a href="{{ route('customer.orders.index') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">View all</a>
         </div>
@@ -39,10 +40,10 @@
                 <a href="{{ route('customer.orders.create') }}" class="btn btn-primary mt-5">Place your first order</a>
             </div>
         @else
-            <ul class="divide-y divide-gray-100">
+            <ul class="divide-y divide-line">
                 @foreach ($latestOrders as $order)
                     <li>
-                        <a href="{{ route('customer.orders.show', $order) }}" class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-gray-50">
+                        <a href="{{ route('customer.orders.show', $order) }}" class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-soft">
                             <div>
                                 <p class="font-semibold text-gray-900">{{ $order->service->name }}</p>
                                 <p class="text-sm text-gray-500">Order #{{ $order->id }} · {{ $order->nextStep() }}</p>

@@ -12,10 +12,10 @@
     <div class="grid min-h-screen lg:grid-cols-2">
 
         {{-- 1. Left panel (only on large screens: hidden lg:flex) --}}
-        <div class="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-violet-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div class="relative hidden overflow-hidden bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 p-12 text-white lg:flex lg:flex-col lg:justify-between">
             {{-- Soft decorative circles --}}
             <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl"></div>
-            <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-violet-400/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl"></div>
 
             <x-logo dark class="relative" />
 

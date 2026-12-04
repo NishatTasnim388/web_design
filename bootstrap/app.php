@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // ngrok (or any tunnel on this computer) talks to Laravel from 127.0.0.1 and says
+        // "the visitor used https" in the X-Forwarded-Proto header. Trusting only this computer
+        // lets Laravel build https:// links behind ngrok, while nobody outside can fake the header.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
         // Short name "role" for our role middleware.
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,

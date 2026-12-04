@@ -15,16 +15,33 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    --color-brand-50: #eef2ff;
-    --color-brand-100: #e0e7ff;
-    --color-brand-200: #c7d2fe;
-    --color-brand-300: #a5b4fc;
-    --color-brand-400: #818cf8;
-    --color-brand-500: #6366f1;
-    --color-brand-600: #4f46e5;
-    --color-brand-700: #4338ca;
-    --color-brand-800: #3730a3;
-    --color-brand-900: #312e81;
+    /* Main colour: blue */
+    --color-brand-50: #eff6ff;
+    --color-brand-100: #dbeafe;
+    --color-brand-200: #bfdbfe;
+    --color-brand-300: #93c5fd;
+    --color-brand-400: #60a5fa;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-800: #1e40af;
+    --color-brand-900: #1e3a8a;
+
+    /*
+    | Page colours. The page is white; cards are a light blue, so they never disappear into it:
+    |   canvas   the page background (white)
+    |   surface  the inside of a card (very light blue)
+    |   tint     card header strips and table headings (a little more blue)
+    |   soft     boxes inside a card and every other table row (white, to stand out on the blue card)
+    |   line     borders and dividers (light blue)
+    |   ink      the dark footer (deep navy)
+    */
+    --color-canvas: #ffffff;
+    --color-surface: #f4f8ff;
+    --color-tint: #e5eefd;
+    --color-soft: #ffffff;
+    --color-line: #d4e2fa;
+    --color-ink: #0b1d45;
 }
 
 /*
@@ -55,9 +72,14 @@
         @apply px-6 py-3 text-base;
     }
 
-    /* White box with a soft border and shadow */
+    /* A light blue box with a blue border and a soft blue shadow, so it stands out on the white page */
     .card {
-        @apply rounded-2xl border border-gray-200/70 bg-white shadow-sm;
+        @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(30,64,175,0.06),0_6px_16px_-6px_rgba(30,64,175,0.12)];
+    }
+
+    /* The blue top strip of a list card, e.g. "Latest orders  View all" */
+    .card-header {
+        @apply flex items-center justify-between gap-3 rounded-t-2xl border-b border-line bg-tint px-5 py-3.5 sm:px-6;
     }
 
     /* Form fields */

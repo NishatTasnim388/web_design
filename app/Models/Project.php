@@ -26,6 +26,12 @@ class Project extends Model
     }
 
     /** True when every task of the project is approved (needed before Send Preview). */
+    /** Average progress of all tasks, 0-100 (0 when there are no tasks yet). */
+    public function progress(): int
+    {
+        return (int) round($this->tasks()->avg('progress') ?? 0);
+    }
+
     public function allTasksApproved(): bool
     {
         return $this->tasks()->exists()
