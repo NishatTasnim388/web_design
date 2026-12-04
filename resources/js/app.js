@@ -16,20 +16,189 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-// Place Order page: show the names of the files the customer chose.
+// Place Order page: attachments.
+// The customer sees every chosen file in a list (type, name, size, a small picture preview)
+// and can remove one with ✕. Wrong types, files over 10 MB and more than 5 files are refused
+// at once with a red message. The server checks everything again (StoreOrderRequest).
 document.addEventListener('DOMContentLoaded', function () {
     const input = document.getElementById('attachments');
-    const names = document.getElementById('attachments-names');
-
-    if (input && names) {
-        input.addEventListener('change', function () {
-            const list = [];
-            for (const file of input.files) {
-                list.push(file.name);
-            }
-            names.textContent = list.length ? list.join(', ') : 'No file chosen';
-        });
+    const drop = document.getElementById('attachments-drop');
+    const list = document.getElementById('attachments-list');
+    if (!input || !drop || !list) {
+        return;
     }
+
+    const title = document.getElementById('attachments-title');
+    const names = document.getElementById('attachments-names');
+    const icon = document.getElementById('attachments-icon');
+    const warning = document.getElementById('attachments-warning');
+
+    const MAX_FILES = 5;
+    const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+    const ALLOWED = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+
+    let chosen = []; // the files that will be sent with the form
+
+    // "logo.PNG" -> "png"
+    function extension(file) {
+        return file.name.split('.').pop().toLowerCase();
+    }
+
+    // 245 KB / 1.4 MB
+    function sizeLabel(bytes) {
+        if (bytes >= 1024 * 1024) {
+            return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+        }
+        return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    // Put the chosen files back into the real <input>, so they are sent with the form.
+    function syncInput() {
+        const transfer = new DataTransfer();
+        chosen.forEach(function (file) {
+            transfer.items.add(file);
+        });
+        input.files = transfer.files;
+    }
+
+    function showWarning(messages) {
+        if (messages.length) {
+            warning.textContent = messages.join(' ');
+            warning.classList.remove('hidden');
+        } else {
+            warning.textContent = '';
+            warning.classList.add('hidden');
+        }
+    }
+
+    // Draw the list and change the drop box: green with "2 files ready" when there are files.
+    function render() {
+        list.replaceChildren();
+
+        chosen.forEach(function (file, index) {
+            const ext = extension(file);
+            let label = 'DOC';
+            let color = 'bg-sky-100 text-sky-700';
+            if (ext === 'pdf') {
+                label = 'PDF';
+                color = 'bg-red-100 text-red-700';
+            }
+            if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+                label = 'IMG';
+                color = 'bg-emerald-100 text-emerald-700';
+            }
+
+            const row = document.createElement('li');
+            row.className = 'flex items-center gap-3 rounded-xl border border-emerald-200 bg-white p-2.5 shadow-sm';
+
+            // A small picture of an image file, otherwise a coloured PDF / DOC label
+            let badge;
+            if (label === 'IMG') {
+                badge = document.createElement('img');
+                badge.src = URL.createObjectURL(file);
+                badge.alt = '';
+                badge.className = 'h-10 w-10 shrink-0 rounded-lg object-cover';
+            } else {
+                badge = document.createElement('span');
+                badge.textContent = label;
+                badge.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ' + color;
+            }
+
+            const text = document.createElement('div');
+            text.className = 'min-w-0 flex-1';
+            const name = document.createElement('p');
+            name.className = 'truncate text-sm font-medium text-gray-900';
+            name.textContent = file.name; // textContent: a file name can never become HTML
+            const meta = document.createElement('p');
+            meta.className = 'text-xs text-emerald-700';
+            meta.textContent = '✓ Ready · ' + sizeLabel(file.size);
+            text.append(name, meta);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'rounded-lg px-2.5 py-1.5 text-sm font-semibold text-gray-400 hover:bg-red-50 hover:text-red-600';
+            remove.textContent = '✕';
+            remove.setAttribute('aria-label', 'Remove ' + file.name);
+            remove.addEventListener('click', function () {
+                chosen.splice(index, 1);
+                syncInput();
+                showWarning([]);
+                render();
+            });
+
+            row.append(badge, text, remove);
+            list.append(row);
+        });
+
+        const count = chosen.length;
+        if (count) {
+            drop.classList.remove('border-gray-300', 'border-red-300', 'bg-red-50/40', 'bg-white');
+            drop.classList.add('border-emerald-400', 'bg-emerald-50');
+            icon.className = 'flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-white';
+            title.textContent = count + (count === 1 ? ' file ready' : ' files ready');
+            names.textContent = count < MAX_FILES ? 'Click or drag to add more (' + (MAX_FILES - count) + ' left)' : 'Maximum ' + MAX_FILES + ' files reached';
+        } else {
+            drop.classList.remove('border-emerald-400', 'bg-emerald-50');
+            drop.classList.add('border-gray-300', 'bg-white');
+            icon.className = 'flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700';
+            title.textContent = 'Choose files or drag them here';
+            names.textContent = 'No file chosen';
+        }
+    }
+
+    // Add new files to the list, refusing the ones that are not allowed.
+    function addFiles(newFiles) {
+        const problems = [];
+
+        Array.from(newFiles).forEach(function (file) {
+            const already = chosen.some(function (f) {
+                return f.name === file.name && f.size === file.size;
+            });
+            if (already) {
+                return;
+            }
+            if (!ALLOWED.includes(extension(file))) {
+                problems.push(file.name + ': only PDF, Word or pictures can be attached.');
+                return;
+            }
+            if (file.size > MAX_BYTES) {
+                problems.push(file.name + ': the file is bigger than 10 MB.');
+                return;
+            }
+            if (chosen.length >= MAX_FILES) {
+                problems.push(file.name + ': you can attach at most ' + MAX_FILES + ' files.');
+                return;
+            }
+            chosen.push(file);
+        });
+
+        syncInput();
+        showWarning(problems);
+        render();
+    }
+
+    // Choosing with the file window: the browser replaces input.files, so we add them to our list.
+    input.addEventListener('change', function () {
+        const picked = Array.from(input.files);
+        addFiles(picked);
+    });
+
+    // Drag and drop onto the box
+    ['dragenter', 'dragover'].forEach(function (name) {
+        drop.addEventListener(name, function (event) {
+            event.preventDefault();
+            drop.classList.add('ring-4', 'ring-brand-200');
+        });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+        drop.addEventListener(name, function () {
+            drop.classList.remove('ring-4', 'ring-brand-200');
+        });
+    });
+    drop.addEventListener('drop', function (event) {
+        event.preventDefault();
+        addFiles(event.dataTransfer.files);
+    });
 });
 
 // Team member's task page: show the number while the progress slider moves.

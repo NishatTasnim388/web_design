@@ -17,7 +17,7 @@
         <p class="card px-6 py-16 text-center text-gray-500">No services are available right now.</p>
     @else
         <div class="grid gap-6 lg:grid-cols-3">
-            <div class="card border-t-4 border-t-brand-600 p-6 sm:p-8 lg:col-span-2">
+            <div class="card min-w-0 border-t-4 border-t-brand-600 p-6 sm:p-8 lg:col-span-2">
                 {{-- enctype="multipart/form-data" is needed so the browser can send files --}}
                 <form method="POST" action="{{ route('customer.orders.store') }}" enctype="multipart/form-data" novalidate>
                     @csrf
@@ -55,17 +55,29 @@
                     <div class="mb-5">
                         <label for="attachments" class="form-label">Attachments (optional)</label>
                         <p class="-mt-0.5 mb-2 text-xs text-gray-500">A brief, a logo, sketches or pictures of websites you like. PDF, Word or pictures, up to 5 files, 10 MB each.</p>
-                        <label for="attachments"
-                               class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition hover:border-brand-400 hover:bg-brand-50/40 {{ $fileError ? 'border-red-300 bg-red-50/40' : 'border-gray-300' }}">
-                            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700"><x-icon name="plus" /></span>
-                            <span class="text-sm font-medium text-gray-700">Choose files</span>
-                            {{-- app.js writes the chosen file names here --}}
+
+                        {{-- The drop box: click it, or drag files onto it. app.js turns it green when files are chosen. --}}
+                        <label for="attachments" id="attachments-drop"
+                               class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-white px-4 py-6 text-center transition hover:border-brand-400 hover:bg-brand-50/40 {{ $fileError ? 'border-red-300 bg-red-50/40' : 'border-gray-300' }}">
+                            <span id="attachments-icon" class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700"><x-icon name="plus" /></span>
+                            <span id="attachments-title" class="text-sm font-semibold text-gray-700">Choose files or drag them here</span>
                             <span id="attachments-names" class="text-xs text-gray-400">No file chosen</span>
                         </label>
                         <input id="attachments" name="attachments[]" type="file" multiple class="sr-only"
                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
+
+                        {{-- app.js shows a problem here at once, e.g. "notes.txt: only PDF, Word or pictures" --}}
+                        <p id="attachments-warning" class="form-error hidden"></p>
+
+                        {{-- app.js lists the chosen files here: type, name, size and a remove button --}}
+                        <ul id="attachments-list" class="mt-3 space-y-2"></ul>
+
                         @if ($fileError)
                             <p class="form-error">{{ $fileError }}</p>
+                        @endif
+                        {{-- A browser never keeps chosen files after the page reloads with an error --}}
+                        @if ($errors->any())
+                            <p class="mt-1.5 text-xs text-amber-700">If you had chosen files, please choose them again.</p>
                         @endif
                     </div>
 

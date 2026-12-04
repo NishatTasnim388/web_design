@@ -16,6 +16,13 @@ This folder is one Laravel project (no separate backend or frontend folder). The
    npm run build
    ```
 
+### Database from the .sql file (instead of `migrate --seed`)
+`database/webdesign_company_ms.sql` has every table and the demo data.
+In phpMyAdmin click **Import**, choose this file and press **Import**: the database
+`webdesign_company_ms` is created with all its data. Importing again replaces all tables and data.
+The file is made from the migrations and seeders; after changing them, make it again from a fresh
+database with `php artisan migrate:fresh --seed` and phpMyAdmin's **Export** (or `mysqldump`).
+
 ## Run it every day
 1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
 2. Open http://localhost/Nishat/
