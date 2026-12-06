@@ -17,6 +17,7 @@
             ['admin.dashboard', 'Dashboard', 'chart'],
             ['admin.orders.index', 'Orders', 'inbox'],
             ['admin.projects.index', 'Projects', 'briefcase'],
+            ['admin.revisions.index', 'Revisions', 'clipboard'],
             ['admin.team.index', 'Team', 'user'],
         ],
         'team_member' => [
@@ -44,7 +45,7 @@
     }
 
     // Number of columns of the bottom menu on a phone (written out in full so Tailwind finds the class names)
-    $bottomColumns = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'];
+    $bottomColumns = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5'];
 
     $roleNames = ['customer' => 'Customer', 'admin' => 'Admin', 'team_member' => 'Team Member'];
 

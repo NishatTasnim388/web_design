@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Web\Team;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Team\SubmitTaskRequest;
 use App\Http\Requests\Team\UpdateTaskProgressRequest;
 use App\Models\Task;
+use App\Models\TaskSubmission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,6 +19,7 @@ use Illuminate\View\View;
  *   index()           GET  /team                     My Tasks (only the tasks given to me)
  *   show()            GET  /team/tasks/{id}          one task + the customer's requirements and files
  *   updateProgress()  POST /team/tasks/{id}/progress change status (To Do / In Progress) and progress %
+ *   submit()          POST /team/tasks/{id}/submit   hand in the finished work (note + link)
  */
 class TaskController extends Controller
 {
@@ -50,6 +53,7 @@ class TaskController extends Controller
 
         return view('team.tasks.show', [
             'task' => $task,
+            'submissions' => $task->submissions()->with('reviewer')->orderBy('id', 'desc')->get(),
             'project' => $task->project,
             'order' => $task->project->order,
         ]);
@@ -75,6 +79,38 @@ class TaskController extends Controller
         $task->save();
 
         return back()->with('success', 'Saved: '.$task->status.', '.$task->progress.'% done.');
+    }
+
+    /**
+     * The member hands in the finished work (plan Day 31, requirement 6.7):
+     * a short note and a link to the work. The task becomes "Submitted" and waits for the admin's review.
+     */
+    public function submit(SubmitTaskRequest $request, Task $task): RedirectResponse
+    {
+        $this->checkMine($request, $task);
+
+        // Only work that is still with the member can be handed in (not twice, not after approval).
+        if (! $task->memberCanUpdate()) {
+            return back()->with('error', 'This task is '.$task->status.', so it cannot be submitted now.');
+        }
+
+        // 1. Save the submission: who, when, the note and the link.
+        $submission = new TaskSubmission();
+        $submission->task_id = $task->id;
+        $submission->submitted_by = $request->user()->id;
+        $submission->note = $request->note;
+        $submission->work_link = $request->work_link;
+        $submission->submitted_at = now();
+        $submission->save();
+
+        // 2. The task now waits for the admin: Submitted, 100% done, old correction note cleared.
+        $task->status = Task::SUBMITTED;
+        $task->progress = 100;
+        $task->correction_note = null;
+        $task->save();
+
+        return redirect()->route('team.tasks.show', $task)
+            ->with('success', 'Your work was submitted. The admin will review it.');
     }
 
     // ---------------------------------------------------------------------

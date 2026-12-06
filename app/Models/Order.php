@@ -205,6 +205,22 @@ class Order extends Model
             ->exists();
     }
 
+    /**
+     * May the admin deliver the website? (plan Day 35, business rule: only after full payment)
+     * The order must be Fully Paid AND the 70% payment must really be Paid (verified by the payment gateway).
+     */
+    public function canBeDelivered(): bool
+    {
+        if ($this->status != self::FULLY_PAID) {
+            return false;
+        }
+
+        return $this->payments()
+            ->where('type', Payment::TYPE_FINAL)
+            ->where('status', Payment::PAID)
+            ->exists();
+    }
+
     public function project(): HasOne
     {
         return $this->hasOne(Project::class);

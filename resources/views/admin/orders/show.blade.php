@@ -103,6 +103,25 @@
         </div>
     </div>
 
+    {{-- Delivery (plan Day 35): the form appears only when the 70% is paid; a delivered order shows its link --}}
+    @if ($order->canBeDelivered())
+        <div class="card mt-6 border-t-4 border-t-green-500 p-6">
+            <h2 class="font-semibold text-gray-900">Deliver the website</h2>
+            <p class="mb-5 mt-1 text-sm text-gray-500">The full payment is received. Add the link to the final website or the project files.</p>
+            <form method="POST" action="{{ route('admin.orders.deliver', $order) }}" novalidate class="grid items-start gap-x-4 sm:grid-cols-[1fr_auto]">
+                @csrf
+                <x-form-input label="Delivery link" name="delivery_link" type="url" placeholder="https://drive.google.com/..." />
+                <button type="submit" class="btn btn-primary w-full sm:mt-7 sm:w-auto">Deliver to customer</button>
+            </form>
+        </div>
+    @elseif ($order->status == 'Completed' && $order->delivery_link)
+        <div class="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+            Delivered: <a href="{{ $order->delivery_link }}" target="_blank" rel="noopener noreferrer" class="break-all font-semibold underline">{{ $order->delivery_link }}</a>
+        </div>
+    @elseif (in_array($order->status, ['Advance Paid', 'Preview Sent', 'Preview Approved']))
+        <p class="mt-6 rounded-xl bg-soft p-4 text-sm text-gray-600">Delivery opens after the customer approves the preview and the 70% payment is received.</p>
+    @endif
+
     {{-- 3. The review forms: only while the order is Pending (same rule as the controller) --}}
     @if ($order->status == 'Pending')
         <h2 class="mb-4 mt-10 text-lg font-semibold text-gray-900">Review this order</h2>

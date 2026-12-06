@@ -50,7 +50,7 @@ class ProjectController extends Controller
 
     public function show(Project $project): View
     {
-        $tasks = $project->tasks()->with('assignee')->orderBy('due_date')->orderBy('id')->get();
+        $tasks = $project->tasks()->with(['assignee', 'submissions.submitter', 'submissions.reviewer'])->orderBy('due_date')->orderBy('id')->get();
 
         // For the "Assign to" list: only active team members
         $members = User::where('role', User::ROLE_TEAM_MEMBER)

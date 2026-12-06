@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers\Web\Customer;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\RequestRevisionRequest;
+use App\Models\Order;
+use App\Models\RevisionRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * The CUSTOMER looks at the preview and decides (plan Day 33, requirement 6.8).
+ * Only routes with auth + role:customer reach this controller. Someone else's order gives 404.
+ *
+ *   show()             GET  /customer/orders/{id}/preview          the preview link + Approve / Request revisions
+ *   approve()          POST /customer/orders/{id}/approve-preview  order -> Preview Approved (then the 70% is paid)
+ *   requestRevision()  POST /customer/orders/{id}/request-revision comments saved, order goes back to development
+ */
+class PreviewController extends Controller
+{
+    public function show(Request $request, Order $order): View|RedirectResponse
+    {
+        $this->checkOwner($request, $order);
+
+        if ($order->status != Order::PREVIEW_SENT) {
+            return redirect()->route('customer.orders.show', $order)
+                ->with('error', 'There is no preview waiting for your answer.');
+        }
+
+        return view('customer.orders.preview', [
+            'order' => $order,
+            'revisions' => $order->revisionRequests()->orderBy('id', 'desc')->get(),
+        ]);
+    }
+
+    public function approve(Request $request, Order $order): RedirectResponse
+    {
+        $this->checkOwner($request, $order);
+
+        if ($order->status != Order::PREVIEW_SENT) {
+            return back()->with('error', 'This order is '.$order->status.', so the preview cannot be approved now.');
+        }
+
+        $order->status = Order::PREVIEW_APPROVED;
+        // The checkbox: may we show this project in our portfolio? (unchecked = no)
+        $order->portfolio_permission = $request->boolean('portfolio_permission');
+        $order->save();
+
+        return redirect()->route('customer.orders.show', $order)
+            ->with('success', 'Thank you! The preview is approved. Please pay the remaining 70% now.');
+    }
+
+    public function requestRevision(RequestRevisionRequest $request, Order $order): RedirectResponse
+    {
+        $this->checkOwner($request, $order);
+
+        if ($order->status != Order::PREVIEW_SENT) {
+            return back()->with('error', 'This order is '.$order->status.', so changes cannot be requested now.');
+        }
+
+        $revision = new RevisionRequest();
+        $revision->order_id = $order->id;
+        $revision->comments = $request->comments;
+        $revision->status = 'Open';
+        $revision->save();
+
+        // The work goes back to development; the admin makes correction tasks from the comments.
+        $order->status = Order::ADVANCE_PAID;
+        $order->save();
+
+        return redirect()->route('customer.orders.show', $order)
+            ->with('success', 'We received your comments. Our team will work on the changes and send a new preview.');
+    }
+
+    // ---------------------------------------------------------------------
+    // Helper methods (used only inside this controller)
+    // ---------------------------------------------------------------------
+
+    /** Someone else's order: 404, so we do not even admit it exists. */
+    private function checkOwner(Request $request, Order $order): void
+    {
+        if ($order->customer_id != $request->user()->id) {
+            abort(404);
+        }
+    }
+}

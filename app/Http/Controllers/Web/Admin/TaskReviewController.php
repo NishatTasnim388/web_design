@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers\Web\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\RequestCorrectionsRequest;
+use App\Models\Task;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/**
+ * The ADMIN's internal review of the work a team member submitted (plan Day 32, requirement 6.7).
+ * A "Submitted" task is either approved, or sent back to development with a correction note.
+ * Each decision is saved on the submission: who reviewed it, when, and the result.
+ *
+ *   approve()           POST /admin/tasks/{id}/approve      the work is good: task -> Approved
+ *   requestCorrections() POST /admin/tasks/{id}/corrections the work needs changes: task -> Correction Needed
+ */
+class TaskReviewController extends Controller
+{
+    public function approve(Request $request, Task $task): RedirectResponse
+    {
+        $submission = $this->waitingSubmission($task);
+        if (! $submission) {
+            return back()->with('error', 'There is no submitted work to approve for this task.');
+        }
+
+        $task->status = Task::APPROVED;
+        $task->progress = 100;
+        $task->correction_note = null;
+        $task->save();
+
+        $this->saveReview($request, $submission, 'Approved');
+
+        return back()->with('success', 'Task "'.$task->title.'" was approved.');
+    }
+
+    public function requestCorrections(RequestCorrectionsRequest $request, Task $task): RedirectResponse
+    {
+        $submission = $this->waitingSubmission($task);
+        if (! $submission) {
+            return back()->with('error', 'There is no submitted work to review for this task.');
+        }
+
+        // The task goes back to development; the member sees the note on the task page.
+        $task->status = Task::CORRECTION_NEEDED;
+        $task->correction_note = $request->correction_note;
+        $task->save();
+
+        $this->saveReview($request, $submission, Task::CORRECTION_NEEDED);
+
+        return back()->with('success', 'Task "'.$task->title.'" was sent back to '.$task->assignee->name.' for corrections.');
+    }
+
+    // ---------------------------------------------------------------------
+    // Helper methods (used only inside this controller)
+    // ---------------------------------------------------------------------
+
+    /** The submission the admin has to review now: only for a "Submitted" task, and not reviewed yet. */
+    private function waitingSubmission(Task $task)
+    {
+        if ($task->status != Task::SUBMITTED) {
+            return null;
+        }
+
+        return $task->submissions()->whereNull('review_result')->orderBy('id', 'desc')->first();
+    }
+
+    /** Who reviewed it, when, and the result. */
+    private function saveReview(Request $request, $submission, string $result): void
+    {
+        $submission->reviewed_by = $request->user()->id;
+        $submission->reviewed_at = now();
+        $submission->review_result = $result;
+        $submission->save();
+    }
+}

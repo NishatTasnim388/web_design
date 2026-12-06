@@ -48,6 +48,39 @@
         </div>
     </div>
 
+    {{-- Send the preview to the customer (plan Day 33): only when every task is approved --}}
+    @if ($order->status == 'Advance Paid')
+        <div class="card mb-6 border-t-4 border-t-cyan-500 p-5 sm:p-6">
+            <h2 class="font-semibold text-gray-900">Send the preview to the customer</h2>
+            @if ($project->canSendPreview())
+                <p class="mb-4 mt-1 text-sm text-gray-500">Every task is approved. Add the link where {{ $order->customer->name }} can see the website.</p>
+                <form method="POST" action="{{ route('admin.projects.send-preview', $project) }}" novalidate class="grid items-start gap-x-4 sm:grid-cols-[1fr_auto]">
+                    @csrf
+                    <x-form-input label="Preview link" name="preview_link" type="url" placeholder="https://preview.example.com" />
+                    <button type="submit" class="btn btn-primary w-full sm:mt-7 sm:w-auto">Send preview</button>
+                </form>
+            @else
+                <p class="mt-1 text-sm text-gray-500">The preview can be sent when every task is approved. Add tasks and review the submitted work first.</p>
+            @endif
+        </div>
+    @elseif ($order->status == 'Preview Sent')
+        <div class="mb-6 rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm text-cyan-900">
+            The preview was sent: <a href="{{ $order->preview_link }}" target="_blank" rel="noopener noreferrer" class="break-all font-semibold underline">{{ $order->preview_link }}</a>.
+            Waiting for {{ $order->customer->name }} to approve it or ask for revisions.
+        </div>
+    @endif
+
+    {{-- Open revision comments from the customer (plan Day 34) --}}
+    @php
+        $openRevisions = $order->revisionRequests()->where('status', 'Open')->count();
+    @endphp
+    @if ($openRevisions > 0)
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <span>The customer asked for {{ $openRevisions }} {{ $openRevisions == 1 ? 'revision' : 'revisions' }} after the preview.</span>
+            <a href="{{ route('admin.revisions.index') }}" class="btn btn-outline px-3 py-1.5 text-xs">See the comments and add correction tasks</a>
+        </div>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-3">
 
         {{-- 2. Tasks --}}
@@ -73,6 +106,65 @@
 
                     <p class="mt-3 line-clamp-2 whitespace-pre-line text-sm text-gray-600">{{ $task->description }}</p>
                     <x-progress-bar :value="$task->progress" class="mt-4" />
+
+                    @if ($task->status == 'Correction Needed' && $task->correction_note)
+                        <p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><strong>Sent back:</strong> {{ $task->correction_note }}</p>
+                    @endif
+
+                    {{-- Internal review (plan Day 32): the newest submission of a Submitted task, with Approve / Request corrections --}}
+                    @php
+                        $latest = $task->submissions->sortByDesc('id')->first();
+                    @endphp
+                    @if ($task->status == 'Submitted' && $latest)
+                        <div class="mt-4 rounded-xl border border-purple-200 bg-purple-50/60 p-4">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-purple-700">Submitted by {{ $latest->submitter->name }} · {{ $latest->submitted_at->format('d M Y, H:i') }}</p>
+                            <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $latest->note }}</p>
+                            <a href="{{ $latest->work_link }}" target="_blank" rel="noopener noreferrer"
+                               class="mt-2 inline-flex items-center gap-1 break-all text-sm font-semibold text-brand-600 hover:text-brand-700">
+                                {{ $latest->work_link }} <x-icon name="external" class="h-4 w-4" />
+                            </a>
+
+                            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                                <form method="POST" action="{{ route('admin.tasks.approve', $task) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-primary w-full"><x-icon name="check" class="h-4 w-4" /> Approve</button>
+                                </form>
+                                <details class="sm:col-span-2">
+                                    <summary class="btn btn-outline w-full cursor-pointer">Request corrections</summary>
+                                    <form method="POST" action="{{ route('admin.tasks.corrections', $task) }}" class="mt-3" novalidate>
+                                        @csrf
+                                        <label for="correction_note_{{ $task->id }}" class="form-label">What must be corrected?</label>
+                                        <textarea id="correction_note_{{ $task->id }}" name="correction_note" rows="3"
+                                                  class="form-field {{ old('correction_note') && $errors->has('correction_note') ? 'border-red-400' : 'border-gray-300' }}"></textarea>
+                                        @error('correction_note')
+                                            <p class="form-error">{{ $message }}</p>
+                                        @enderror
+                                        <button type="submit" class="btn btn-danger mt-3 w-full">Send back to {{ $task->assignee->name }}</button>
+                                    </form>
+                                </details>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Who submitted and who reviewed, for every earlier submission --}}
+                    @if ($task->submissions->isNotEmpty())
+                        <details class="mt-3">
+                            <summary class="cursor-pointer text-xs font-semibold text-gray-500">History ({{ $task->submissions->count() }})</summary>
+                            <ul class="mt-2 space-y-2 text-xs text-gray-600">
+                                @foreach ($task->submissions->sortByDesc('id') as $s)
+                                    <li class="rounded-lg bg-soft p-2.5">
+                                        {{ $s->submitted_at->format('d M, H:i') }}: submitted by <strong>{{ $s->submitter->name }}</strong>
+                                        ·
+                                        @if ($s->review_result)
+                                            {{ $s->review_result }} by <strong>{{ $s->reviewer->name }}</strong> ({{ $s->reviewed_at->format('d M, H:i') }})
+                                        @else
+                                            waiting for review
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
 
                     <div class="mt-4 flex flex-wrap justify-end gap-2 border-t border-line pt-3">
                         @if ($task->status != 'Approved')

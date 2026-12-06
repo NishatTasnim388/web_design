@@ -123,6 +123,28 @@
                         </form>
                     </div>
                 @endif
+
+                {{-- Preview Sent: open the preview page to approve it or ask for changes (plan Day 33) --}}
+                @if ($order->status == 'Preview Sent')
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-cyan-200 bg-cyan-50 p-5">
+                        <p class="text-sm text-cyan-900">Your preview is ready. Please look at it and tell us what you think.</p>
+                        <a href="{{ route('customer.orders.preview', $order) }}" class="btn btn-primary w-full sm:w-auto">
+                            <x-icon name="globe" class="h-4 w-4" /> Review the preview
+                        </a>
+                    </div>
+                @endif
+
+                {{-- Completed: the delivery (plan Day 35). The link is shown only for a delivered order. --}}
+                @if ($order->status == 'Completed' && $order->delivery_link)
+                    <div class="mt-5 rounded-xl border border-green-200 bg-green-50 p-5">
+                        <p class="text-xs font-medium uppercase tracking-wide text-green-700">Your finished website</p>
+                        <a href="{{ $order->delivery_link }}" target="_blank" rel="noopener noreferrer"
+                           class="mt-2 inline-flex items-center gap-1.5 break-all text-lg font-bold text-green-800 hover:underline">
+                            {{ $order->delivery_link }} <x-icon name="external" class="h-5 w-5" />
+                        </a>
+                        <p class="mt-2 text-sm text-green-800">Thank you for choosing us!</p>
+                    </div>
+                @endif
             </div>
 
             {{-- 4. Requirements --}}

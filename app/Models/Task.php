@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Task extends Model
 {
@@ -18,7 +19,7 @@ class Task extends Model
         self::TO_DO, self::IN_PROGRESS, self::SUBMITTED, self::CORRECTION_NEEDED, self::APPROVED,
     ];
 
-    /** The statuses a team member can choose himself or herself (Week 6). Submitting comes in Week 7. */
+    /** The statuses a team member can choose himself or herself. "Submitted" is set by submitting the work (plan Day 31). */
     public const MEMBER_STATUSES = [self::TO_DO, self::IN_PROGRESS];
 
     /** Tailwind colours for the status label. */
@@ -91,5 +92,11 @@ class Task extends Model
     public function submissions(): HasMany
     {
         return $this->hasMany(TaskSubmission::class);
+    }
+
+    /** The newest submission (the one the admin has to review), or null. */
+    public function latestSubmission(): HasOne
+    {
+        return $this->hasOne(TaskSubmission::class)->latestOfMany();
     }
 }

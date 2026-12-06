@@ -39,6 +39,32 @@
                 @endif
             </div>
 
+            {{-- Earlier submissions of this task, newest first, with the admin's decision --}}
+            @if ($submissions->isNotEmpty())
+                <div class="card p-5 sm:p-6">
+                    <h2 class="font-semibold text-gray-900">My submissions</h2>
+                    <ul class="mt-3 space-y-3">
+                        @foreach ($submissions as $submission)
+                            <li class="rounded-xl border border-line p-4 text-sm">
+                                <p class="text-xs text-gray-400">{{ $submission->submitted_at->format('d M Y, H:i') }}</p>
+                                <p class="mt-1 whitespace-pre-line text-gray-700">{{ $submission->note }}</p>
+                                <a href="{{ $submission->work_link }}" target="_blank" rel="noopener noreferrer"
+                                   class="mt-2 inline-flex items-center gap-1 break-all font-semibold text-brand-600 hover:text-brand-700">
+                                    {{ $submission->work_link }} <x-icon name="external" class="h-4 w-4" />
+                                </a>
+                                <p class="mt-2 text-xs font-semibold {{ $submission->review_result == 'Approved' ? 'text-green-600' : ($submission->review_result ? 'text-amber-600' : 'text-purple-600') }}">
+                                    @if ($submission->review_result)
+                                        {{ $submission->review_result }} by {{ $submission->reviewer->name }}, {{ $submission->reviewed_at->format('d M Y') }}
+                                    @else
+                                        Waiting for the admin's review
+                                    @endif
+                                </p>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             {{-- 2. What the customer wants, with the files they attached --}}
             <div class="card p-5 sm:p-6">
                 <h2 class="font-semibold text-gray-900">Customer's requirements</h2>
@@ -86,12 +112,26 @@
 
                     <button type="submit" class="btn btn-primary w-full">Save progress</button>
                 </form>
-                <p class="mt-4 text-xs text-gray-400">When the work is finished, you will submit it for review (coming next).</p>
             @else
                 <p class="mt-5 rounded-lg bg-soft p-3 text-sm text-gray-600">
                     This task is {{ strtolower($task->status) }}, so the progress cannot be changed now.
                 </p>
             @endif
         </div>
+
+        {{-- 4. Hand in the finished work (plan Day 31): a short note and the link to the work --}}
+        @if ($task->memberCanUpdate())
+            <div class="card order-first h-fit border-t-4 border-t-purple-500 p-6 lg:order-none lg:col-start-3">
+                <h2 class="font-semibold text-gray-900">Submit for review</h2>
+                <p class="mb-5 mt-1 text-sm text-gray-500">When the work is finished, send it to the admin.</p>
+                <form method="POST" action="{{ route('team.tasks.submit', $task) }}" novalidate
+                      onsubmit="return confirm('Submit this task for review?')">
+                    @csrf
+                    <x-form-textarea label="Short note" name="note" rows="3" hint="What did you do? Anything the admin should check?" />
+                    <x-form-input label="Link to the work" name="work_link" type="url" placeholder="https://drive.google.com/..." />
+                    <button type="submit" class="btn btn-primary w-full"><x-icon name="check-circle" class="h-4 w-4" /> Submit work</button>
+                </form>
+            </div>
+        @endif
     </div>
 @endsection

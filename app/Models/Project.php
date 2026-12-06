@@ -25,16 +25,25 @@ class Project extends Model
         return $this->hasMany(Task::class);
     }
 
-    /** True when every task of the project is approved (needed before Send Preview). */
     /** Average progress of all tasks, 0-100 (0 when there are no tasks yet). */
     public function progress(): int
     {
         return (int) round($this->tasks()->avg('progress') ?? 0);
     }
 
+    /** True when every task of the project is approved (needed before Send Preview). */
     public function allTasksApproved(): bool
     {
         return $this->tasks()->exists()
             && ! $this->tasks()->where('status', '!=', Task::APPROVED)->exists();
+    }
+
+    /**
+     * May the admin send the preview now? (plan Day 33)
+     * Only while the work is going on (Advance Paid) and when every task is approved.
+     */
+    public function canSendPreview(): bool
+    {
+        return $this->order->status == Order::ADVANCE_PAID && $this->allTasksApproved();
     }
 }

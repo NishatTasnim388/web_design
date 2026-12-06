@@ -1,13 +1,18 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\DeliveryController as AdminDeliveryController;
 use App\Http\Controllers\Web\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Web\Admin\PreviewController as AdminPreviewController;
 use App\Http\Controllers\Web\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Web\Admin\RevisionController as AdminRevisionController;
 use App\Http\Controllers\Web\Admin\TaskController as AdminTaskController;
+use App\Http\Controllers\Web\Admin\TaskReviewController as AdminTaskReviewController;
 use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Web\AttachmentController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Web\Customer\PaymentController as CustomerPaymentController;
+use App\Http\Controllers\Web\Customer\PreviewController as CustomerPreviewController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\Team\TaskController as TeamTaskController;
@@ -61,6 +66,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/customer/orders/{order}/pay-advance', [CustomerPaymentController::class, 'advance'])->name('customer.orders.pay-advance');
         // 70% final payment, only after the customer approves the preview
         Route::post('/customer/orders/{order}/pay-final', [CustomerPaymentController::class, 'finalPayment'])->name('customer.orders.pay-final');
+
+        // Customer review of the preview (plan Day 33): approve it, or ask for revisions
+        Route::get('/customer/orders/{order}/preview', [CustomerPreviewController::class, 'show'])->name('customer.orders.preview');
+        Route::post('/customer/orders/{order}/approve-preview', [CustomerPreviewController::class, 'approve'])->name('customer.orders.approve-preview');
+        Route::post('/customer/orders/{order}/request-revision', [CustomerPreviewController::class, 'requestRevision'])->name('customer.orders.request-revision');
     });
 
     // Admin area: only role "admin"
@@ -88,6 +98,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/tasks/{task}/edit', [AdminTaskController::class, 'edit'])->name('admin.tasks.edit');
         Route::put('/admin/tasks/{task}', [AdminTaskController::class, 'update'])->name('admin.tasks.update');
         Route::delete('/admin/tasks/{task}', [AdminTaskController::class, 'destroy'])->name('admin.tasks.destroy');
+
+        // Internal review of submitted work (plan Day 32)
+        Route::post('/admin/tasks/{task}/approve', [AdminTaskReviewController::class, 'approve'])->name('admin.tasks.approve');
+        Route::post('/admin/tasks/{task}/corrections', [AdminTaskReviewController::class, 'requestCorrections'])->name('admin.tasks.corrections');
+
+        // Send the preview to the customer (Day 33), customer revisions and correction tasks (Day 34)
+        Route::post('/admin/projects/{project}/send-preview', [AdminPreviewController::class, 'send'])->name('admin.projects.send-preview');
+        Route::get('/admin/revisions', [AdminRevisionController::class, 'index'])->name('admin.revisions.index');
+        Route::post('/admin/revisions/{revisionRequest}/task', [AdminRevisionController::class, 'storeTask'])->name('admin.revisions.task');
+
+        // Delivery of the final website, only after full payment (Day 35)
+        Route::post('/admin/orders/{order}/deliver', [AdminDeliveryController::class, 'store'])->name('admin.orders.deliver');
     });
 
     // Team member area: only role "team_member" (plan Day 30)
@@ -95,5 +117,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/team', [TeamTaskController::class, 'index'])->name('team.dashboard');
         Route::get('/team/tasks/{task}', [TeamTaskController::class, 'show'])->name('team.tasks.show');
         Route::post('/team/tasks/{task}/progress', [TeamTaskController::class, 'updateProgress'])->name('team.tasks.progress');
+        // Hand in the finished work: a short note and a link (plan Day 31)
+        Route::post('/team/tasks/{task}/submit', [TeamTaskController::class, 'submit'])->name('team.tasks.submit');
     });
 });
