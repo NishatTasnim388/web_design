@@ -12,7 +12,36 @@
         <p class="page-subtitle">One project per order, started after the 30% advance. Open a project to add tasks.</p>
     </div>
 
-    @if ($projects->isEmpty())
+    {{-- Filters: a GET form, so the choice goes into the address (?status=Advance Paid&member=3) --}}
+    <form method="GET" action="{{ route('admin.projects.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        <div>
+            <label for="status" class="mb-1 block text-xs font-medium text-gray-500">Order status</label>
+            <select id="status" name="status" onchange="this.form.submit()" class="form-field w-auto border-gray-300 py-2">
+                <option value="">All statuses</option>
+                @foreach ($statuses as $s)
+                    <option value="{{ $s }}" @selected($status == $s)>{{ $s }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="member" class="mb-1 block text-xs font-medium text-gray-500">Team member</label>
+            <select id="member" name="member" onchange="this.form.submit()" class="form-field w-auto border-gray-300 py-2">
+                <option value="">All team members</option>
+                @foreach ($members as $m)
+                    <option value="{{ $m->id }}" @selected($memberId == $m->id)>{{ $m->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        @if ($status || $memberId)
+            <a href="{{ route('admin.projects.index') }}" class="pb-2 text-sm font-semibold text-brand-600 hover:text-brand-700">Clear filters</a>
+        @endif
+    </form>
+
+    @if ($projects->isEmpty() && ($status || $memberId))
+        <div class="card px-6 py-14 text-center">
+            <p class="text-gray-500">No project matches these filters.</p>
+        </div>
+    @elseif ($projects->isEmpty())
         <div class="card px-6 py-16 text-center">
             <x-icon name="briefcase" class="mx-auto h-10 w-10 text-gray-300" />
             <p class="mt-3 text-gray-500">No projects yet.</p>
@@ -38,6 +67,21 @@
                         @endif
                     </p>
                     <x-progress-bar :value="$project->progress()" class="mt-4" />
+
+                    {{-- The status of the tasks: how many are in each status --}}
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                        @foreach (\App\Models\Task::STATUSES as $taskStatus)
+                            @php
+                                $count = $project->tasks->where('status', $taskStatus)->count();
+                            @endphp
+                            @if ($count > 0)
+                                <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ \App\Models\Task::STATUS_COLORS[$taskStatus] }}">{{ $taskStatus }}: {{ $count }}</span>
+                            @endif
+                        @endforeach
+                    </div>
+                    <p class="mt-2 truncate text-xs text-gray-400">
+                        Team: {{ $project->tasks->pluck('assignee.name')->unique()->implode(', ') ?: 'no tasks yet' }}
+                    </p>
                 </a>
             @endforeach
         </div>

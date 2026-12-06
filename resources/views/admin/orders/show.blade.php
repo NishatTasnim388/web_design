@@ -103,6 +103,9 @@
         </div>
     </div>
 
+    {{-- Short history of what happened in this order (plan Day 37) --}}
+    <x-activity-history :order="$order" class="mt-6" />
+
     {{-- Delivery (plan Day 35): the form appears only when the 70% is paid; a delivered order shows its link --}}
     @if ($order->canBeDelivered())
         <div class="card mt-6 border-t-4 border-t-green-500 p-6">

@@ -7,27 +7,55 @@ use App\Models\Order;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
  * Projects, managed by the ADMIN (plan Day 28-29, requirement 6.6).
  * One project per order, started only after the 30% advance is paid (business rule 8.2).
  *
- *   index()  GET  /admin/projects               all projects with their progress
+ *   index()  GET  /admin/projects?status=&member=  all projects: progress, task statuses, filters
  *   store()  POST /admin/orders/{id}/project    start the project for an order
  *   show()   GET  /admin/projects/{id}          the project: tasks, "Add task" form
  */
 class ProjectController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|RedirectResponse
     {
-        $projects = Project::with(['order.customer', 'order.service'])
+        $status = $request->query('status');
+        $memberId = $request->query('member');
+
+        // A wrong status or member in the address: show all projects with a message.
+        $members = User::where('role', User::ROLE_TEAM_MEMBER)->orderBy('name')->get();
+        if (($status && ! in_array($status, Order::STATUSES)) || ($memberId && ! $members->contains('id', (int) $memberId))) {
+            return redirect()->route('admin.projects.index')->with('error', 'The selected filter is invalid.');
+        }
+
+        $query = Project::with(['order.customer', 'order.service', 'tasks.assignee'])
             ->withCount('tasks')
-            ->orderBy('id', 'desc')
-            ->get();
+            ->orderBy('id', 'desc');
+
+        // Filter by the order's status (e.g. Advance Paid, Preview Sent)
+        if ($status) {
+            $query->whereHas('order', function ($q) use ($status) {
+                $q->where('status', $status);
+            });
+        }
+
+        // Filter by team member: only projects where this member has a task
+        if ($memberId) {
+            $query->whereHas('tasks', function ($q) use ($memberId) {
+                $q->where('assigned_to', $memberId);
+            });
+        }
 
         return view('admin.projects.index', [
-            'projects' => $projects,
+            'projects' => $query->get(),
+            'status' => $status,
+            'memberId' => $memberId,
+            'members' => $members,
+            // Only these statuses can have a project
+            'statuses' => array_merge(Order::PROJECT_STATUSES, [Order::COMPLETED]),
         ]);
     }
 

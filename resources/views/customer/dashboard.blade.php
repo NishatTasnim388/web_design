@@ -26,7 +26,50 @@
         <x-stat-card label="Completed" :value="$stats['completed']" icon="trophy" color="green" />
     </div>
 
-    {{-- 3. Latest orders --}}
+    {{-- 3. My projects: for every order on the way, the stage tracker, a progress bar and the payment status (plan Day 36) --}}
+    @if ($activeOrders->isNotEmpty())
+        <h2 class="mb-4 text-lg font-semibold text-gray-900">My projects</h2>
+        <div class="mb-8 space-y-4">
+            @foreach ($activeOrders as $order)
+                @php
+                    $advancePaid = $order->payments->where('type', 'advance')->where('status', 'Paid')->isNotEmpty();
+                    $finalPaid = $order->payments->where('type', 'final')->where('status', 'Paid')->isNotEmpty();
+                @endphp
+                <div class="card p-5 sm:p-6 {{ $order->statusAccent() }}">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <a href="{{ route('customer.orders.show', $order) }}" class="font-semibold text-gray-900 hover:text-brand-700">{{ $order->service->name }}</a>
+                            <p class="text-sm text-gray-500">Order #{{ $order->id }} · {{ $order->price ? number_format($order->price) . ' BDT' : 'No price yet' }}</p>
+                        </div>
+                        <x-status-badge :order="$order" />
+                    </div>
+
+                    <x-progress-bar :value="$order->workflowPercent()" class="mt-4" />
+                    <div class="mt-4">
+                        <x-workflow-tracker :order="$order" />
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+                        <div class="flex flex-wrap gap-2">
+                            @if ($order->price)
+                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $advancePaid ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
+                                    30% advance: {{ $advancePaid ? 'Paid' : 'Not paid' }}
+                                </span>
+                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $finalPaid ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+                                    70% final: {{ $finalPaid ? 'Paid' : 'Not paid' }}
+                                </span>
+                            @endif
+                        </div>
+                        <a href="{{ route('customer.orders.show', $order) }}" class="inline-flex items-center gap-1 font-semibold text-brand-600 hover:text-brand-700">
+                            Open <x-icon name="arrow-right" class="h-4 w-4" />
+                        </a>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- 4. Latest orders --}}
     <div class="card">
         <div class="card-header">
             <h2 class="font-semibold text-gray-900">Latest orders</h2>

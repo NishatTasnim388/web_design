@@ -44,7 +44,15 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
+        // Orders still on the way (not Rejected, Cancelled or Completed), each with its stage tracker (plan Day 36)
+        $activeOrders = Order::with(['service', 'payments', 'project.tasks'])
+            ->where('customer_id', $customerId)
+            ->whereNotIn('status', [Order::REJECTED, Order::CANCELLED, Order::COMPLETED])
+            ->orderBy('id', 'desc')
+            ->get();
+
         return view('customer.dashboard', [
+            'activeOrders' => $activeOrders,
             'stats' => $stats,
             'latestOrders' => $latestOrders,
         ]);

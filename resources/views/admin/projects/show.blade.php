@@ -188,6 +188,9 @@
                 </div>
             @endforelse
 
+            {{-- Short history of the order and project (plan Day 37) --}}
+            <x-activity-history :order="$order" />
+
             {{-- The customer's requirements and files, to plan the tasks --}}
             <details class="card p-5 sm:p-6">
                 <summary class="cursor-pointer font-semibold text-gray-900">Customer's requirements and files</summary>

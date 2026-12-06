@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 
 /**
  * An order moves through these statuses (State Machine pattern):
@@ -100,6 +101,120 @@ class Order extends Model
             'deadline' => 'date',
             'portfolio_permission' => 'boolean',
         ];
+    }
+
+    /** The 11 workflow stages of every order (plan section 5), in order. */
+    public const WORKFLOW_STAGES = [
+        1 => 'Browse', 2 => 'Order', 3 => 'Proposal', 4 => 'Advance payment', 5 => 'Planning',
+        6 => 'Development', 7 => 'Internal review', 8 => 'Customer review', 9 => 'Final payment',
+        10 => 'Delivery', 11 => 'Portfolio',
+    ];
+
+    /**
+     * The stage this order is at now (1 to 11). The stages before it are done.
+     * 12 means every stage is done. 0 means the order left the path (Rejected or Cancelled).
+     *
+     * Advance Paid covers three stages, so we look at the project's tasks:
+     *   no tasks yet                    -> 5 Planning
+     *   some task waiting for review,
+     *   or every task approved          -> 7 Internal review
+     *   otherwise                       -> 6 Development
+     */
+    public function workflowStage(): int
+    {
+        switch ($this->status) {
+            case self::PENDING:
+                return 2;
+            case self::OFFERED:
+                return 3;
+            case self::ACCEPTED:
+                return 4;
+            case self::ADVANCE_PAID:
+                return $this->developmentStage();
+            case self::PREVIEW_SENT:
+                return 8;
+            case self::PREVIEW_APPROVED:
+                return 9;
+            case self::FULLY_PAID:
+                return 10;
+            case self::COMPLETED:
+                return 12;
+        }
+
+        return 0; // Rejected or Cancelled
+    }
+
+    /** How far the order has come, 0-100: the share of finished stages. */
+    public function workflowPercent(): int
+    {
+        $stage = $this->workflowStage();
+        if ($stage == 0) {
+            return 0;
+        }
+
+        return (int) round(($stage - 1) / count(self::WORKFLOW_STAGES) * 100);
+    }
+
+    /** Stage 5, 6 or 7 for an order whose advance is paid (see workflowStage). */
+    private function developmentStage(): int
+    {
+        $tasks = $this->project ? $this->project->tasks : collect();
+        if ($tasks->isEmpty()) {
+            return 5;
+        }
+
+        $waiting = $tasks->where('status', Task::SUBMITTED)->isNotEmpty();
+        $allApproved = $tasks->where('status', '!=', Task::APPROVED)->isEmpty();
+        if ($waiting || $allApproved) {
+            return 7;
+        }
+
+        return 6;
+    }
+
+    /**
+     * A short activity history for the admin (plan Day 37), newest first.
+     * It is built from rows that already have a date, so no extra table is needed:
+     * the order, the paid payments, the project, the submissions with their reviews, and the revision requests.
+     * Each item is ['time' => a date and time, 'text' => 'what happened'].
+     */
+    public function activityHistory(): Collection
+    {
+        $events = collect();
+        $events->push(['time' => $this->created_at, 'text' => 'Order placed by '.$this->customer->name]);
+
+        foreach ($this->payments()->where('status', Payment::PAID)->get() as $payment) {
+            $events->push([
+                'time' => $payment->paid_at ?: $payment->created_at,
+                'text' => ucfirst($payment->type).' payment of '.number_format($payment->amount).' BDT received',
+            ]);
+        }
+
+        foreach ($this->revisionRequests as $revision) {
+            $events->push(['time' => $revision->created_at, 'text' => 'Customer asked for revisions']);
+        }
+
+        if ($this->project) {
+            $events->push(['time' => $this->project->created_at, 'text' => 'Project started']);
+
+            $submissions = TaskSubmission::with(['task', 'submitter', 'reviewer'])
+                ->whereIn('task_id', $this->project->tasks()->pluck('id'))
+                ->get();
+            foreach ($submissions as $submission) {
+                $events->push([
+                    'time' => $submission->submitted_at,
+                    'text' => $submission->submitter->name.' submitted "'.$submission->task->title.'"',
+                ]);
+                if ($submission->review_result) {
+                    $events->push([
+                        'time' => $submission->reviewed_at,
+                        'text' => $submission->reviewer->name.': "'.$submission->task->title.'" '.strtolower($submission->review_result),
+                    ]);
+                }
+            }
+        }
+
+        return $events->sortByDesc('time')->values();
     }
 
     /** 30% of the price, paid after the customer accepts the offer. */
