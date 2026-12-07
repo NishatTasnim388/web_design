@@ -3,7 +3,7 @@
 Web Design Company Management System (Laravel + Blade). This table is the base of Chapter 8 (System Quality and Testing).
 
 **How to read it**
-- **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **160 tests (all passed)**. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
+- **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **179 tests (all passed)**. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
 - **Pass** = the automated test passed. **Pass (manual)** = checked by hand in the browser. **Not tested yet** = no test exists, so no result is claimed; these are listed under "Gaps" at the end.
 - The plan mentioned a Postman collection. The pages are now Blade pages with session login (no JSON API), so the same checks are written as feature tests that send real requests to the routes. Only the SSLCOMMERZ callbacks in `routes/api.php` are called from outside.
 - The AI assistant is not built in the Blade version, so it has no test cases yet.
@@ -124,6 +124,14 @@ Test input values are examples; the exact data is in the test file.
 | TC-PAY-17 | Pay the 70% twice | Second payment refused | Refused | Pass | PaymentTest: final payment cannot be paid twice |
 | TC-PAY-18 | Pay for another customer's order (advance or final) | 404 | 404 | Pass | OrderWorkflowTest: customer cannot pay for someone else's order; PaymentTest: customer cannot pay for someone else's final payment |
 | TC-PAY-19 | Open the order page at each status | The final payment button shows only after the preview is approved | As expected | Pass | PaymentTest: the order page shows the final payment button only after preview approval |
+| TC-PAY-20 | The gateway confirms a payment in another currency (USD) | Not accepted, payment Failed, order unchanged | Not accepted | Pass | PaymentVerificationTest: an answer in another currency is not accepted |
+| TC-PAY-21 | The gateway confirms a payment that belongs to another transaction | Not accepted | Not accepted | Pass | PaymentVerificationTest: an answer for another transaction is not accepted |
+| TC-PAY-22 | Someone opens the success address by hand, with no validation id | Nothing is confirmed, the gateway is not even asked | Nothing confirmed | Pass | PaymentVerificationTest: the success page without a validation id confirms nothing |
+| TC-PAY-23 | The success address with a transaction we never made | Nothing changes | Nothing changed | Pass | PaymentVerificationTest: the success page for an unknown transaction changes nothing |
+| TC-PAY-24 | The 70% payment is confirmed with the amount of the 30% | Not accepted, order stays Preview Approved | Not accepted | Pass | PaymentVerificationTest: a final payment with the wrong amount does not make the order fully paid |
+| TC-PAY-25 | The gateway answers "6000.00", our database has 6000 | Counted as the same money, payment accepted | Accepted | Pass | PaymentVerificationTest: a valid answer is accepted when the amount has decimals |
+| TC-PAY-26 | An advance is confirmed for an order that is no longer Accepted | The order does not jump back | Order unchanged | Pass | PaymentVerificationTest: a confirmed advance does not move an order that is not waiting for it |
+| TC-PAY-27 | SSLCOMMERZ calls the callbacks (not logged in) | They answer; no redirect to `/login` | Answered | Pass | PaymentVerificationTest: the payment callbacks need no login |
 
 ## 8. Projects and tasks (module PRJ)
 
@@ -144,6 +152,9 @@ Test input values are examples; the exact data is in the test file.
 | TC-PRJ-13 | A member changes another member's task | 404 | 404 | Pass | ProjectTaskTest: a team member cannot change another member's task |
 | TC-PRJ-14 | Progress below 0 or above 100 | Error | Error shown | Pass | ProjectTaskTest: the progress form is checked |
 | TC-PRJ-15 | A member changes an Approved task | Refused | Refused | Pass | ProjectTaskTest: an approved task cannot be changed by the member |
+| TC-PRJ-16 | Admin edits an Approved task | Refused, task unchanged | Refused | Pass | WorkflowRulesTest: an approved task cannot be edited by the admin |
+| TC-PRJ-17 | Admin deletes a task that has submissions | The task and its submissions are deleted | Both deleted | Pass | WorkflowRulesTest: deleting a task deletes its submissions |
+| TC-PRJ-18 | A member keeps working on a Correction Needed task (progress 60) | Saved, task In Progress, the correction note stays | As expected | Pass | WorkflowRulesTest: a member can keep working on a task that needs corrections |
 
 ## 9. Submission and internal review (module REV)
 
@@ -161,6 +172,8 @@ Test input values are examples; the exact data is in the test file.
 | TC-REV-10 | Review a task that is not Submitted | Refused | Refused | Pass | TaskReviewTest: only a submitted task can be reviewed |
 | TC-REV-11 | A member tries to review | Not allowed | Sent away | Pass | TaskReviewTest: only the admin can review |
 | TC-REV-12 | Admin opens the project page | The submission (note and link) is shown with Approve and Request corrections | Shown | Pass | TaskReviewTest: the project page shows the submission to review |
+| TC-REV-13 | A member submits an Approved task | Refused, no submission saved | Refused | Pass | WorkflowRulesTest: a member cannot submit an approved task |
+| TC-REV-14 | A member submits again after corrections | The old correction note is cleared | Cleared | Pass | WorkflowRulesTest: a new submission clears the correction note |
 
 ## 10. Preview and customer revisions (module PRV)
 
@@ -181,6 +194,10 @@ Test input values are examples; the exact data is in the test file.
 | TC-PRV-13 | Admin adds a correction task from a comment | Task created in the project, To Do, given to the member | Created | Pass | RevisionTest: admin can add a correction task and give it to a member |
 | TC-PRV-14 | Correction task form left empty | Errors | Errors shown | Pass | RevisionTest: the correction task form is checked |
 | TC-PRV-15 | Both review loops: internal corrections, then a customer revision | The new task blocks the next preview until approved; then the preview goes out and the revision becomes Resolved | As expected | Pass | RevisionTest: the new task blocks the next preview until it is approved |
+| TC-PRV-16 | Send a preview while one is already out (Preview Sent) | Refused, the first link stays | Refused | Pass | WorkflowRulesTest: the preview cannot be sent twice in a row |
+| TC-PRV-17 | Send a preview for a project with no tasks | Refused | Refused | Pass | WorkflowRulesTest: the preview cannot be sent for a project without tasks |
+| TC-PRV-18 | The customer asks for revisions a second time, after the second preview | A new Open revision; the first stays Resolved; order back to Advance Paid | As expected | Pass | WorkflowRulesTest: a second round of revisions keeps the first one resolved |
+| TC-PRV-19 | After approving the preview, the customer approves again or asks for revisions | Both refused, nothing saved | Refused | Pass | WorkflowRulesTest: the customer cannot answer a preview twice |
 
 ## 11. Delivery (module DEL)
 
@@ -193,6 +210,8 @@ Test input values are examples; the exact data is in the test file.
 | TC-DEL-05 | Admin opens the order page | The delivery form shows only after full payment | As expected | Pass | DeliveryTest: the delivery form shows only after the full payment |
 | TC-DEL-06 | Customer opens the order page | The link shows only when the order is Completed | As expected | Pass | DeliveryTest: the customer sees the delivery link only after delivery |
 | TC-DEL-07 | A customer or a member delivers | Not allowed | Sent away | Pass | DeliveryTest: only the admin can deliver |
+| TC-DEL-08 | The admin delivers the same order a second time | Refused, the first link stays | Refused | Pass | WorkflowRulesTest: an order is delivered only once |
+| TC-DEL-09 | Another customer opens a delivered order | 404, the delivery link is not shown | 404 | Pass | WorkflowRulesTest: another customer cannot see the delivery |
 
 ## 12. Dashboards, overview and history (module DSH)
 
@@ -239,7 +258,7 @@ Test input values are examples; the exact data is in the test file.
 
 ## Gaps (honest list)
 
-These still have no test. Day 42 closed the registration, login, logout and contact page gaps (`AuthTest`).
+These still have no test. Day 42 closed the registration, login, logout and contact page gaps (`AuthTest`). Day 43 added the payment verification rules and the rules between the workflow steps (`PaymentVerificationTest`, `WorkflowRulesTest`).
 
 1. No manual walk through every page in the browser yet (only the pages named as "Pass (manual)"). This is Day 44.
 2. Security checks (XSS text in forms, SQL injection text, one user opening another user's data on every module) are planned for Day 45; only the "another user's order/file/preview gives 404" cases above are covered now.
