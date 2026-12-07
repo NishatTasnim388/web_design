@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\Project;
+use App\Models\RevisionRequest;
 use App\Models\Service;
 use App\Models\Task;
 use App\Models\User;
@@ -33,5 +34,30 @@ class DemoDataTest extends TestCase
 
         // The four shop types have a live demo
         $this->assertEquals(4, Service::whereNotNull('demo_url')->count());
+    }
+
+    public function test_the_demo_data_has_work_to_review_and_a_resolved_revision(): void
+    {
+        $this->seed();
+        $this->seed(); // a second time must not add anything twice
+
+        // One task is waiting for the admin's review, with its submission not reviewed yet
+        $waiting = Task::where('status', Task::SUBMITTED)->get();
+        $this->assertGreaterThan(0, $waiting->count());
+        foreach ($waiting as $task) {
+            $this->assertEquals(1, $task->submissions()->count());
+            $this->assertNull($task->submissions()->first()->review_result);
+        }
+
+        // Every approved task has exactly one submission, reviewed by the admin
+        foreach (Task::where('status', Task::APPROVED)->get() as $task) {
+            $this->assertEquals(1, $task->submissions()->count());
+            $this->assertEquals('Approved', $task->submissions()->first()->review_result);
+            $this->assertEquals(User::ROLE_ADMIN, $task->submissions()->first()->reviewer->role);
+        }
+
+        // The order with a preview out has one resolved revision (not two after seeding twice)
+        $this->assertEquals(1, RevisionRequest::count());
+        $this->assertEquals('Resolved', RevisionRequest::first()->status);
     }
 }

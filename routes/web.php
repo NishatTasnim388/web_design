@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\Admin\DeliveryController as AdminDeliveryController;
 use App\Http\Controllers\Web\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Web\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Web\Admin\PreviewController as AdminPreviewController;
 use App\Http\Controllers\Web\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Web\Admin\RevisionController as AdminRevisionController;
@@ -107,6 +108,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/projects/{project}/send-preview', [AdminPreviewController::class, 'send'])->name('admin.projects.send-preview');
         Route::get('/admin/revisions', [AdminRevisionController::class, 'index'])->name('admin.revisions.index');
         Route::post('/admin/revisions/{revisionRequest}/task', [AdminRevisionController::class, 'storeTask'])->name('admin.revisions.task');
+
+        // Add a delivered project to the public portfolio, only with the customer's permission (Day 38)
+        Route::get('/admin/portfolio', [AdminPortfolioController::class, 'index'])->name('admin.portfolio.index');
+        Route::post('/admin/orders/{order}/portfolio', [AdminPortfolioController::class, 'store'])->name('admin.portfolio.store');
 
         // Delivery of the final website, only after full payment (Day 35)
         Route::post('/admin/orders/{order}/deliver', [AdminDeliveryController::class, 'store'])->name('admin.orders.deliver');

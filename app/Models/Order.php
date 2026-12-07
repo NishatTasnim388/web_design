@@ -336,6 +336,17 @@ class Order extends Model
             ->exists();
     }
 
+    /**
+     * May the admin add this project to the public portfolio? (plan Day 38, business rule 8.3)
+     * Only when it is delivered (Completed), the customer gave permission, and it is not there already.
+     */
+    public function canBeAddedToPortfolio(): bool
+    {
+        return $this->status == self::COMPLETED
+            && $this->portfolio_permission
+            && ! $this->portfolioItem()->exists();
+    }
+
     public function project(): HasOne
     {
         return $this->hasOne(Project::class);

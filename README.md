@@ -42,3 +42,47 @@ php artisan test
 
 ## Demo logins
 See the comment at the top of `database/seeders/UserSeeder.php`.
+
+## After you pull new code
+Run these two commands each time you pull (or when a page shows a "Column not found" error):
+```
+php artisan migrate
+npm run build
+```
+`migrate` adds the new tables and columns; `npm run build` makes the CSS again (a new Tailwind class does not show until you do).
+To fill the demo data (safe to run again): `php artisan db:seed`
+
+## Demo logins
+| Role | Email | Password |
+|------|-------|----------|
+| Admin (log in at `/admin/login`) | `admin@webdesign.test` | `Admin@12345` (or `SEED_ADMIN_PASSWORD` in `.env`) |
+| Team member | `team@webdesign.test` (also `arif@`, `sadia@`, `mehedi@`, `tasnia@webdesign.test`) | `Team@12345` |
+| Customer | `customer@webdesign.test` (also `rahim@`, `nusrat@`, `karim@`, `farhana@`, `tanvir@demo.test`) | `Customer@12345` |
+
+Change these passwords before any real use. Customers can also register on `/register`.
+
+## How an order moves (the 11 stages)
+1. **Browse**: public pages and the portfolio.
+2. **Order**: the customer registers and places an order (with files if needed).
+3. **Proposal**: the admin sends a price and deadline; the customer accepts.
+4. **Advance payment**: the customer pays 30% on the SSLCOMMERZ sandbox page.
+5. **Planning**: the admin starts the project and gives tasks to team members.
+6. **Development**: team members update their progress.
+7. **Internal review**: a member submits a note and a link; the admin approves it or sends it back with corrections.
+8. **Customer review**: when every task is approved, the admin sends the preview. The customer approves it (and may allow the portfolio) or asks for revisions; revisions become correction tasks and a new preview.
+9. **Final payment**: the customer pays the remaining 70% after approving the preview.
+10. **Delivery**: the admin adds the final link, only after the 70% is verified as paid.
+11. **Portfolio** (optional): the admin adds the project to the public portfolio, only if the customer gave permission.
+
+## Try the whole workflow with the demo data
+1. Log in as **team@webdesign.test**: open My Tasks, open a task, move the progress, press **Submit for review**.
+2. Log in as the **admin**: open Projects, open the project, press **Approve** (or **Request corrections**). When every task is approved, add a preview link and press **Send preview**.
+3. Log in as the **customer** that owns the order: open the order, press **Review the preview**, then **Approve** or **Request revisions**.
+4. After approving, the customer pays 70%. The SSLCOMMERZ sandbox needs `SSLCZ_STORE_ID` and `SSLCZ_STORE_PASSWORD` in `.env` (free test account, see `.env.example`).
+5. The admin opens the order, adds the delivery link, then (if the customer allowed it) adds it on the **Portfolio** page.
+
+## Good to know
+- Pictures added to the portfolio are saved in `public/portfolio-uploads/` (not kept in git). Order attachments are private (`storage/app/private`) and open only for the right people.
+- Anyone who opens a page of another role is sent to his or her own start page; an order that is not yours gives the 404 page.
+- Error pages (404, 403, 419, 429, 500, 503) are in `resources/views/errors/`.
+- `php artisan test` runs all feature tests, including one that walks the whole workflow (`tests/Feature/FullWorkflowTest.php`).

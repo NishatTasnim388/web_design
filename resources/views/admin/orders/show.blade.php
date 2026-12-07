@@ -120,6 +120,16 @@
     @elseif ($order->status == 'Completed' && $order->delivery_link)
         <div class="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
             Delivered: <a href="{{ $order->delivery_link }}" target="_blank" rel="noopener noreferrer" class="break-all font-semibold underline">{{ $order->delivery_link }}</a>
+            {{-- Portfolio (plan Day 38) --}}
+            <p class="mt-2">
+                @if ($order->portfolioItem)
+                    This project is on the public portfolio.
+                @elseif ($order->canBeAddedToPortfolio())
+                    The customer allowed it. <a href="{{ route('admin.portfolio.index') }}" class="font-semibold underline">Add it to the portfolio</a>.
+                @else
+                    The customer did not allow this project in the portfolio.
+                @endif
+            </p>
         </div>
     @elseif (in_array($order->status, ['Advance Paid', 'Preview Sent', 'Preview Approved']))
         <p class="mt-6 rounded-xl bg-soft p-4 text-sm text-gray-600">Delivery opens after the customer approves the preview and the 70% payment is received.</p>
