@@ -107,6 +107,34 @@ class TaskReviewTest extends TestCase
             ->assertSee('Request corrections');
     }
 
+    /** Found in manual testing (BUG-02): the note error showed under every task, not only the one sent. */
+    public function test_the_correction_error_shows_only_under_the_task_that_was_sent(): void
+    {
+        [$task] = $this->makeSubmittedTask();
+        $other = Task::create([
+            'project_id' => $task->project_id,
+            'assigned_to' => $task->assigned_to,
+            'title' => 'Build the pages',
+            'description' => 'Turn the design into pages.',
+            'due_date' => now()->addDays(9)->toDateString(),
+            'status' => Task::SUBMITTED,
+            'progress' => 100,
+        ]);
+        TaskSubmission::create([
+            'task_id' => $other->id, 'submitted_by' => $task->assigned_to,
+            'note' => 'Ready', 'work_link' => 'https://example.com/other', 'submitted_at' => now(),
+        ]);
+
+        $page = '/admin/projects/'.$task->project_id;
+        $this->actingAs($this->admin())->from($page)->post('/admin/tasks/'.$task->id.'/corrections', [
+            'task_id' => $task->id, 'correction_note' => 'x',
+        ])->assertRedirect($page);
+
+        // Exactly one error message on the page (not one per submitted task)
+        $html = $this->get($page)->assertOk()->getContent();
+        $this->assertEquals(1, substr_count($html, 'at least 5 characters'));
+    }
+
     private function admin(): User
     {
         return User::factory()->create(['role' => User::ROLE_ADMIN]);

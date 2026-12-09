@@ -129,16 +129,21 @@
                                     @csrf
                                     <button type="submit" class="btn btn-primary w-full"><x-icon name="check" class="h-4 w-4" /> Approve</button>
                                 </form>
-                                <details class="sm:col-span-2">
+                                {{-- The error belongs to the task whose form was sent (task_id comes back with old()) --}}
+                                @php $wrongNote = $errors->has('correction_note') && old('task_id') == $task->id; @endphp
+                                <details class="sm:col-span-2" @if ($wrongNote) open @endif>
                                     <summary class="btn btn-outline w-full cursor-pointer">Request corrections</summary>
                                     <form method="POST" action="{{ route('admin.tasks.corrections', $task) }}" class="mt-3" novalidate>
                                         @csrf
+                                        <input type="hidden" name="task_id" value="{{ $task->id }}">
                                         <label for="correction_note_{{ $task->id }}" class="form-label">What must be corrected?</label>
                                         <textarea id="correction_note_{{ $task->id }}" name="correction_note" rows="3"
-                                                  class="form-field {{ old('correction_note') && $errors->has('correction_note') ? 'border-red-400' : 'border-gray-300' }}"></textarea>
-                                        @error('correction_note')
-                                            <p class="form-error">{{ $message }}</p>
-                                        @enderror
+                                                  class="form-field {{ $wrongNote ? 'border-red-400' : 'border-gray-300' }}">{{ $wrongNote ? old('correction_note') : '' }}</textarea>
+                                        @if ($wrongNote)
+                                            @error('correction_note')
+                                                <p class="form-error">{{ $message }}</p>
+                                            @enderror
+                                        @endif
                                         <button type="submit" class="btn btn-danger mt-3 w-full">Send back to {{ $task->assignee->name }}</button>
                                     </form>
                                 </details>

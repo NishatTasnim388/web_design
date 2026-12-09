@@ -86,3 +86,15 @@ Change these passwords before any real use. Customers can also register on `/reg
 - Anyone who opens a page of another role is sent to his or her own start page; an order that is not yours gives the 404 page.
 - Error pages (404, 403, 419, 429, 500, 503) are in `resources/views/errors/`.
 - `php artisan test` runs all feature tests, including one that walks the whole workflow (`tests/Feature/FullWorkflowTest.php`).
+
+## Before you put it on a real server (production)
+Set these in the server's `.env` (never commit `.env`):
+- `APP_ENV=production` and `APP_DEBUG=false` (debug on shows secret details in error pages).
+- A new `APP_KEY` (`php artisan key:generate`), and a strong database password.
+- `APP_URL=https://your-domain` and use **HTTPS**. Then also set `SESSION_SECURE_COOKIE=true` and `SESSION_ENCRYPT=true`.
+- Change the demo passwords (`SEED_ADMIN_PASSWORD`, or do not run the demo seeders at all). The demo logins are public in this README.
+- Put the real SSLCOMMERZ store id/password and set `SSLCZ_SANDBOX=false` only when you go live.
+- Run `php artisan migrate --force`, `npm run build`, `php artisan config:cache route:cache view:cache`.
+- Point the web server at the `public/` folder only.
+
+What is already protected (checked in `tests/Feature/SecurityTest.php`): text is escaped (no XSS), all queries are bound (no SQL injection), only http(s) links are accepted, uploads are checked and private, other people's orders give 404, login is limited to 10 tries a minute, and pages send safe headers.
