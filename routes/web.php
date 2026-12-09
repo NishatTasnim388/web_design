@@ -46,7 +46,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // 3. Logged in ("auth"): a visitor is sent to the Login page first.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Files attached to an order: admin, the order's customer, or a team member with a task on it

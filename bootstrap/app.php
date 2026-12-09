@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Short name "role" for our role middleware.
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
+            'active' => \App\Http\Middleware\EnsureActive::class,
         ]);
 
         // "auth": a visitor who opens a protected page goes to a login page first.

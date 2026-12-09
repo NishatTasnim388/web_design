@@ -169,6 +169,22 @@ class SecurityTest extends TestCase
         $this->actingAs($this->user(User::ROLE_ADMIN))->get('/attachments/'.$file->id)->assertOk();
     }
 
+    /** Day 47 review, note A1: a deactivated user must be stopped on every logged-in URL, not only role pages. */
+    public function test_a_deactivated_user_cannot_open_an_attachment(): void
+    {
+        Storage::fake('local');
+        $owner = $this->user(User::ROLE_CUSTOMER, ['status' => 'inactive']);
+        $order = $this->order($owner);
+        Storage::disk('local')->put('order-attachments/'.$order->id.'/brief.pdf', 'pdf-bytes');
+        $file = OrderAttachment::create([
+            'order_id' => $order->id, 'uploaded_by' => $owner->id, 'original_name' => 'brief.pdf',
+            'path' => 'order-attachments/'.$order->id.'/brief.pdf', 'mime_type' => 'application/pdf', 'size' => 9,
+        ]);
+
+        $this->actingAs($owner)->get('/attachments/'.$file->id)->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
     // ---------------------------------------------------------------------
     // 5. File uploads
     // ---------------------------------------------------------------------
