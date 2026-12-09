@@ -20,6 +20,7 @@ use Illuminate\View\View;
  */
 class RevisionController extends Controller
 {
+    /** All revision requests with their order, open ones first. Also the active team members for the "Assign to" list. */
     public function index(): View
     {
         $revisions = RevisionRequest::with(['order.customer', 'order.service', 'order.project.tasks'])
@@ -39,6 +40,7 @@ class RevisionController extends Controller
         ]);
     }
 
+    /** Add a correction task (To Do) to the order's project for this revision request. */
     public function storeTask(TaskRequest $request, RevisionRequest $revisionRequest): RedirectResponse
     {
         $project = $revisionRequest->order->project;

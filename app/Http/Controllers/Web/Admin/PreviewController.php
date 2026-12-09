@@ -19,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
  */
 class PreviewController extends Controller
 {
+    /** Send the preview link: Advance Paid -> Preview Sent (only when every task is Approved). Resolves open revisions. */
     public function send(SendPreviewRequest $request, Project $project): RedirectResponse
     {
         if (! $project->canSendPreview()) {

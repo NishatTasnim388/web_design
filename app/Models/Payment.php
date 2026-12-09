@@ -29,6 +29,7 @@ class Payment extends Model
         ];
     }
 
+    /** The order this payment belongs to. */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

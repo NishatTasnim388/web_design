@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
  */
 class DeliveryController extends Controller
 {
+    /** Deliver the finished website: Fully Paid -> Completed, and save the delivery link for the customer. */
     public function store(DeliverOrderRequest $request, Order $order): RedirectResponse
     {
         if (! $order->canBeDelivered()) {

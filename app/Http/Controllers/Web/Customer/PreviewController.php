@@ -20,6 +20,7 @@ use Illuminate\View\View;
  */
 class PreviewController extends Controller
 {
+    /** The preview page. Only while the order is "Preview Sent"; otherwise back to the order with a message. */
     public function show(Request $request, Order $order): View|RedirectResponse
     {
         $this->checkOwner($request, $order);
@@ -35,6 +36,7 @@ class PreviewController extends Controller
         ]);
     }
 
+    /** Approve the preview: Preview Sent -> Preview Approved. Also saves the portfolio permission (checkbox). */
     public function approve(Request $request, Order $order): RedirectResponse
     {
         $this->checkOwner($request, $order);
@@ -52,6 +54,7 @@ class PreviewController extends Controller
             ->with('success', 'Thank you! The preview is approved. Please pay the remaining 70% now.');
     }
 
+    /** Ask for changes: saves an Open revision request and sends the order back, Preview Sent -> Advance Paid. */
     public function requestRevision(RequestRevisionRequest $request, Order $order): RedirectResponse
     {
         $this->checkOwner($request, $order);

@@ -253,21 +253,25 @@ class Order extends Model
         return in_array($this->status, self::DELETABLE_STATUSES);
     }
 
+    /** The customer who placed the order. */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
 
+    /** The service (website type) that was ordered. */
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
     }
 
+    /** The AI assistant chat linked to this order (the AI assistant is not built in the Blade version). */
     public function aiConversation(): HasOne
     {
         return $this->hasOne(AiConversation::class);
     }
 
+    /** All payment attempts: the 30% advance and the 70% final, Pending / Paid / Failed. */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
@@ -347,16 +351,19 @@ class Order extends Model
             && ! $this->portfolioItem()->exists();
     }
 
+    /** The project (one per order), made after the advance is paid. */
     public function project(): HasOne
     {
         return $this->hasOne(Project::class);
     }
 
+    /** The customer's requests for changes after a preview. */
     public function revisionRequests(): HasMany
     {
         return $this->hasMany(RevisionRequest::class);
     }
 
+    /** The public portfolio entry made from this order (if any). */
     public function portfolioItem(): HasOne
     {
         return $this->hasOne(PortfolioItem::class);
