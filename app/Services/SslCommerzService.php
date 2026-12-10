@@ -18,6 +18,7 @@ use RuntimeException;
  */
 class SslCommerzService
 {
+    /** Sandbox (test money) while SSLCZ_SANDBOX=true in .env, the real gateway when it is false. */
     private function baseUrl(): string
     {
         return config('services.sslcommerz.sandbox')
