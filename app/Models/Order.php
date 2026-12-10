@@ -46,6 +46,9 @@ class Order extends Model
 
     public const ADVANCE_PERCENT = 30;
 
+    /** Orders waiting for the CUSTOMER to do something: answer the offer, pay the 30%, review the preview, pay the 70%. */
+    public const CUSTOMER_ACTION_STATUSES = [self::OFFERED, self::ACCEPTED, self::PREVIEW_SENT, self::PREVIEW_APPROVED];
+
     /** Tailwind colours for the small status label on the pages. */
     public const STATUS_COLORS = [
         self::PENDING => 'bg-yellow-100 text-yellow-800',

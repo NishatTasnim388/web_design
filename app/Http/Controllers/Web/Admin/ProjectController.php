@@ -20,6 +20,7 @@ use Illuminate\View\View;
  */
 class ProjectController extends Controller
 {
+    /** All projects, newest first, with the status and team member filters. */
     public function index(Request $request): View|RedirectResponse
     {
         $status = $request->query('status');
@@ -59,6 +60,7 @@ class ProjectController extends Controller
         ]);
     }
 
+    /** Start the project for an order: only after the 30% advance, once per order (the order status does not change). */
     public function store(Order $order): RedirectResponse
     {
         // Only after the 30% advance, and only one project per order (see Order::canStartProject).
@@ -76,6 +78,7 @@ class ProjectController extends Controller
             ->with('success', 'Project started. Now add the tasks and give each one to a team member.');
     }
 
+    /** One project: progress, tasks with their submissions to review, send preview, add task. */
     public function show(Project $project): View
     {
         $tasks = $project->tasks()->with(['assignee', 'submissions.submitter', 'submissions.reviewer'])->orderBy('due_date')->orderBy('id')->get();

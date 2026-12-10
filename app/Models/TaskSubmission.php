@@ -18,6 +18,7 @@ class TaskSubmission extends Model
         'reviewed_by', 'reviewed_at', 'review_result',
     ];
 
+    /** submitted_at and reviewed_at are date and time values. */
     protected function casts(): array
     {
         return [
@@ -26,16 +27,19 @@ class TaskSubmission extends Model
         ];
     }
 
+    /** The task that was handed in. */
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
     }
 
+    /** The team member who handed it in (submitted_by). */
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
     }
 
+    /** The admin who approved it or sent it back (reviewed_by); null until reviewed. */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');

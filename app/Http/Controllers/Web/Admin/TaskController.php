@@ -21,6 +21,7 @@ use Illuminate\View\View;
  */
 class TaskController extends Controller
 {
+    /** Add a task (To Do, 0%) to a project and give it to an active team member. */
     public function store(TaskRequest $request, Project $project): RedirectResponse
     {
         $task = new Task();
@@ -37,6 +38,7 @@ class TaskController extends Controller
             ->with('success', 'Task added and given to '.$task->assignee->name.'.');
     }
 
+    /** The edit form. The current member is listed even if the account was deactivated. */
     public function edit(Task $task): View
     {
         // Active members, plus the current one even if deactivated (so the form shows who has it now)
@@ -54,6 +56,7 @@ class TaskController extends Controller
         ]);
     }
 
+    /** Change title, description, due date or member. An Approved task cannot be changed. */
     public function update(TaskRequest $request, Task $task): RedirectResponse
     {
         if ($task->status == Task::APPROVED) {
@@ -70,6 +73,7 @@ class TaskController extends Controller
             ->with('success', 'Task "'.$task->title.'" was updated.');
     }
 
+    /** Delete a task and its submissions. An Approved task is kept as a record. */
     public function destroy(Task $task): RedirectResponse
     {
         // Approved work is part of the delivered website: keep it as a record.

@@ -30,9 +30,9 @@ class DashboardController extends Controller
         // The 4 numbers on the cards
         $stats = [
             'total' => Order::where('customer_id', $customerId)->count(),
-            // Offered = answer the offer, Accepted = pay the advance, Preview Sent = review the preview
+            // Offered = answer the offer, Accepted = pay the 30%, Preview Sent = review the preview, Preview Approved = pay the 70%
             'action' => Order::where('customer_id', $customerId)
-                ->whereIn('status', [Order::OFFERED, Order::ACCEPTED, Order::PREVIEW_SENT])
+                ->whereIn('status', Order::CUSTOMER_ACTION_STATUSES)
                 ->count(),
             'progress' => Order::where('customer_id', $customerId)->whereIn('status', self::IN_PROGRESS)->count(),
             'completed' => Order::where('customer_id', $customerId)->where('status', Order::COMPLETED)->count(),

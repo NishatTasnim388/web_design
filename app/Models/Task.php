@@ -36,6 +36,7 @@ class Task extends Model
         'status', 'progress', 'correction_note',
     ];
 
+    /** due_date is a date, progress a whole number (0 to 100). */
     protected function casts(): array
     {
         return [
@@ -44,6 +45,7 @@ class Task extends Model
         ];
     }
 
+    /** Colour classes for this task's status label. */
     public function statusColor(): string
     {
         return self::STATUS_COLORS[$this->status];
@@ -79,16 +81,19 @@ class Task extends Model
         return in_array($this->status, [self::TO_DO, self::IN_PROGRESS, self::CORRECTION_NEEDED]);
     }
 
+    /** The project this task belongs to. */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /** The team member who has this task (assigned_to). */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    /** Every time the member handed in this task (a task can be submitted again after corrections). */
     public function submissions(): HasMany
     {
         return $this->hasMany(TaskSubmission::class);

@@ -242,3 +242,16 @@ Laravel also creates its own tables (`sessions` for the logged-in users, `migrat
 | 6.0 | Show Public Website | D3 Services, D10 Portfolio Items |
 
 Notation (Gane–Sarson): rounded boxes are processes, plain boxes are external entities, and open-ended boxes are data stores. A name marked with `*` is a duplicate of an entity or store drawn elsewhere on the same page, used to avoid long crossing lines. On a two-way arrow, the text before `/` flows towards the process and the text after `/` flows back.
+
+---
+
+## 9. Changes after this design (Week 7 and later)
+
+Checked against the code in the Day 50 review (`docs/code_review_day50_project_modules.md`).
+
+| Table | Change | Why |
+|---|---|---|
+| task_submissions | Added `reviewed_by` (FK to users, NULL), `reviewed_at` (TIMESTAMP, NULL), `review_result` (VARCHAR, NULL: `Approved` or `Correction Needed`). Migration `2026_12_06_000001`. | The admin's review of each submission is saved: who, when and the result (plan Day 32). So `users` 1 to 0..* `task_submissions` now also through `reviewed_by`. |
+| tasks | `progress` has no database CHECK. The range 0 to 100 is checked by the form request (`UpdateTaskProgressRequest`) and set to 0 or 100 by the code. | Laravel has no portable CHECK; every write path is validated. |
+| (new table) | `order_attachments` (files a customer attaches to an order). Migration `2026_12_04_000001`. Also `services.demo_url` (migration `2026_12_04_000002`). | The Place Order form accepts files, and the Services page shows live demos. |
+| (removed) | `personal_access_tokens` table dropped (migration `2026_11_19_000001`). | The website uses session login, not API tokens. |

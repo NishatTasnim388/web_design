@@ -23,6 +23,7 @@ use Illuminate\View\View;
  */
 class TaskController extends Controller
 {
+    /** My Tasks: only the tasks given to the logged-in member, with the counters. */
     public function index(Request $request): View
     {
         // where('assigned_to', me): the filtered query is the main protection here.
@@ -47,6 +48,7 @@ class TaskController extends Controller
         ]);
     }
 
+    /** One of my tasks with the order's requirements, my submissions and the admin's reviews. */
     public function show(Request $request, Task $task): View
     {
         $this->checkMine($request, $task);
@@ -59,6 +61,7 @@ class TaskController extends Controller
         ]);
     }
 
+    /** Save status (To Do or In Progress) and progress %. Not while the task waits for review or is Approved. */
     public function updateProgress(UpdateTaskProgressRequest $request, Task $task): RedirectResponse
     {
         $this->checkMine($request, $task);

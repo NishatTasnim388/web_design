@@ -10,16 +10,19 @@ class Project extends Model
 {
     protected $fillable = ['order_id', 'title', 'start_date'];
 
+    /** start_date is read as a date. */
     protected function casts(): array
     {
         return ['start_date' => 'date'];
     }
 
+    /** The order this project belongs to (one project per order). */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /** The tasks of this project (one or more). */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);

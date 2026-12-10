@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
  */
 class TaskReviewController extends Controller
 {
+    /** Approve the submitted work: task -> Approved, progress 100%, the review is saved on the submission. */
     public function approve(Request $request, Task $task): RedirectResponse
     {
         $submission = $this->waitingSubmission($task);
@@ -35,6 +36,7 @@ class TaskReviewController extends Controller
         return back()->with('success', 'Task "'.$task->title.'" was approved.');
     }
 
+    /** Send the work back: task -> Correction Needed with the admin's note; the member can work and submit again. */
     public function requestCorrections(RequestCorrectionsRequest $request, Task $task): RedirectResponse
     {
         $submission = $this->waitingSubmission($task);

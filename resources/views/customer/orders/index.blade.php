@@ -52,9 +52,9 @@
 
     <div class="grid gap-5 lg:grid-cols-2">
         @foreach ($orders as $order)
-            {{-- Offered and Accepted orders need the customer to do something: show that in colour --}}
+            {{-- Orders that wait for the customer (see Order::CUSTOMER_ACTION_STATUSES) are shown in colour --}}
             @php
-                $needsAction = $order->status == 'Offered' || $order->status == 'Accepted';
+                $needsAction = in_array($order->status, \App\Models\Order::CUSTOMER_ACTION_STATUSES);
             @endphp
             <a href="{{ route('customer.orders.show', $order) }}"
                class="card group flex min-w-0 flex-col p-6 transition hover:shadow-lg hover:shadow-brand-600/10 {{ $order->statusAccent() }}">
