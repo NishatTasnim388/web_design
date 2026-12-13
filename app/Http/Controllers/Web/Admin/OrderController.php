@@ -7,10 +7,9 @@ use App\Http\Requests\Admin\ApproveOrderRequest;
 use App\Http\Requests\Admin\RejectOrderRequest;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -89,7 +88,7 @@ class OrderController extends Controller
      * Delete a closed order (Rejected or Cancelled) that has no paid payment and no project.
      * Orders with money or work in them are never deleted: they are business records.
      */
-    public function destroy(Order $order): RedirectResponse
+    public function destroy(Order $order, OrderService $orders): RedirectResponse
     {
         // 1. Only Rejected / Cancelled orders.
         if (! $order->canBeDeleted()) {
@@ -102,21 +101,9 @@ class OrderController extends Controller
             return back()->with('error', 'Order #'.$order->id.' has a payment or a project, so it is kept as a record.');
         }
 
-        // 3. Delete the unpaid payment attempts and the order together (both or neither).
+        // 3. Delete the unpaid payment attempts, the order and its files (OrderService)
         $orderId = $order->id;
-        DB::beginTransaction();
-        try {
-            $order->payments()->delete();
-            $order->revisionRequests()->delete();
-            $order->delete();   // the AI conversation (if any) keeps its text; its order_id becomes NULL
-            DB::commit();       // the attachment rows go with the order (cascade)
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            throw $e;
-        }
-
-        // 4. Remove the order's attached files from the disk too.
-        Storage::disk('local')->deleteDirectory('order-attachments/'.$orderId);
+        $orders->delete($order);
 
         return redirect()->route('admin.orders.index')->with('success', 'Order #'.$orderId.' was deleted.');
     }

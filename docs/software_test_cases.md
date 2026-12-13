@@ -3,7 +3,7 @@
 Web Design Company Management System (Laravel + Blade). This table is the base of Chapter 8 (System Quality and Testing).
 
 **How to read it**
-- **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **179 tests (all passed)**. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
+- **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **226 tests (all passed)** on 2026-12-13. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
 - **Pass** = the automated test passed. **Pass (manual)** = checked by hand in the browser. **Not tested yet** = no test exists, so no result is claimed; these are listed under "Gaps" at the end.
 - The plan mentioned a Postman collection. The pages are now Blade pages with session login (no JSON API), so the same checks are written as feature tests that send real requests to the routes. Only the SSLCOMMERZ callbacks in `routes/api.php` are called from outside.
 - The AI assistant is not built in the Blade version, so it has no test cases yet.

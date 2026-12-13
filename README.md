@@ -40,9 +40,6 @@ While changing Blade or CSS files, run `npm run dev` in a second terminal (or `n
 php artisan test
 ```
 
-## Demo logins
-See the comment at the top of `database/seeders/UserSeeder.php`.
-
 ## After you pull new code
 Run these two commands each time you pull (or when a page shows a "Column not found" error):
 ```
@@ -98,3 +95,8 @@ Set these in the server's `.env` (never commit `.env`):
 - Point the web server at the `public/` folder only.
 
 What is already protected (checked in `tests/Feature/SecurityTest.php`): text is escaped (no XSS), all queries are bound (no SQL injection), only http(s) links are accepted, uploads are checked and private, other people's orders give 404, login is limited to 10 tries a minute, and pages send safe headers.
+
+## Documentation
+- `docs/technical_documentation.md`: route list, view and component tree, model-to-table map.
+- `docs/code_review_day46...day54.md`: code reviews (structure, auth, orders, payments, projects, pages, flows, dashboards, refactoring).
+- `docs/security_report.md` and `docs/manual_test_and_bug_report.md`: security checks and manual tests.

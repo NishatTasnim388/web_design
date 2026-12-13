@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Web\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\StoreOrderRequest;
 use App\Models\Order;
-use App\Models\OrderAttachment;
+use App\Services\OrderService;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,29 +66,9 @@ class OrderController extends Controller
     }
 
     /** Save a new order (requirement 6.3). StoreOrderRequest has already checked the form. */
-    public function store(StoreOrderRequest $request): RedirectResponse
+    public function store(StoreOrderRequest $request, OrderService $orders): RedirectResponse
     {
-        $order = new Order();
-        $order->customer_id = $request->user()->id; // always the logged-in customer, never from the form
-        $order->service_id = $request->service_id;
-        $order->requirements = $request->requirements;
-        $order->reference_links = $request->reference_links;
-        $order->budget_idea = $request->budget_idea;
-        $order->status = Order::PENDING;            // every new order starts as Pending
-        $order->save();
-        // Price and deadline stay empty: only the admin sets them (business rule 8.1).
-
-        // Save the attached files (if any) in a private folder for this order.
-        foreach ($request->file('attachments', []) as $file) {
-            $attachment = new OrderAttachment();
-            $attachment->order_id = $order->id;
-            $attachment->uploaded_by = $request->user()->id;
-            $attachment->original_name = $file->getClientOriginalName();
-            $attachment->path = $file->store('order-attachments/'.$order->id, 'local'); // random safe file name
-            $attachment->mime_type = $file->getMimeType(); // what the file really is (read from its content)
-            $attachment->size = $file->getSize();
-            $attachment->save();
-        }
+        $order = $orders->place($request->user(), $request->validated(), $request->file('attachments', []));
 
         return redirect()
             ->route('customer.orders.show', $order)
