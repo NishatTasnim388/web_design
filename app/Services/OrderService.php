@@ -12,8 +12,9 @@ use Illuminate\Support\Facades\Storage;
  * The work on orders that is not about pages or forms (plan Day 54).
  * The controllers only check the request and choose the page; this class does the job.
  *
- *   place()   save a new order and its attached files
- *   delete()  remove a closed order, its unpaid payments and its files
+ *   place()        save a new order and its attached files
+ *   attachFiles()  save uploaded files for an order (or for one change request of it)
+ *   delete()       remove a closed order, its unpaid payments and its files
  */
 class OrderService
 {
@@ -34,19 +35,28 @@ class OrderService
         $order->save();
         // Price and deadline stay empty: only the admin sets them (business rule 8.1).
 
-        // Save the attached files (if any) in a private folder for this order.
+        $this->attachFiles($order, $customer, $files);
+
+        return $order;
+    }
+
+    /**
+     * Save the uploaded files in the private folder of the order (random safe file names).
+     * $revisionRequestId is set for the screenshots of a change request, empty for the files of the order itself.
+     */
+    public function attachFiles(Order $order, User $uploader, array $files, ?int $revisionRequestId = null): void
+    {
         foreach ($files as $file) {
             $attachment = new OrderAttachment();
             $attachment->order_id = $order->id;
-            $attachment->uploaded_by = $customer->id;
+            $attachment->revision_request_id = $revisionRequestId;
+            $attachment->uploaded_by = $uploader->id;
             $attachment->original_name = $file->getClientOriginalName();
-            $attachment->path = $file->store('order-attachments/'.$order->id, 'local'); // random safe file name
+            $attachment->path = $file->store('order-attachments/'.$order->id, 'local');
             $attachment->mime_type = $file->getMimeType(); // what the file really is (read from its content)
             $attachment->size = $file->getSize();
             $attachment->save();
         }
-
-        return $order;
     }
 
     /**

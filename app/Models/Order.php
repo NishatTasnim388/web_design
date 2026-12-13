@@ -44,6 +44,11 @@ class Order extends Model
         self::ADVANCE_PAID, self::PREVIEW_SENT, self::PREVIEW_APPROVED, self::FULLY_PAID,
     ];
 
+    /** A customer may report a bug or ask for a change in these statuses (the project exists). */
+    public const CHANGE_REQUEST_STATUSES = [
+        self::ADVANCE_PAID, self::PREVIEW_SENT, self::PREVIEW_APPROVED, self::FULLY_PAID, self::COMPLETED,
+    ];
+
     public const ADVANCE_PERCENT = 30;
 
     /** Orders waiting for the CUSTOMER to do something: answer the offer, pay the 30%, review the preview, pay the 70%. */
@@ -194,7 +199,7 @@ class Order extends Model
         }
 
         foreach ($this->revisionRequests as $revision) {
-            $events->push(['time' => $revision->created_at, 'text' => 'Customer asked for revisions']);
+            $events->push(['time' => $revision->created_at, 'text' => 'Customer sent a change request ('.$revision->type.')']);
         }
 
         if ($this->project) {
@@ -293,7 +298,7 @@ class Order extends Model
     /** Files the customer added to the requirements (PDF, Word, text, pictures). */
     public function attachments(): HasMany
     {
-        return $this->hasMany(OrderAttachment::class);
+        return $this->hasMany(OrderAttachment::class)->whereNull('revision_request_id'); // not the screenshots of change requests
     }
 
     /**

@@ -32,6 +32,18 @@
                 <h2 class="mt-6 font-semibold text-gray-900">What to do</h2>
                 <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $task->description }}</p>
 
+                {{-- The customer's own words and screenshots (only for tasks made from a change request) --}}
+                @if ($change)
+                    <div class="mt-5 rounded-xl border border-line bg-soft p-4">
+                        <h3 class="text-sm font-semibold text-gray-900">Customer's {{ strtolower($change->type) }} report</h3>
+                        <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $change->comments }}</p>
+                        @if ($change->page_url)
+                            <p class="mt-2 break-all text-xs text-gray-500">Page: {{ $change->page_url }}</p>
+                        @endif
+                        <x-screenshots :attachments="$change->attachments" />
+                    </div>
+                @endif
+
                 @if ($task->correction_note)
                     <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                         <strong>Corrections from the admin:</strong> {{ $task->correction_note }}

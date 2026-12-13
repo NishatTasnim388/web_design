@@ -33,7 +33,7 @@ class Task extends Model
 
     protected $fillable = [
         'project_id', 'assigned_to', 'title', 'description', 'due_date',
-        'status', 'progress', 'correction_note',
+        'status', 'progress', 'correction_note', 'revision_request_id',
     ];
 
     /** due_date is a date, progress a whole number (0 to 100). */
@@ -88,6 +88,12 @@ class Task extends Model
     }
 
     /** The team member who has this task (assigned_to). */
+    /** The customer's change request this task was made for (empty for normal tasks). */
+    public function revisionRequest(): BelongsTo
+    {
+        return $this->belongsTo(RevisionRequest::class);
+    }
+
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

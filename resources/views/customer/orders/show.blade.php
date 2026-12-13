@@ -225,6 +225,83 @@
                     </div>
                 @endif
             </div>
+
+            {{-- 5b. Report a bug or ask for a change, with screenshots (after the work started) --}}
+            @if (in_array($order->status, \App\Models\Order::CHANGE_REQUEST_STATUSES))
+                <div class="card p-6">
+                    <h2 class="font-semibold text-gray-900">Report a problem or ask for a change</h2>
+                    <p class="mt-1 text-sm text-gray-500">Found a bug, or want a different design or text? Tell us and add screenshots. The admin gives it to a team member.</p>
+
+                    <form method="POST" action="{{ route('customer.orders.changes.store', $order) }}" enctype="multipart/form-data" class="mt-5" novalidate>
+                        @csrf
+                        <div class="mb-5">
+                            <label for="type" class="form-label">What is it about?</label>
+                            <select id="type" name="type" class="form-field {{ $errors->has('type') ? 'border-red-400 bg-red-50/40' : 'border-gray-300' }}">
+                                <option value="">-- Choose --</option>
+                                @foreach (\App\Models\RevisionRequest::TYPES as $type)
+                                    <option value="{{ $type }}" @selected(old('type') == $type)>{{ $type }}</option>
+                                @endforeach
+                            </select>
+                            @error('type')
+                                <p class="form-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <x-form-textarea label="Describe it" name="comments" rows="4"
+                            hint="What did you see or what should be changed? Where on the website?" />
+
+                        <x-form-input label="Page address (optional)" name="page_url" placeholder="https://your-website.com/page" />
+
+                        <div class="mb-5">
+                            <label for="screenshots" class="form-label">Screenshots (optional)</label>
+                            <input id="screenshots" name="screenshots[]" type="file" multiple accept=".jpg,.jpeg,.png,.webp"
+                                   class="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-600 file:mr-4 file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:font-semibold file:text-brand-700">
+                            <p class="mt-1 text-xs text-gray-500">Up to 5 pictures (JPG, PNG, WEBP), 10 MB each.</p>
+                            @if ($errors->has('screenshots') || $errors->has('screenshots.*'))
+                                <p class="form-error">{{ $errors->first('screenshots') ?: $errors->first('screenshots.*') }}</p>
+                            @endif
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Send to the team</button>
+                    </form>
+                </div>
+            @endif
+
+            {{-- 5c. My requests and what happened to them --}}
+            @if ($changeRequests->isNotEmpty())
+                <div class="card p-6">
+                    <h2 class="font-semibold text-gray-900">Your requests</h2>
+                    <ul class="mt-4 space-y-4">
+                        @foreach ($changeRequests as $change)
+                            @php
+                                $label = $change->statusLabel();
+                                $labelColor = 'bg-amber-100 text-amber-800';
+                                if ($label == 'Assigned') {
+                                    $labelColor = 'bg-sky-100 text-sky-800';
+                                }
+                                if ($label == 'Resolved') {
+                                    $labelColor = 'bg-green-100 text-green-800';
+                                }
+                            @endphp
+                            <li class="rounded-xl border border-line bg-soft p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="text-sm font-semibold text-gray-900">{{ $change->type }}
+                                        <span class="font-normal text-gray-400">· {{ $change->created_at->format('d M Y') }}</span></p>
+                                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $labelColor }}">{{ $label }}</span>
+                                </div>
+                                <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $change->comments }}</p>
+                                @if ($change->page_url)
+                                    <p class="mt-1 break-all text-xs text-gray-500">Page: {{ $change->page_url }}</p>
+                                @endif
+                                <x-screenshots :attachments="$change->attachments" />
+                                @if ($change->assigneeNames())
+                                    <p class="mt-3 text-xs text-gray-500">Handled by: {{ implode(', ', $change->assigneeNames()) }}</p>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
 
         {{-- 6. Summary on the right (large screens only; phones see the box at the top) --}}

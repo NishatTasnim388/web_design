@@ -1,8 +1,8 @@
 -- ---------------------------------------------------------------------------
 -- Web Design Company Management System: MySQL database
 --
--- All tables with the demo data (12 users, 9 services, 15 orders with payments,
--- 3 projects with tasks, 5 portfolio items). Made from the Laravel migrations and
+-- All tables with the demo data (12 users, 16 services, 15 orders with payments,
+-- 8 projects with tasks (the 5 delivered orders included), 5 portfolio items, the live websites with their screenshots in public/images/work/). Made from the Laravel migrations and
 -- seeders (php artisan migrate --seed), so it matches the code exactly.
 --
 -- How to use (XAMPP, phpMyAdmin):
@@ -23,10 +23,6 @@ CREATE DATABASE IF NOT EXISTS `webdesign_company_ms` DEFAULT CHARACTER SET utf8m
 USE `webdesign_company_ms`;
 
 -- MariaDB dump 10.19  Distrib 10.11.16-MariaDB, for Win64 (AMD64)
---
--- Host: localhost    Database: webdesign_company_ms
--- ------------------------------------------------------
--- Server version	10.11.16-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -38,14 +34,9 @@ USE `webdesign_company_ms`;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
---
--- Table structure for table `ai_conversations`
---
-
 DROP TABLE IF EXISTS `ai_conversations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `ai_conversations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `customer_id` bigint(20) unsigned NOT NULL,
@@ -62,20 +53,13 @@ CREATE TABLE `ai_conversations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `ai_conversations`
---
-
+LOCK TABLES `ai_conversations` WRITE;
 /*!40000 ALTER TABLE `ai_conversations` DISABLE KEYS */;
 /*!40000 ALTER TABLE `ai_conversations` ENABLE KEYS */;
-
---
--- Table structure for table `cache`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `cache`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `cache` (
   `key` varchar(255) NOT NULL,
   `value` mediumtext NOT NULL,
@@ -85,20 +69,13 @@ CREATE TABLE `cache` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `cache`
---
-
+LOCK TABLES `cache` WRITE;
 /*!40000 ALTER TABLE `cache` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cache` ENABLE KEYS */;
-
---
--- Table structure for table `cache_locks`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `cache_locks`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `cache_locks` (
   `key` varchar(255) NOT NULL,
   `owner` varchar(255) NOT NULL,
@@ -108,20 +85,13 @@ CREATE TABLE `cache_locks` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `cache_locks`
---
-
+LOCK TABLES `cache_locks` WRITE;
 /*!40000 ALTER TABLE `cache_locks` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cache_locks` ENABLE KEYS */;
-
---
--- Table structure for table `failed_jobs`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `failed_jobs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `failed_jobs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `uuid` varchar(255) NOT NULL,
@@ -135,20 +105,13 @@ CREATE TABLE `failed_jobs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `failed_jobs`
---
-
+LOCK TABLES `failed_jobs` WRITE;
 /*!40000 ALTER TABLE `failed_jobs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `failed_jobs` ENABLE KEYS */;
-
---
--- Table structure for table `job_batches`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `job_batches`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `job_batches` (
   `id` varchar(255) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -164,20 +127,13 @@ CREATE TABLE `job_batches` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `job_batches`
---
-
+LOCK TABLES `job_batches` WRITE;
 /*!40000 ALTER TABLE `job_batches` DISABLE KEYS */;
 /*!40000 ALTER TABLE `job_batches` ENABLE KEYS */;
-
---
--- Table structure for table `jobs`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `jobs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `jobs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `queue` varchar(255) NOT NULL,
@@ -191,58 +147,29 @@ CREATE TABLE `jobs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `jobs`
---
-
+LOCK TABLES `jobs` WRITE;
 /*!40000 ALTER TABLE `jobs` DISABLE KEYS */;
 /*!40000 ALTER TABLE `jobs` ENABLE KEYS */;
-
---
--- Table structure for table `migrations`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `migrations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `migrations` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `migrations`
---
-
+LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES
-(1,'0001_01_01_000000_create_users_table',1),
-(2,'0001_01_01_000001_create_cache_table',1),
-(3,'0001_01_01_000002_create_jobs_table',1),
-(4,'2026_11_04_000001_create_services_table',1),
-(5,'2026_11_04_000002_create_orders_table',1),
-(6,'2026_11_04_000003_create_ai_conversations_table',1),
-(7,'2026_11_04_000004_create_payments_table',1),
-(8,'2026_11_04_000005_create_projects_table',1),
-(9,'2026_11_04_000006_create_tasks_table',1),
-(10,'2026_11_04_000007_create_task_submissions_table',1),
-(11,'2026_11_04_000008_create_revision_requests_table',1),
-(12,'2026_11_04_000009_create_portfolio_items_table',1),
-(13,'2026_11_19_000001_drop_personal_access_tokens_table',1),
-(14,'2026_12_04_000001_create_order_attachments_table',1),
-(15,'2026_12_04_000002_add_demo_url_to_services_table',1);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_11_04_000001_create_services_table',1),(5,'2026_11_04_000002_create_orders_table',1),(6,'2026_11_04_000003_create_ai_conversations_table',1),(7,'2026_11_04_000004_create_payments_table',1),(8,'2026_11_04_000005_create_projects_table',1),(9,'2026_11_04_000006_create_tasks_table',1),(10,'2026_11_04_000007_create_task_submissions_table',1),(11,'2026_11_04_000008_create_revision_requests_table',1),(12,'2026_11_04_000009_create_portfolio_items_table',1),(13,'2026_11_19_000001_drop_personal_access_tokens_table',1),(14,'2026_12_04_000001_create_order_attachments_table',1),(15,'2026_12_04_000002_add_demo_url_to_services_table',1),(16,'2026_12_06_000001_add_review_columns_to_task_submissions_table',1),(17,'2026_12_13_000001_add_demo_category_to_services_table',1),(18,'2026_12_14_000001_add_change_request_columns',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
-
---
--- Table structure for table `order_attachments`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `order_attachments`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `order_attachments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -253,28 +180,24 @@ CREATE TABLE `order_attachments` (
   `size` int(10) unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `revision_request_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `order_attachments_order_id_foreign` (`order_id`),
   KEY `order_attachments_uploaded_by_foreign` (`uploaded_by`),
+  KEY `order_attachments_revision_request_id_foreign` (`revision_request_id`),
   CONSTRAINT `order_attachments_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `order_attachments_revision_request_id_foreign` FOREIGN KEY (`revision_request_id`) REFERENCES `revision_requests` (`id`) ON DELETE CASCADE,
   CONSTRAINT `order_attachments_uploaded_by_foreign` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `order_attachments`
---
-
+LOCK TABLES `order_attachments` WRITE;
 /*!40000 ALTER TABLE `order_attachments` DISABLE KEYS */;
 /*!40000 ALTER TABLE `order_attachments` ENABLE KEYS */;
-
---
--- Table structure for table `orders`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `orders`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `customer_id` bigint(20) unsigned NOT NULL,
@@ -300,36 +223,14 @@ CREATE TABLE `orders` (
 ) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `orders`
---
-
+LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
-INSERT INTO `orders` VALUES
-(1,7,1,'Sample order: Green Leaf Restaurant',NULL,'20,000 BDT',20000.00,'2026-11-24','Completed',NULL,NULL,'https://example.com/delivery/1',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(2,7,2,'Sample order: Daily Fashion Shop',NULL,'25,000 BDT',25000.00,'2026-11-23','Completed',NULL,NULL,'https://example.com/delivery/2',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(3,7,7,'Sample order: Photographer Portfolio',NULL,'30,000 BDT',30000.00,'2026-11-22','Completed',NULL,NULL,'https://example.com/delivery/7',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(4,8,1,'A website for our school with notice board, class routine, teacher list and admission form.',NULL,'35,000 BDT',35000.00,'2026-11-14','Completed',NULL,NULL,'https://example.com/delivery/1',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(5,9,9,'Redesign our old clinic website. Add doctor list, visiting hours and an appointment request form.',NULL,'30,000 BDT',28000.00,'2026-11-29','Completed',NULL,NULL,'https://example.com/delivery/9',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(6,8,8,'A one-page site for our Eid sale campaign with a countdown timer and a contact button.',NULL,'8,000 BDT',NULL,NULL,'Pending',NULL,NULL,NULL,0,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(7,10,2,'An online grocery shop with categories, cart, home delivery area list and cash on delivery.',NULL,'50,000 BDT',NULL,NULL,'Pending',NULL,NULL,NULL,0,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(8,9,7,'A personal portfolio for a graphic designer with a project gallery and a contact form.',NULL,'15,000 BDT',15000.00,'2026-12-18','Offered',NULL,NULL,NULL,0,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(9,11,1,'A website for my travel agency with tour packages, a photo gallery and a booking enquiry form.',NULL,'20,000 - 25,000 BDT',22000.00,'2026-12-25','Offered',NULL,NULL,NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(10,10,8,'A landing page for our new mobile app with screenshots, features and download buttons.',NULL,'12,000 BDT',12000.00,'2026-12-14','Accepted',NULL,NULL,NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(11,11,2,'An online shop for handmade jewellery with product variations, bKash payment and order tracking.',NULL,'45,000 BDT',45000.00,'2027-01-03','Advance Paid',NULL,NULL,NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(12,12,1,'A company website for our IT firm with services, team, case studies and a career page.',NULL,'25,000 BDT',26000.00,'2026-12-11','Preview Sent',NULL,'https://example.com/preview/it-firm',NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(13,12,7,'A personal blog and portfolio for a software engineer with a dark theme and a CV download.',NULL,'18,000 BDT',18000.00,'2026-12-07','Fully Paid',NULL,'https://example.com/preview/engineer-blog',NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(14,8,9,'Make a copy of a famous news website for us with all of their articles.',NULL,'5,000 BDT',NULL,NULL,'Rejected','We cannot copy another website or its articles. Please send your own content and we will be happy to help.',NULL,NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(15,10,1,'A website for our garments buying house with company profile, buyers list and factory photos.',NULL,'20,000 BDT',30000.00,'2026-12-24','Cancelled',NULL,NULL,NULL,0,'2026-12-04 03:23:07','2026-12-04 03:23:07');
+INSERT INTO `orders` VALUES (1,7,4,'An online grocery shop with fresh food categories, daily deals, stock status and same-day delivery.',NULL,'20,000 BDT',20000.00,'2026-12-03','Completed',NULL,NULL,'https://example.com/delivery/4',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(2,7,10,'A website for the Dhallywood Film & Music Award with voting categories, past winners and event details.',NULL,'25,000 BDT',25000.00,'2026-12-02','Completed',NULL,NULL,'https://example.com/delivery/10',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(3,7,11,'A website for our home care company that explains our services and lets families contact us.',NULL,'30,000 BDT',30000.00,'2026-12-01','Completed',NULL,NULL,'https://example.com/delivery/11',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(4,8,12,'A website for our convention hall with photos, capacity, wedding packages and an enquiry form.',NULL,'35,000 BDT',35000.00,'2026-11-23','Completed',NULL,NULL,'https://example.com/delivery/12',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(5,9,13,'A website for our foundation with programs, news, events and an online donation appeal.',NULL,'30,000 BDT',28000.00,'2026-12-08','Completed',NULL,NULL,'https://example.com/delivery/13',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(6,8,15,'A one-page site for our Eid sale campaign with a countdown timer and a contact button.',NULL,'8,000 BDT',NULL,NULL,'Pending',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(7,10,2,'An online grocery shop with categories, cart, home delivery area list and cash on delivery.',NULL,'50,000 BDT',NULL,NULL,'Pending',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(8,9,14,'A personal portfolio for a graphic designer with a project gallery and a contact form.',NULL,'15,000 BDT',15000.00,'2026-12-27','Offered',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(9,11,1,'A website for my travel agency with tour packages, a photo gallery and a booking enquiry form.',NULL,'20,000 - 25,000 BDT',22000.00,'2027-01-03','Offered',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(10,10,15,'A landing page for our new mobile app with screenshots, features and download buttons.',NULL,'12,000 BDT',12000.00,'2026-12-23','Accepted',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(11,11,2,'An online shop for handmade jewellery with product variations, bKash payment and order tracking.',NULL,'45,000 BDT',45000.00,'2027-01-12','Advance Paid',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(12,12,1,'A company website for our IT firm with services, team, case studies and a career page.',NULL,'25,000 BDT',26000.00,'2026-12-20','Preview Sent',NULL,'https://example.com/preview/it-firm',NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(13,12,14,'A personal blog and portfolio for a software engineer with a dark theme and a CV download.',NULL,'18,000 BDT',18000.00,'2026-12-16','Fully Paid',NULL,'https://example.com/preview/engineer-blog',NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(14,8,16,'Make a copy of a famous news website for us with all of their articles.',NULL,'5,000 BDT',NULL,NULL,'Rejected','We cannot copy another website or its articles. Please send your own content and we will be happy to help.',NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(15,10,1,'A website for our garments buying house with company profile, buyers list and factory photos.',NULL,'20,000 BDT',30000.00,'2027-01-02','Cancelled',NULL,NULL,NULL,0,'2026-12-13 04:24:03','2026-12-13 04:24:03');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
-
---
--- Table structure for table `password_reset_tokens`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `password_reset_tokens`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `password_reset_tokens` (
   `email` varchar(255) NOT NULL,
   `token` varchar(255) NOT NULL,
@@ -338,20 +239,13 @@ CREATE TABLE `password_reset_tokens` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `password_reset_tokens`
---
-
+LOCK TABLES `password_reset_tokens` WRITE;
 /*!40000 ALTER TABLE `password_reset_tokens` DISABLE KEYS */;
 /*!40000 ALTER TABLE `password_reset_tokens` ENABLE KEYS */;
-
---
--- Table structure for table `payments`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `payments`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `payments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -371,35 +265,14 @@ CREATE TABLE `payments` (
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `payments`
---
-
+LOCK TABLES `payments` WRITE;
 /*!40000 ALTER TABLE `payments` DISABLE KEYS */;
-INSERT INTO `payments` VALUES
-(1,1,'advance',6000.00,'Paid','DEMO-1-advance',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(2,1,'final',14000.00,'Paid','DEMO-1-final',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(3,2,'advance',7500.00,'Paid','DEMO-2-advance',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(4,2,'final',17500.00,'Paid','DEMO-2-final',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(5,3,'advance',9000.00,'Paid','DEMO-3-advance',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(6,3,'final',21000.00,'Paid','DEMO-3-final',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(7,4,'advance',10500.00,'Paid','DEMO-4-advance',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(8,4,'final',24500.00,'Paid','DEMO-4-final',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(9,5,'advance',8400.00,'Paid','DEMO-5-advance',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(10,5,'final',19600.00,'Paid','DEMO-5-final',NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(11,11,'advance',13500.00,'Paid','DEMO-11-advance',NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(12,12,'advance',7800.00,'Paid','DEMO-12-advance',NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(13,13,'advance',5400.00,'Paid','DEMO-13-advance',NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(14,13,'final',12600.00,'Paid','DEMO-13-final',NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07','2026-12-04 03:23:07');
+INSERT INTO `payments` VALUES (1,1,'advance',6000.00,'Paid','DEMO-1-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(2,1,'final',14000.00,'Paid','DEMO-1-final',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(3,2,'advance',7500.00,'Paid','DEMO-2-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(4,2,'final',17500.00,'Paid','DEMO-2-final',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(5,3,'advance',9000.00,'Paid','DEMO-3-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(6,3,'final',21000.00,'Paid','DEMO-3-final',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(7,4,'advance',10500.00,'Paid','DEMO-4-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(8,4,'final',24500.00,'Paid','DEMO-4-final',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(9,5,'advance',8400.00,'Paid','DEMO-5-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(10,5,'final',19600.00,'Paid','DEMO-5-final',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(11,11,'advance',13500.00,'Paid','DEMO-11-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(12,12,'advance',7800.00,'Paid','DEMO-12-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(13,13,'advance',5400.00,'Paid','DEMO-13-advance',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03'),(14,13,'final',12600.00,'Paid','DEMO-13-final',NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03','2026-12-13 04:24:03');
 /*!40000 ALTER TABLE `payments` ENABLE KEYS */;
-
---
--- Table structure for table `portfolio_items`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `portfolio_items`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `portfolio_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -414,26 +287,14 @@ CREATE TABLE `portfolio_items` (
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `portfolio_items`
---
-
+LOCK TABLES `portfolio_items` WRITE;
 /*!40000 ALTER TABLE `portfolio_items` DISABLE KEYS */;
-INSERT INTO `portfolio_items` VALUES
-(1,1,'Green Leaf Restaurant','Restaurant website with menu and table booking.','portfolio-samples/sample-1.svg','https://example.com/work/1','2026-12-04 03:23:06'),
-(2,2,'Daily Fashion Shop','Online clothing shop with bKash and card payment.','portfolio-samples/sample-2.svg','https://example.com/work/2','2026-12-04 03:23:06'),
-(3,3,'Photographer Portfolio','Gallery website for a wedding photographer.','portfolio-samples/sample-3.svg','https://example.com/work/3','2026-12-04 03:23:06'),
-(4,4,'Bright Future School','School website with notice board and online admission form.','portfolio-samples/sample-4.svg','https://example.com/work/4','2026-12-04 03:23:06'),
-(5,5,'City Care Clinic','New design for a clinic with doctor list and appointment requests.','portfolio-samples/sample-5.svg','https://example.com/work/5','2026-12-04 03:23:06');
+INSERT INTO `portfolio_items` VALUES (1,1,'Green Basket','Online grocery shop with fresh food categories, daily deals and same-day delivery.','images/work/green-basket.jpg','https://ecom2.zamanit.com.bd/','2026-12-13 04:24:03'),(2,2,'Dhallywood Awards','Awards event website for Bangladeshi film and music, with public voting and past winners.','images/work/dhallywood-awards.png','https://dhallywoodawards.com/','2026-12-13 04:24:03'),(3,3,'SARACARE','Professional home care services website.','images/work/saracare.png','https://saracare.zamanit.com.bd/','2026-12-13 04:24:03'),(4,4,'Royal Convention Hall','Wedding and event venue website for a convention hall in Dhaka.','images/work/royal-convention-hall.png','https://royalconventionhall.com/','2026-12-13 04:24:03'),(5,5,'Al-Qur\'an Foundation USA','Non-profit website for Qur\'an teaching, community programs and a fundraising campaign.','images/work/alquran-foundation.png','https://alquranfoundationusa.com/','2026-12-13 04:24:03');
 /*!40000 ALTER TABLE `portfolio_items` ENABLE KEYS */;
-
---
--- Table structure for table `projects`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `projects`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `projects` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -444,54 +305,40 @@ CREATE TABLE `projects` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `projects_order_id_unique` (`order_id`),
   CONSTRAINT `projects_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `projects`
---
-
+LOCK TABLES `projects` WRITE;
 /*!40000 ALTER TABLE `projects` DISABLE KEYS */;
-INSERT INTO `projects` VALUES
-(1,11,'E-commerce Website for Farhana Akter','2026-12-04','2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(2,12,'Business Website for Tanvir Alam','2026-12-04','2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(3,13,'Portfolio Website for Tanvir Alam','2026-12-04','2026-12-04 03:23:07','2026-12-04 03:23:07');
+INSERT INTO `projects` VALUES (1,1,'Online Grocery Shop for Sample Customer','2026-12-13','2026-12-13 04:24:03','2026-12-13 04:24:03'),(2,2,'Event & Awards Website for Sample Customer','2026-12-13','2026-12-13 04:24:03','2026-12-13 04:24:03'),(3,3,'Home Care Services Website for Sample Customer','2026-12-13','2026-12-13 04:24:04','2026-12-13 04:24:04'),(4,4,'Venue & Wedding Hall Website for Rahim Uddin','2026-12-13','2026-12-13 04:24:04','2026-12-13 04:24:04'),(5,5,'Non-profit & Education Website for Nusrat Jahan','2026-12-13','2026-12-13 04:24:04','2026-12-13 04:24:04'),(6,11,'E-commerce Website for Farhana Akter','2026-12-13','2026-12-13 04:24:04','2026-12-13 04:24:04'),(7,12,'Business Website for Tanvir Alam','2026-12-13','2026-12-13 04:24:04','2026-12-13 04:24:04'),(8,13,'Portfolio Website for Tanvir Alam','2026-12-13','2026-12-13 04:24:04','2026-12-13 04:24:04');
 /*!40000 ALTER TABLE `projects` ENABLE KEYS */;
-
---
--- Table structure for table `revision_requests`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `revision_requests`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `revision_requests` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
+  `type` varchar(30) NOT NULL DEFAULT 'Preview feedback',
   `comments` text NOT NULL,
+  `page_url` varchar(255) DEFAULT NULL,
   `status` enum('Open','Resolved') NOT NULL DEFAULT 'Open',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `revision_requests_order_id_foreign` (`order_id`),
   CONSTRAINT `revision_requests_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `revision_requests`
---
-
+LOCK TABLES `revision_requests` WRITE;
 /*!40000 ALTER TABLE `revision_requests` DISABLE KEYS */;
+INSERT INTO `revision_requests` VALUES (1,12,'Preview feedback','Please make the logo bigger and the menu easier to read.',NULL,'Resolved','2026-12-13 04:24:04','2026-12-13 04:24:04');
 /*!40000 ALTER TABLE `revision_requests` ENABLE KEYS */;
-
---
--- Table structure for table `services`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `services`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `services` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
@@ -499,37 +346,22 @@ CREATE TABLE `services` (
   `demo_url` varchar(255) DEFAULT NULL,
   `demo_name` varchar(100) DEFAULT NULL,
   `demo_image` varchar(255) DEFAULT NULL,
+  `demo_category` varchar(100) DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `services`
---
-
+LOCK TABLES `services` WRITE;
 /*!40000 ALTER TABLE `services` DISABLE KEYS */;
-INSERT INTO `services` VALUES
-(1,'Business Website','A professional website for your company with pages for services, about and contact.',NULL,NULL,NULL,1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(2,'E-commerce Website','An online shop with product catalogue, cart and payment.',NULL,NULL,NULL,1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(3,'Fashion & Clothing Store','An online clothing shop with collections for women, men and kids, size options, wishlist and sale pages.','https://ecom1.zamanit.com.bd/','Noor Atelier','images/work/noor-atelier.jpg',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(4,'Online Grocery Shop','A grocery shop with fresh food categories, daily deals, stock status and same-day delivery.','https://ecom2.zamanit.com.bd/','Green Basket','images/work/green-basket.jpg',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(5,'Electronics Shop','A gadget and electronics store with brands, product details, warranty information and best sellers.','https://ecom4.zamanit.com.bd/','Volt Bazar','images/work/volt-bazar.jpg',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(6,'Beauty & Skincare Shop','A skincare and cosmetics shop with products by skin concern, authentic-product badges and routines.','https://ecom5.zamanit.com.bd/','Sagewell','images/work/sagewell.jpg',1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(7,'Portfolio Website','A personal site to show your work, CV and contact details.',NULL,NULL,NULL,1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(8,'Landing Page','A single page for a product, event or campaign.',NULL,NULL,NULL,1,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(9,'Website Redesign','A new modern look and better speed for your existing website.',NULL,NULL,NULL,1,'2026-12-04 03:23:06','2026-12-04 03:23:06');
+INSERT INTO `services` VALUES (1,'Business Website','A professional website for your company with pages for services, about and contact.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(2,'E-commerce Website','An online shop with product catalogue, cart and payment.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(3,'Fashion & Clothing Store','An online clothing shop with collections for women, men and kids, size options, wishlist and sale pages.','https://ecom1.zamanit.com.bd/','Noor Atelier','images/work/noor-atelier.jpg','Online shops',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(4,'Online Grocery Shop','A grocery shop with fresh food categories, daily deals, stock status and same-day delivery.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(5,'Electronics Shop','A gadget and electronics store with brands, product details, warranty information and best sellers.','https://ecom4.zamanit.com.bd/','Volt Bazar','images/work/volt-bazar.jpg','Online shops',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(6,'Beauty & Skincare Shop','A skincare and cosmetics shop with products by skin concern, authentic-product badges and routines.','https://ecom5.zamanit.com.bd/','Sagewell','images/work/sagewell.jpg','Online shops',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(7,'Furniture & Home Decor Shop','A furniture and home decor shop with rooms and categories, free delivery, assembly and warranty information.','https://ecom8.zamanit.com.bd/','Nirmaan Living','images/work/nirmaan-living.png','Online shops',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(8,'Restaurant Food Ordering','A restaurant website where customers order burgers, pizza and more online, pay by bKash or cash on delivery and get it delivered.','https://ecom6.zamanit.com.bd/','Street Bites','images/work/street-bites.png','Food ordering',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(9,'Food Delivery Marketplace','A marketplace with many partner restaurants and dishes, deals and vouchers, and a sign-up for restaurant owners.','https://ecom7.zamanit.com.bd/','FoodHub','images/work/foodhub.png','Food ordering',1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(10,'Event & Awards Website','A website for an event or an awards show with categories, public voting, past winners and event details.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(11,'Home Care Services Website','A website for a home care company that explains its services and lets families get in touch.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(12,'Venue & Wedding Hall Website','A website for a convention hall or event venue with photos, capacity, packages for weddings and events, and an enquiry form.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(13,'Non-profit & Education Website','A website for a foundation, school or non-profit with programs, news, events and an online donation appeal.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(14,'Portfolio Website','A personal site to show your work, CV and contact details.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(15,'Landing Page','A single page for a product, event or campaign.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(16,'Website Redesign','A new modern look and better speed for your existing website.',NULL,NULL,NULL,NULL,1,'2026-12-13 04:24:03','2026-12-13 04:24:03');
 /*!40000 ALTER TABLE `services` ENABLE KEYS */;
-
---
--- Table structure for table `sessions`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `sessions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `sessions` (
   `id` varchar(255) NOT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -543,20 +375,13 @@ CREATE TABLE `sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `sessions`
---
-
+LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
-
---
--- Table structure for table `task_submissions`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `task_submissions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `task_submissions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `task_id` bigint(20) unsigned NOT NULL,
@@ -564,28 +389,27 @@ CREATE TABLE `task_submissions` (
   `note` text NOT NULL,
   `work_link` varchar(255) NOT NULL,
   `submitted_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `review_result` varchar(30) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `task_submissions_task_id_foreign` (`task_id`),
   KEY `task_submissions_submitted_by_foreign` (`submitted_by`),
+  KEY `task_submissions_reviewed_by_foreign` (`reviewed_by`),
+  CONSTRAINT `task_submissions_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`),
   CONSTRAINT `task_submissions_submitted_by_foreign` FOREIGN KEY (`submitted_by`) REFERENCES `users` (`id`),
   CONSTRAINT `task_submissions_task_id_foreign` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `task_submissions`
---
-
+LOCK TABLES `task_submissions` WRITE;
 /*!40000 ALTER TABLE `task_submissions` DISABLE KEYS */;
+INSERT INTO `task_submissions` VALUES (1,1,4,'The work is ready, please check it.','https://example.com/work/1','2026-12-11 04:24:03',1,'2026-12-12 04:24:03','Approved'),(2,2,2,'The work is ready, please check it.','https://example.com/work/2','2026-12-11 04:24:03',1,'2026-12-12 04:24:03','Approved'),(3,3,3,'The work is ready, please check it.','https://example.com/work/3','2026-12-11 04:24:03',1,'2026-12-12 04:24:03','Approved'),(4,4,4,'The work is ready, please check it.','https://example.com/work/4','2026-12-11 04:24:03',1,'2026-12-12 04:24:03','Approved'),(5,5,2,'The work is ready, please check it.','https://example.com/work/5','2026-12-11 04:24:03',1,'2026-12-12 04:24:03','Approved'),(6,6,3,'The work is ready, please check it.','https://example.com/work/6','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(7,7,4,'The work is ready, please check it.','https://example.com/work/7','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(8,8,2,'The work is ready, please check it.','https://example.com/work/8','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(9,9,3,'The work is ready, please check it.','https://example.com/work/9','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(10,10,4,'The work is ready, please check it.','https://example.com/work/10','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(11,11,2,'The work is ready, please check it.','https://example.com/work/11','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(12,12,3,'The work is ready, please check it.','https://example.com/work/12','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(13,13,4,'The work is ready, please check it.','https://example.com/work/13','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(14,14,2,'The work is ready, please check it.','https://example.com/work/14','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(15,15,3,'The work is ready, please check it.','https://example.com/work/15','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(16,16,4,'The work is ready, please check it.','https://example.com/work/16','2026-12-11 04:24:04',NULL,NULL,NULL),(17,19,4,'The work is ready, please check it.','https://example.com/work/19','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(18,20,2,'The work is ready, please check it.','https://example.com/work/20','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(19,21,3,'The work is ready, please check it.','https://example.com/work/21','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(20,22,4,'The work is ready, please check it.','https://example.com/work/22','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(21,23,2,'The work is ready, please check it.','https://example.com/work/23','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved'),(22,24,3,'The work is ready, please check it.','https://example.com/work/24','2026-12-11 04:24:04',1,'2026-12-12 04:24:04','Approved');
 /*!40000 ALTER TABLE `task_submissions` ENABLE KEYS */;
-
---
--- Table structure for table `tasks`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `tasks`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `tasks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `project_id` bigint(20) unsigned NOT NULL,
@@ -598,39 +422,26 @@ CREATE TABLE `tasks` (
   `correction_note` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `revision_request_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `tasks_project_id_foreign` (`project_id`),
   KEY `tasks_assigned_to_foreign` (`assigned_to`),
+  KEY `tasks_revision_request_id_foreign` (`revision_request_id`),
   CONSTRAINT `tasks_assigned_to_foreign` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`id`),
   CONSTRAINT `tasks_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `tasks_revision_request_id_foreign` FOREIGN KEY (`revision_request_id`) REFERENCES `revision_requests` (`id`) ON DELETE SET NULL,
   CONSTRAINT `tasks_progress_range` CHECK (`progress` between 0 and 100)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `tasks`
---
-
+LOCK TABLES `tasks` WRITE;
 /*!40000 ALTER TABLE `tasks` DISABLE KEYS */;
-INSERT INTO `tasks` VALUES
-(1,1,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-09','In Progress',60,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(2,1,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-16','To Do',0,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(3,1,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-19','In Progress',25,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(4,2,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-09','Approved',100,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(5,2,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-16','Approved',100,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(6,2,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-19','Approved',100,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(7,3,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-09','Approved',100,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(8,3,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-16','Approved',100,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07'),
-(9,3,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-19','Approved',100,NULL,'2026-12-04 03:23:07','2026-12-04 03:23:07');
+INSERT INTO `tasks` VALUES (1,1,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03',NULL),(2,1,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03',NULL),(3,1,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03',NULL),(4,2,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03',NULL),(5,2,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03',NULL),(6,2,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(7,3,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(8,3,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(9,3,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(10,4,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(11,4,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(12,4,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(13,5,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(14,5,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(15,5,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(16,6,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Submitted',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(17,6,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','To Do',0,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(18,6,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','In Progress',25,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(19,7,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(20,7,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(21,7,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(22,8,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-12-18','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(23,8,2,'Build the pages','Turn the approved design into responsive pages.','2026-12-25','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL),(24,8,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-12-28','Approved',100,NULL,'2026-12-13 04:24:04','2026-12-13 04:24:04',NULL);
 /*!40000 ALTER TABLE `tasks` ENABLE KEYS */;
-
---
--- Table structure for table `users`
---
-
+UNLOCK TABLES;
 DROP TABLE IF EXISTS `users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `users` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
@@ -649,25 +460,11 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `users`
---
-
+LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES
-(1,'Company Admin','admin@webdesign.test','01700000001',NULL,'$2y$12$EqLcgPNkqSWCKKcNSQtSzOjq4tCZOpd8R9hXt1ek5gCg9Qh6edmGG','admin','active',NULL,NULL,'2026-12-04 03:23:02','2026-12-04 03:23:02'),
-(2,'Sample Team Member','team@webdesign.test','01700000002',NULL,'$2y$12$gJ5bex7W/21EVUYCsJqlHemqNyjDv3ZiFp3m9KVnOAHSsXlBwF/Fq','team_member','active','Frontend Developer',NULL,'2026-12-04 03:23:02','2026-12-04 03:23:02'),
-(3,'Arif Hossain','arif@webdesign.test','01700000011',NULL,'$2y$12$NjVZuoy0PAKHPTB0ZN5zcuFXGPqwd2PIkEyR4sHzOmO6q80R6Sj7O','team_member','active','Backend Developer',NULL,'2026-12-04 03:23:03','2026-12-04 03:23:03'),
-(4,'Sadia Islam','sadia@webdesign.test','01700000012',NULL,'$2y$12$xbYdq7xCSRoZv/pup1GxbugrzZKFEOzCKUyU2YbDg5Bfjs0k84jDW','team_member','active','UI/UX Designer',NULL,'2026-12-04 03:23:03','2026-12-04 03:23:03'),
-(5,'Mehedi Hasan','mehedi@webdesign.test','01700000013',NULL,'$2y$12$6wXD3G4X.DsOqk1sg93QHOZOI6Yh6RCbK3y.wfQtaoirLPg5k4icW','team_member','active','Full Stack Developer',NULL,'2026-12-04 03:23:03','2026-12-04 03:23:03'),
-(6,'Tasnia Rahman','tasnia@webdesign.test','01700000014',NULL,'$2y$12$RdlHJpxq.1rD1WG94P/zDOkySRnoIS4Owem1L/kzNzw0lNmGc05ka','team_member','active','Content Writer',NULL,'2026-12-04 03:23:04','2026-12-04 03:23:04'),
-(7,'Sample Customer','customer@webdesign.test','01700000003',NULL,'$2y$12$hRppiuxMY1y7auZM4XWHveVgcHtK7TgEZhOc8197Z7iLT6sREbY2e','customer','active',NULL,NULL,'2026-12-04 03:23:04','2026-12-04 03:23:04'),
-(8,'Rahim Uddin','rahim@demo.test','01800000001',NULL,'$2y$12$nL2POR78IGQA3HpJtfU8/OQr5iu7uePvzLzFhmKh2/4aGVY/IGaDO','customer','active',NULL,NULL,'2026-12-04 03:23:05','2026-12-04 03:23:05'),
-(9,'Nusrat Jahan','nusrat@demo.test','01800000002',NULL,'$2y$12$o/M6/6HVA4.hAbqB08IQK.QtGGCtW0GxuPUjKlDJmDCXYlLlVvJVW','customer','active',NULL,NULL,'2026-12-04 03:23:05','2026-12-04 03:23:05'),
-(10,'Karim Ahmed','karim@demo.test','01800000003',NULL,'$2y$12$jwFtIls/TNG842WOY0E3O.cmEQUotFMc1RGkYGBRBjVHEOqD6neBW','customer','active',NULL,NULL,'2026-12-04 03:23:05','2026-12-04 03:23:05'),
-(11,'Farhana Akter','farhana@demo.test','01800000004',NULL,'$2y$12$7P0T3eq5lMtUxSNZcbs5ker7TJEML2/KeR21MXTu0h65kIrEgRkdq','customer','active',NULL,NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06'),
-(12,'Tanvir Alam','tanvir@demo.test','01800000005',NULL,'$2y$12$kQs7iZC1tjQVG8TCiRAjbePvTLHWtWD0e.Bx7n4xxLYjKci.RrGCi','customer','active',NULL,NULL,'2026-12-04 03:23:06','2026-12-04 03:23:06');
+INSERT INTO `users` VALUES (1,'Company Admin','admin@webdesign.test','01700000001',NULL,'$2y$12$VV4y/31RBFTKMTfaHpIAPeSsYsDpF0Fcmf6rvU7h0Vxu1FXYbpNrC','admin','active',NULL,NULL,'2026-12-13 04:24:01','2026-12-13 04:24:01'),(2,'Sample Team Member','team@webdesign.test','01700000002',NULL,'$2y$12$6TWUEtaBMi3LW8hHfb4PeeqcP.D2yAub/Cuvo2bTEDzoT8BDkjoku','team_member','active','Frontend Developer',NULL,'2026-12-13 04:24:01','2026-12-13 04:24:01'),(3,'Arif Hossain','arif@webdesign.test','01700000011',NULL,'$2y$12$svt0MaB2CWvII.2WkSd03uaEt0jC/NMttHcWC27Tzg1Xl6Eb3569q','team_member','active','Backend Developer',NULL,'2026-12-13 04:24:01','2026-12-13 04:24:01'),(4,'Sadia Islam','sadia@webdesign.test','01700000012',NULL,'$2y$12$cZSToJ/MTU171/UWm4EkYuJSWMpYTpawm6lJiMjq33iKielB1LOAO','team_member','active','UI/UX Designer',NULL,'2026-12-13 04:24:01','2026-12-13 04:24:01'),(5,'Mehedi Hasan','mehedi@webdesign.test','01700000013',NULL,'$2y$12$Hr9CIoHShNhMgBqEMLYcLusx53itgf90zjn5K0zHFCdjF1s3gSnGu','team_member','active','Full Stack Developer',NULL,'2026-12-13 04:24:01','2026-12-13 04:24:01'),(6,'Tasnia Rahman','tasnia@webdesign.test','01700000014',NULL,'$2y$12$f91FpckfnoP/m9hxYz7gB.VvOrBZ1lJ7kCazbd0FaXDL6IxzHhnL6','team_member','active','Content Writer',NULL,'2026-12-13 04:24:02','2026-12-13 04:24:02'),(7,'Sample Customer','customer@webdesign.test','01700000003',NULL,'$2y$12$iuttkGNRDJtYfJegP9mGheY0Sc/9nTzi2Nf4HVoDUD9OqXoknhoU.','customer','active',NULL,NULL,'2026-12-13 04:24:02','2026-12-13 04:24:02'),(8,'Rahim Uddin','rahim@demo.test','01800000001',NULL,'$2y$12$mtmNeAH14CynGkDN9bGzSONf.sG9pmPaiuf6FfdrQXSViNHEdjmcq','customer','active',NULL,NULL,'2026-12-13 04:24:02','2026-12-13 04:24:02'),(9,'Nusrat Jahan','nusrat@demo.test','01800000002',NULL,'$2y$12$zNSJHjsvC8bGw3kdCQZUg.Gg8HnEKYW9b0yd97ovH8fWwLHa8qcMe','customer','active',NULL,NULL,'2026-12-13 04:24:02','2026-12-13 04:24:02'),(10,'Karim Ahmed','karim@demo.test','01800000003',NULL,'$2y$12$ldU/jQBeQqoFbu8r9VNZqeQbRJcHqwskHJFzHT7uUQTcZCZPiHLEq','customer','active',NULL,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(11,'Farhana Akter','farhana@demo.test','01800000004',NULL,'$2y$12$XheJkC3jF4ykuuUBwG/j/uW8GDjQKMhiQif0wW2m0YrsNH9hxT8ha','customer','active',NULL,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03'),(12,'Tanvir Alam','tanvir@demo.test','01800000005',NULL,'$2y$12$crI8fe8owhrF4qGH/Ev3SeIvvlbweHJDj7cmdrxhzzsrfhW9N/xuG','customer','active',NULL,NULL,'2026-12-13 04:24:03','2026-12-13 04:24:03');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -678,4 +475,3 @@ INSERT INTO `users` VALUES
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed

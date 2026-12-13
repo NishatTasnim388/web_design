@@ -97,6 +97,8 @@ class OrderController extends Controller
         return view('customer.orders.show', [
             'order' => $order,
             'payments' => $order->payments()->orderBy('id')->get(),
+            // The customer's bug reports and change requests with their screenshots, newest first
+            'changeRequests' => $order->revisionRequests()->with(['attachments', 'tasks.assignee'])->orderBy('id', 'desc')->get(),
         ]);
     }
 

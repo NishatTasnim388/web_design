@@ -13,7 +13,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Demo projects and tasks (plan Week 6), so the admin's Projects page and the team members'
- * My Tasks page have something to show. Every order whose 30% advance is paid gets a project
+ * My Tasks page have something to show. Every order whose 30% advance is paid (also the delivered ones) gets a project
  * with three tasks for different team members. Week 7 adds a submission waiting for review,
  * reviewed submissions for the approved tasks, and one resolved revision request.
  *
@@ -21,6 +21,9 @@ use Illuminate\Database\Seeder;
  */
 class ProjectSeeder extends Seeder
 {
+    /** Normally empty (all orders). Set it to work on some statuses only, e.g. [Order::COMPLETED], so other projects are not reset. */
+    public array $onlyStatuses = [];
+
     public function run(): void
     {
         // Team members by email (made by UserSeeder)
@@ -34,7 +37,7 @@ class ProjectSeeder extends Seeder
         $admin = User::where('email', 'admin@webdesign.test')->first();
 
         $orders = Order::with(['service', 'customer'])
-            ->whereIn('status', Order::PROJECT_STATUSES)
+            ->whereIn('status', $this->statuses())
             ->whereHas('payments', function ($query) {
                 $query->where('type', Payment::TYPE_ADVANCE)->where('status', Payment::PAID);
             })
@@ -82,6 +85,16 @@ class ProjectSeeder extends Seeder
     }
 
     // Helper methods
+
+    /** The orders that get a project: work started, plus delivered orders (their tasks are all approved). */
+    private function statuses(): array
+    {
+        if ($this->onlyStatuses) {
+            return $this->onlyStatuses;
+        }
+
+        return array_merge(Order::PROJECT_STATUSES, [Order::COMPLETED]);
+    }
 
     /**
      * A Submitted task has a submission waiting for review; an Approved task has a reviewed one

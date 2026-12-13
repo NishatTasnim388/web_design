@@ -33,6 +33,11 @@ class TaskReviewController extends Controller
 
         $this->saveReview($request, $submission, 'Approved');
 
+        // The last task of a customer's change request is approved: the request is resolved
+        if ($task->revisionRequest) {
+            $task->revisionRequest->resolveIfAllTasksApproved();
+        }
+
         return back()->with('success', 'Task "'.$task->title.'" was approved.');
     }
 

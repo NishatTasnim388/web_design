@@ -18,7 +18,10 @@ class OrderAttachment extends Model
     public const MAX_FILES = 5;
     public const MAX_SIZE_KB = 10240;
 
-    protected $fillable = ['order_id', 'uploaded_by', 'original_name', 'path', 'mime_type', 'size'];
+    /** Screenshots of a change request: pictures only. */
+    public const SCREENSHOT_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+
+    protected $fillable = ['order_id', 'revision_request_id', 'uploaded_by', 'original_name', 'path', 'mime_type', 'size'];
 
     public function order(): BelongsTo
     {

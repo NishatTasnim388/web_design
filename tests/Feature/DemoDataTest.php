@@ -21,8 +21,8 @@ class DemoDataTest extends TestCase
         $this->seed();
         $this->seed(); // a second time must not add anything twice
 
-        // Every order whose work has started has exactly one project with 3 tasks
-        $inProgress = Order::whereIn('status', Order::PROJECT_STATUSES)->count();
+        // Every order whose work has started or is delivered has exactly one project with 3 tasks
+        $inProgress = Order::whereIn('status', array_merge(Order::PROJECT_STATUSES, [Order::COMPLETED]))->count();
         $this->assertGreaterThan(0, $inProgress);
         $this->assertEquals($inProgress, Project::count());
         $this->assertEquals($inProgress * 3, Task::count());

@@ -28,7 +28,7 @@ Customer Approval, 70% Final Payment and Delivery. Passwords are in the README (
 ## Quick extras if there is time (one minute each)
 - Customer tries `/admin`: sent away (role check). A customer opens another customer's order address: 404.
 - Admin **Projects** overview with filters and the activity history.
-- `php artisan test` finishes green (241 tests).
+- `php artisan test` finishes green (259 tests).
 
 ## Plan B if something fails live
 Use the seeded orders: Farhana Akter's project (Advance Paid, one task Submitted), Tanvir Alam's order #12 (Preview Sent) and order #13 (Fully Paid, ready to deliver). All steps from 7 to 11 work on them.

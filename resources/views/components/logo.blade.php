@@ -1,12 +1,21 @@
 {{--
-    The company logo: a small coloured square with the first letter, and the company name.
-    Use:  <x-logo />   or, on a dark background,  <x-logo dark />
+    The company logo: the "W" mark (an image) and the company name written as text, so the name is always spelled right.
+    The "Co." is gold. The small line under the name is the company tagline words.
+    Use:  <x-logo />   or, on a dark background,  <x-logo dark />   (the mark then sits on a small white tile)
 --}}
 @props(['dark' => false])
 
+@php
+    $name = config('company.name');                    // "WebDesign Co."
+    $main = trim(str_replace('Co.', '', $name));       // "WebDesign"
+@endphp
+
 <a href="{{ route('home') }}" {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5']) }}>
-    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-base font-extrabold text-white shadow-md shadow-brand-600/30">
-        {{ substr(config('company.name'), 0, 1) }}
+    <span class="flex shrink-0 items-center {{ $dark ? 'rounded-lg bg-white px-1.5 py-1' : '' }}">
+        <img src="{{ asset('images/logo-mark.png') }}" alt="" class="h-9 w-auto sm:h-11">
     </span>
-    <span class="text-lg font-bold tracking-tight {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ config('company.name') }}</span>
+    <span class="leading-none">
+        <span class="block text-lg font-extrabold tracking-tight {{ $dark ? 'text-white' : 'text-ink' }}">{{ $main }} <span class="text-gold-500">Co.</span></span>
+        <span class="mt-1 hidden text-[0.6rem] font-semibold uppercase tracking-[0.25em] sm:block {{ $dark ? 'text-blue-200' : 'text-gray-500' }}">Design · Develop · Grow</span>
+    </span>
 </a>

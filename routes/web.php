@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\AttachmentController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Web\Customer\AssistantController as CustomerAssistantController;
+use App\Http\Controllers\Web\Customer\ChangeRequestController as CustomerChangeRequestController;
 use App\Http\Controllers\Web\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Web\Customer\PreviewController as CustomerPreviewController;
 use App\Http\Controllers\Web\DashboardController;
@@ -78,6 +79,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/customer/orders/{order}/preview', [CustomerPreviewController::class, 'show'])->name('customer.orders.preview');
         Route::post('/customer/orders/{order}/approve-preview', [CustomerPreviewController::class, 'approve'])->name('customer.orders.approve-preview');
         Route::post('/customer/orders/{order}/request-revision', [CustomerPreviewController::class, 'requestRevision'])->name('customer.orders.request-revision');
+        // Report a bug or ask for a change, with screenshots (any time after the work started)
+        Route::post('/customer/orders/{order}/changes', [CustomerChangeRequestController::class, 'store'])->name('customer.orders.changes.store');
     });
 
     // Admin area: only role "admin"
@@ -114,6 +117,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/admin/projects/{project}/send-preview', [AdminPreviewController::class, 'send'])->name('admin.projects.send-preview');
         Route::get('/admin/revisions', [AdminRevisionController::class, 'index'])->name('admin.revisions.index');
         Route::post('/admin/revisions/{revisionRequest}/task', [AdminRevisionController::class, 'storeTask'])->name('admin.revisions.task');
+        Route::post('/admin/revisions/{revisionRequest}/resolve', [AdminRevisionController::class, 'resolve'])->name('admin.revisions.resolve');
 
         // Add a delivered project to the public portfolio, only with the customer's permission (Day 38)
         Route::get('/admin/portfolio', [AdminPortfolioController::class, 'index'])->name('admin.portfolio.index');

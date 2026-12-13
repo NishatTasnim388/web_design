@@ -3,7 +3,7 @@
 Web Design Company Management System (Laravel + Blade). This table is the base of Chapter 8 (System Quality and Testing).
 
 **How to read it**
-- **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **226 tests (all passed)** on 2026-12-13. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
+- **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **259 tests (all passed)** on 2026-12-14. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
 - **Pass** = the automated test passed. **Pass (manual)** = checked by hand in the browser. **Not tested yet** = no test exists, so no result is claimed; these are listed under "Gaps" at the end.
 - The plan mentioned a Postman collection. The pages are now Blade pages with session login (no JSON API), so the same checks are written as feature tests that send real requests to the routes. Only the SSLCOMMERZ callbacks in `routes/api.php` are called from outside.
 - The AI assistant is not built in the Blade version, so it has no test cases yet.
@@ -199,6 +199,26 @@ Test input values are examples; the exact data is in the test file.
 | TC-PRV-18 | The customer asks for revisions a second time, after the second preview | A new Open revision; the first stays Resolved; order back to Advance Paid | As expected | Pass | WorkflowRulesTest: a second round of revisions keeps the first one resolved |
 | TC-PRV-19 | After approving the preview, the customer approves again or asks for revisions | Both refused, nothing saved | Refused | Pass | WorkflowRulesTest: the customer cannot answer a preview twice |
 
+
+### Change requests: bug reports and change wishes with screenshots (module CHG)
+
+| ID | Test case | Expected result | Actual result | Status | Checked by |
+|---|---|---|---|---|---|
+| TC-CHG-01 | Customer reports a bug with 2 screenshots | Request saved (Open), 2 pictures kept, order status unchanged | As expected | Pass | ChangeRequestTest: customer can report a bug with screenshots |
+| TC-CHG-02 | Customer sends a request after delivery | Accepted, order stays Completed | As expected | Pass | ChangeRequestTest: it also works after delivery |
+| TC-CHG-03 | Customer sends a request before the work started | Refused with a message | Refused | Pass | ChangeRequestTest: it is refused before the work has started |
+| TC-CHG-04 | Missing type, short text, bad page address, a PDF or 6 screenshots | Errors, nothing saved | Errors shown | Pass | ChangeRequestTest: the form is checked |
+| TC-CHG-05 | Another customer's order | 404 | 404 | Pass | ChangeRequestTest: a customer cannot use another customers order |
+| TC-CHG-06 | Visitor or admin uses the customer form | Sent away, nothing saved | Sent away | Pass | ChangeRequestTest: only customers reach the form |
+| TC-CHG-07 | Customer opens the order page | Form shown, request listed with its status | As expected | Pass | ChangeRequestTest: the order page shows the form... |
+| TC-CHG-08 | Admin opens Revisions and uses the filter | Type, text, screenshot shown; filter works; unknown filter shows all | As expected | Pass | ChangeRequestTest: admin sees the request... |
+| TC-CHG-09 | Admin gives a request to a team member | Task made and linked, request is Assigned | As expected | Pass | ChangeRequestTest: admin gives a request to a team member |
+| TC-CHG-10 | Task for a customer or on a Resolved request | Refused | Refused | Pass | ChangeRequestTest: a task needs an active team member / no task can be added to a resolved request |
+| TC-CHG-11 | Admin closes a request by hand | Resolved | Resolved | Pass | ChangeRequestTest: admin can close a request by hand |
+| TC-CHG-12 | Customer or team member opens the revisions center | Not allowed | Sent away | Pass | ChangeRequestTest: customers and team members cannot use... |
+| TC-CHG-13 | Team member opens the task | Customer's words and screenshot shown; may open the picture | As expected | Pass | ChangeRequestTest: the team member sees... |
+| TC-CHG-14 | Another team member opens the screenshot | 404 | 404 | Pass | ChangeRequestTest: another team member cannot open the screenshot |
+| TC-CHG-15 | Admin approves the last task of a request | Request becomes Resolved | As expected | Pass | ChangeRequestTest: the request is resolved when all its tasks are approved |
 ## 11. Delivery (module DEL)
 
 | ID | Test case (input) | Expected result | Actual result | Status | Automated test |

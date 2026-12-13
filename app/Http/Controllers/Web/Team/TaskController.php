@@ -58,6 +58,7 @@ class TaskController extends Controller
             'submissions' => $task->submissions()->with('reviewer')->orderBy('id', 'desc')->get(),
             'project' => $task->project,
             'order' => $task->project->order,
+            'change' => $task->revisionRequest()->with('attachments')->first(), // the customer's request this task is for (or null)
         ]);
     }
 
