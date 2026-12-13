@@ -26,7 +26,7 @@
 
     {{-- 1. Top menu. "sticky top-0" keeps it at the top while scrolling. --}}
     <header class="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur">
-        <nav class="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <nav class="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
             <x-logo />
 
             {{-- "Menu" button: only on small screens (md:hidden). app.js shows or hides the links. --}}
@@ -67,7 +67,7 @@
 
     {{-- 3. Footer --}}
     <footer class="bg-ink text-sm text-gray-400">
-        <div class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:py-14 md:grid-cols-4">
+        <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:py-14 md:grid-cols-4">
             <div class="col-span-2">
                 <x-logo dark />
                 <p class="mt-4 max-w-sm leading-relaxed">{{ config('company.tagline') }} From the first idea to the final delivery, every step is tracked in one place.</p>
@@ -94,7 +94,7 @@
         </div>
 
         <div class="border-t border-white/10">
-            <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs md:flex-row md:justify-between">
+            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs md:flex-row md:justify-between">
                 <p>© {{ date('Y') }} {{ config('company.name') }}. All rights reserved.</p>
                 <a href="{{ route('admin.login') }}" class="hover:text-white">Admin Login</a>
             </div>

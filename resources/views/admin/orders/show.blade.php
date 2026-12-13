@@ -43,7 +43,7 @@
         {{-- 1. Order details --}}
         <div class="card min-w-0 p-6 lg:col-span-2">
             <h2 class="font-semibold text-gray-900">Requirements</h2>
-            <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirements }}</p>
+            <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirementsText() }}</p>
 
             @if ($order->reference_links)
                 <h3 class="mt-6 text-sm font-semibold text-gray-900">Reference links</h3>
@@ -52,6 +52,24 @@
 
             <h3 class="mb-3 mt-6 text-sm font-semibold text-gray-900">Attachments from the customer</h3>
             <x-attachment-list :attachments="$order->attachments" />
+
+            {{-- The AI assistant chat, if the customer used it (requirement 6.10) --}}
+            @if ($order->aiConversation)
+                <details class="mt-6 rounded-xl border border-line bg-soft p-4">
+                    <summary class="cursor-pointer text-sm font-semibold text-gray-900">AI assistant conversation</summary>
+                    @if ($order->aiConversation->summary)
+                        <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Summary by the AI</p>
+                        <p class="mt-1 whitespace-pre-line text-sm text-gray-700">{{ $order->aiConversation->summary }}</p>
+                    @endif
+                    <div class="mt-3 space-y-2">
+                        @foreach ($order->aiConversation->messages as $message)
+                            <p class="text-sm {{ $message['role'] == 'user' ? 'text-gray-900' : 'text-gray-500' }}">
+                                <strong>{{ $message['role'] == 'user' ? 'Customer' : 'AI' }}:</strong> {{ $message['content'] }}
+                            </p>
+                        @endforeach
+                    </div>
+                </details>
+            @endif
 
             @if ($order->rejection_reason)
                 <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">

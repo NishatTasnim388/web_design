@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const MAX_FILES = 5;
     const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
-    const ALLOWED = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+    const ALLOWED = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'webp'];
 
     let chosen = []; // the files that will be sent with the form
 
@@ -82,6 +82,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (ext === 'pdf') {
                 label = 'PDF';
                 color = 'bg-red-100 text-red-700';
+            }
+            if (ext === 'txt') {
+                label = 'TXT';
+                color = 'bg-gray-200 text-gray-700';
             }
             if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
                 label = 'IMG';
@@ -158,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             if (!ALLOWED.includes(extension(file))) {
-                problems.push(file.name + ': only PDF, Word or pictures can be attached.');
+                problems.push(file.name + ': only PDF, Word, text or pictures can be attached.');
                 return;
             }
             if (file.size > MAX_BYTES) {

@@ -280,7 +280,17 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
-    /** Files the customer added to the requirements (PDF, Word, pictures). */
+    /** The written requirements, or a short line when the customer sent only a file. */
+    public function requirementsText(): string
+    {
+        if (trim($this->requirements) === '') {
+            return 'No written text. Please open the attached file(s).';
+        }
+
+        return $this->requirements;
+    }
+
+    /** Files the customer added to the requirements (PDF, Word, text, pictures). */
     public function attachments(): HasMany
     {
         return $this->hasMany(OrderAttachment::class);

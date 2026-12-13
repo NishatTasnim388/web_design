@@ -151,7 +151,7 @@
             <div class="card p-6">
                 <h2 class="font-semibold text-gray-900">Your requirements</h2>
                 {{-- whitespace-pre-line keeps the customer's line breaks --}}
-                <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirements }}</p>
+                <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirementsText() }}</p>
                 @if ($order->reference_links)
                     <h3 class="mt-6 text-sm font-semibold text-gray-900">Reference links</h3>
                     <p class="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{{ $order->reference_links }}</p>

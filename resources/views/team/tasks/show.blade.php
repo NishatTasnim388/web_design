@@ -69,7 +69,7 @@
             <div class="card p-5 sm:p-6">
                 <h2 class="font-semibold text-gray-900">Customer's requirements</h2>
                 <p class="mt-1 text-sm text-gray-500">{{ $order->service->name }}</p>
-                <p class="mt-3 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirements }}</p>
+                <p class="mt-3 whitespace-pre-line leading-relaxed text-gray-600">{{ $order->requirementsText() }}</p>
                 @if ($order->reference_links)
                     <h3 class="mt-5 text-sm font-semibold text-gray-900">Reference links</h3>
                     <p class="mt-1 whitespace-pre-line break-words text-sm text-gray-600">{{ $order->reference_links }}</p>

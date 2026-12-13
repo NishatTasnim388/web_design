@@ -29,7 +29,7 @@ class PageEndpointMapTest extends TestCase
         $this->seed();
         $customer = User::where('email', 'tanvir@demo.test')->firstOrFail();
 
-        $pages = ['/customer', '/customer/orders', '/customer/orders/new'];
+        $pages = ['/customer', '/customer/orders', '/customer/orders/new', '/customer/assistant'];
         foreach (Order::where('customer_id', $customer->id)->get() as $order) {
             $pages[] = '/customer/orders/'.$order->id;
             if ($order->status == Order::PREVIEW_SENT) {

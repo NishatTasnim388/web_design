@@ -100,7 +100,7 @@ A page extends a layout, fills `@section('content')` and uses components; compon
 | TaskSubmission | task_submissions (+ reviewed_by, reviewed_at, review_result) | task, member | |
 | RevisionRequest | revision_requests (Open / Resolved) | order | |
 | PortfolioItem | portfolio_items | order | |
-| AiConversation | ai_conversations (table kept; the AI page is not in the Blade version) | customer, order | |
+| AiConversation | ai_conversations (the AI Order Assistant chat, see docs/ai_assistant.md) | customer, order | |
 
 Support tables: `sessions`, `cache`, `jobs`, `password_reset_tokens`, `migrations`. Detail and diagrams: `docs/database_design_day9.md`, `docs/class_diagram_and_patterns.md`.
 
@@ -109,5 +109,5 @@ Support tables: `sessions`, `cache`, `jobs`, `password_reset_tokens`, `migration
 - **Services:** `SslCommerzService` (gateway), `OrderService` (place and delete an order).
 - **Middleware:** `role` (EnsureRole), `active` (EnsureActive), global `SecurityHeaders`.
 - **Rules in the models:** `Order::canBeDelivered()`, `canBeAddedToPortfolio()`, `workflowStage()`, `Project::canSendPreview()`, `Task::memberCanUpdate()`.
-- **Tests:** `php artisan test` (226 tests: workflow, state transitions, payments with a fake gateway, security, dashboards, page and route checks).
+- **Tests:** `php artisan test` (241 tests: workflow, state transitions, payments with a fake gateway, security, dashboards, page and route checks).
 - **Review documents:** `docs/code_review_day46` to `day54`, `security_report.md`, `manual_test_and_bug_report.md`.

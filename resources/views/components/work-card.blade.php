@@ -6,12 +6,9 @@
 @props(['service', 'accent' => 0])
 
 @php
-    // Each card its own colour: [label, button] (written out so Tailwind finds the classes)
+    // One calm style for every card: [label, button]
     $palettes = [
-        ['bg-pink-100 text-pink-700', 'bg-pink-600 group-hover:bg-pink-700'],
-        ['bg-emerald-100 text-emerald-700', 'bg-emerald-600 group-hover:bg-emerald-700'],
-        ['bg-blue-100 text-blue-700', 'bg-blue-600 group-hover:bg-blue-700'],
-        ['bg-amber-100 text-amber-800', 'bg-orange-500 group-hover:bg-orange-600'],
+        ['bg-brand-50 text-brand-800', 'bg-brand-800 group-hover:bg-ink'],
     ];
     $color = $palettes[$accent % count($palettes)];
 

@@ -11,6 +11,7 @@
     <div class="mb-8">
         <h1 class="page-title flex items-center gap-3"><x-page-icon name="plus" color="brand" /> <span class="min-w-0">Place an Order</span></h1>
         <p class="page-subtitle">Tell us about the website you need. We will reply with a price and a deadline.</p>
+        <p class="mt-2 text-sm"><a href="{{ route('customer.assistant') }}" class="font-medium text-brand-700 hover:underline">Need help? Ask the AI assistant to prepare this form for you</a> (optional)</p>
     </div>
 
     @if ($services->isEmpty())
@@ -21,6 +22,9 @@
                 {{-- enctype="multipart/form-data" is needed so the browser can send files --}}
                 <form method="POST" action="{{ route('customer.orders.store') }}" enctype="multipart/form-data" novalidate>
                     @csrf
+
+                    {{-- Set only when the form was filled by the AI assistant: the chat is saved with the order --}}
+                    <input type="hidden" name="ai_conversation_id" value="{{ old('ai_conversation_id') }}">
 
                     {{-- Service dropdown. old('service_id') keeps the choice after an error;
                          otherwise the service from "?service=2" is chosen. --}}
@@ -41,20 +45,26 @@
                         @enderror
                     </div>
 
-                    <x-form-textarea label="Project requirements" name="requirements" rows="6"
+                    {{-- One of the two is needed: the text below OR a file in "Attachments" --}}
+                    <div class="mb-4 flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">
+                        <x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0" />
+                        <p><strong>Tell us what you need in one of two ways:</strong> write it in the box below, <strong>or</strong> attach a file (PDF, Word or text) with the details. You can also do both.</p>
+                    </div>
+
+                    <x-form-textarea label="Project requirements (write here, or attach a file below)" name="requirements" rows="6"
                         hint="What is the website for? Which pages and features do you need (for example online payment, delivery, number of products)?" />
 
                     <x-form-textarea label="Reference links (optional)" name="reference_links" rows="2"
                         hint="Websites you like, one per line." />
 
-                    {{-- Attachments: up to 5 files (PDF, Word, pictures), each up to 10 MB.
+                    {{-- Attachments: up to 5 files (PDF, Word, text, pictures), each up to 10 MB.
                          name="attachments[]" + multiple = the browser sends a list of files. --}}
                     @php
                         $fileError = $errors->first('attachments') ?: $errors->first('attachments.*');
                     @endphp
                     <div class="mb-5">
-                        <label for="attachments" class="form-label">Attachments (optional)</label>
-                        <p class="-mt-0.5 mb-2 text-xs text-gray-500">A brief, a logo, sketches or pictures of websites you like. PDF, Word or pictures, up to 5 files, 10 MB each.</p>
+                        <label for="attachments" class="form-label">Attachments (required if you did not write the requirements above)</label>
+                        <p class="-mt-0.5 mb-2 text-xs text-gray-500">A brief with all the details, a logo, sketches or pictures of websites you like. PDF, Word, text or pictures, up to 5 files, 10 MB each.</p>
 
                         {{-- The drop box: click it, or drag files onto it. app.js turns it green when files are chosen. --}}
                         <label for="attachments" id="attachments-drop"
@@ -64,9 +74,9 @@
                             <span id="attachments-names" class="text-xs text-gray-400">No file chosen</span>
                         </label>
                         <input id="attachments" name="attachments[]" type="file" multiple class="sr-only"
-                               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
+                               accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp">
 
-                        {{-- app.js shows a problem here at once, e.g. "notes.txt: only PDF, Word or pictures" --}}
+                        {{-- app.js shows a problem here at once, e.g. "notes.zip: only PDF, Word, text or pictures" --}}
                         <p id="attachments-warning" class="form-error hidden"></p>
 
                         {{-- app.js lists the chosen files here: type, name, size and a remove button --}}

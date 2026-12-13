@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\StoreOrderRequest;
+use App\Models\AiConversation;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Models\Service;
@@ -69,6 +70,19 @@ class OrderController extends Controller
     public function store(StoreOrderRequest $request, OrderService $orders): RedirectResponse
     {
         $order = $orders->place($request->user(), $request->validated(), $request->file('attachments', []));
+
+        // If the form was filled by the AI assistant, save the chat with the order (the admin can read it)
+        $chatId = $request->input('ai_conversation_id');
+        if ($chatId) {
+            $chat = AiConversation::where('id', $chatId)
+                ->where('customer_id', $request->user()->id)
+                ->whereNull('order_id')
+                ->first();
+            if ($chat) {
+                $chat->order_id = $order->id;
+                $chat->save();
+            }
+        }
 
         return redirect()
             ->route('customer.orders.show', $order)

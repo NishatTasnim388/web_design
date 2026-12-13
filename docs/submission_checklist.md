@@ -2,7 +2,7 @@
 
 ## 1. Source code
 - [ ] Everything is committed and pushed (`git status` is clean except local files); branch merged into `main` or a pull request is open: https://github.com/NishatTasnim388/web_design
-- [ ] `php artisan test` is green (226 tests) and `npm run build` works.
+- [ ] `php artisan test` is green (241 tests) and `npm run build` works.
 - [ ] No secrets in the folder: `.env` is not committed (only `.env.example` and `.env.production.example`).
 - [ ] A clean copy for the university: `git archive --format=zip -o web_design_source.zip HEAD` (no `vendor`, `node_modules` or `.env`; the README tells how to install them).
 - [ ] `database/webdesign_company_ms.sql` is the current database with the demo data.

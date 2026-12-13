@@ -5,8 +5,8 @@
 @props(['item', 'accent' => 0])
 
 @php
-    // A different label colour for cards next to each other
-    $labels = ['bg-blue-100 text-blue-700', 'bg-emerald-100 text-emerald-700', 'bg-pink-100 text-pink-700', 'bg-amber-100 text-amber-800'];
+    // One calm label colour
+    $labels = ['bg-brand-50 text-brand-800'];
     $label = $labels[$accent % count($labels)];
 @endphp
 

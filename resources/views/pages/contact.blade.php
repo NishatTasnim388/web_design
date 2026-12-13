@@ -7,16 +7,16 @@
     <x-page-header eyebrow="Contact" title="Get in touch" subtitle="Have a question before you order? Call or email us." />
 
     @php
-        // [icon, label, text, link (or null), icon colour]
+        // [icon, label, text, link (or null), icon colour (the same navy for all)]
         $details = [
-            ['phone', 'Phone', config('company.phone'), 'tel:' . config('company.phone'), 'from-blue-500 to-blue-700 shadow-blue-600/30'],   // tel: link starts a call on a phone
-            ['mail', 'Email', config('company.email'), 'mailto:' . config('company.email'), 'from-emerald-400 to-teal-600 shadow-emerald-600/30'],  // mailto: link opens the email app
-            ['map-pin', 'Address', config('company.address'), null, 'from-rose-400 to-pink-600 shadow-pink-600/30'],
-            ['clock', 'Office hours', config('company.hours'), null, 'from-amber-400 to-orange-500 shadow-orange-500/30'],
+            ['phone', 'Phone', config('company.phone'), 'tel:' . config('company.phone'), 'from-brand-800 to-ink shadow-brand-900/30'],   // tel: link starts a call on a phone
+            ['mail', 'Email', config('company.email'), 'mailto:' . config('company.email'), 'from-brand-800 to-ink shadow-brand-900/30'],  // mailto: link opens the email app
+            ['map-pin', 'Address', config('company.address'), null, 'from-brand-800 to-ink shadow-brand-900/30'],
+            ['clock', 'Office hours', config('company.hours'), null, 'from-brand-800 to-ink shadow-brand-900/30'],
         ];
     @endphp
 
-    <section class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
+    <section class="mx-auto max-w-7xl px-4 py-10 sm:py-16">
         <div class="grid gap-6 lg:grid-cols-5">
 
             {{-- Company details --}}
@@ -40,10 +40,10 @@
             </div>
 
             {{-- Call to action. There is no contact form: chat and tickets are out of scope. --}}
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 p-6 text-white sm:p-8 lg:col-span-2">
-                <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ink via-brand-900 to-brand-800 p-6 text-white sm:p-8 lg:col-span-2">
+                <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-brand-400/20 blur-2xl"></div>
                 <span class="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><x-icon name="sparkles" /></span>
-                <h2 class="relative mt-6 text-2xl font-bold">Ready to start?</h2>
+                <h2 class="font-display relative mt-6 text-2xl font-bold">Ready to start?</h2>
                 <p class="relative mt-3 leading-relaxed text-brand-100">Create a free account and tell us about the website you need. We reply with a price and a deadline.</p>
                 <a href="{{ route('customer.orders.create') }}" class="btn btn-white relative mt-8">Place an Order <x-icon name="arrow-right" class="h-4 w-4" /></a>
             </div>

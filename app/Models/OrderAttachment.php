@@ -6,13 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One file the customer added to an order (PDF, Word or a picture).
+ * One file the customer added to an order (PDF, Word, text or a picture).
  * The file is private: it is opened only through AttachmentController, which checks who is asking.
  */
 class OrderAttachment extends Model
 {
     /** Allowed file types (checked by StoreOrderRequest). */
-    public const EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+    public const EXTENSIONS = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'webp'];
 
     /** At most 5 files per order, each at most 10 MB. */
     public const MAX_FILES = 5;
@@ -40,7 +40,7 @@ class OrderAttachment extends Model
         return $this->mime_type == 'application/pdf';
     }
 
-    /** Pictures and PDFs open in the browser; Word files are downloaded. */
+    /** Pictures and PDFs open in the browser; Word and text files are downloaded. */
     public function opensInBrowser(): bool
     {
         return $this->isImage() || $this->isPdf();

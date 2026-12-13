@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Web\AttachmentController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Customer\OrderController as CustomerOrderController;
+use App\Http\Controllers\Web\Customer\AssistantController as CustomerAssistantController;
 use App\Http\Controllers\Web\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Web\Customer\PreviewController as CustomerPreviewController;
 use App\Http\Controllers\Web\DashboardController;
@@ -58,6 +59,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/customer', [DashboardController::class, 'customer'])->name('customer.dashboard');
 
         // "new" must come before "{order}", otherwise Laravel would look for an order with id "new".
+        // AI Order Assistant (optional help to prepare an order)
+        Route::get('/customer/assistant', [CustomerAssistantController::class, 'show'])->name('customer.assistant');
+        Route::post('/customer/assistant', [CustomerAssistantController::class, 'send'])->name('customer.assistant.send');
+        Route::post('/customer/assistant/use', [CustomerAssistantController::class, 'use'])->name('customer.assistant.use');
+
         Route::get('/customer/orders', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
         Route::get('/customer/orders/new', [CustomerOrderController::class, 'create'])->name('customer.orders.create');
         Route::post('/customer/orders', [CustomerOrderController::class, 'store'])->name('customer.orders.store');

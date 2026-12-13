@@ -14,6 +14,14 @@
 */
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Big headings: an elegant serif. Use the class  font-display */
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* The one accent colour: gold (small details only: highlighted word, eyebrow, step numbers) */
+    --color-gold-300: #f2d98a;
+    --color-gold-400: #e6c05a;
+    --color-gold-500: #c9a13b;
+    --color-gold-600: #a8832a;
 
     /* Main colour: blue */
     --color-brand-50: #eff6ff;

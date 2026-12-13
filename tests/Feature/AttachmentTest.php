@@ -70,7 +70,7 @@ class AttachmentTest extends TestCase
     {
         $customer = $this->makeUser(User::ROLE_CUSTOMER);
 
-        foreach (['virus.exe', 'archive.zip', 'page.html', 'notes.txt'] as $name) {
+        foreach (['virus.exe', 'archive.zip', 'page.html', 'script.js'] as $name) {
             $this->actingAs($customer)
                 ->post('/customer/orders', $this->orderData([UploadedFile::fake()->create($name, 10)]))
                 ->assertSessionHasErrors('attachments.0');

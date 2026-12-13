@@ -9,7 +9,7 @@
         title="Our Services"
         subtitle="Pick a service and place an order. We will review it and send you a price and a deadline." />
 
-    <section class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
+    <section class="mx-auto max-w-7xl px-4 py-10 sm:py-16">
         @if ($services->isEmpty())
             <p class="py-8 text-center text-gray-500">No services are available right now.</p>
         @else

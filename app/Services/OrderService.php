@@ -27,7 +27,7 @@ class OrderService
         $order = new Order();
         $order->customer_id = $customer->id; // always the logged-in customer, never from the form
         $order->service_id = $data['service_id'];
-        $order->requirements = $data['requirements'];
+        $order->requirements = $data['requirements'] ?? ''; // empty when the customer sent only a file
         $order->reference_links = $data['reference_links'] ?? null;
         $order->budget_idea = $data['budget_idea'] ?? null;
         $order->status = Order::PENDING;     // every new order starts as Pending

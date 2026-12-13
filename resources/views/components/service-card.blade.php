@@ -1,8 +1,8 @@
 {{--
-    One service as a card with its own colour.
+    One service as a card (navy icon, thin gold strip on top).
     Use:  <x-service-card :service="$service" :accent="$loop->index" />
-    accent = 0, 1, 2 ... picks the colour from the list below (it repeats after 6), so cards next to
-    each other always look different. "Order this service" opens the Place Order page with this service chosen.
+    accent is kept so a different colour can be added to the list below later (the list has one style now).
+    "Order this service" opens the Place Order page with this service chosen.
 --}}
 @props(['service', 'accent' => 0])
 
@@ -32,12 +32,7 @@
     // The colours, written out in full so Tailwind finds the class names.
     // [top strip, icon tile, link colour, hover shadow]
     $palettes = [
-        ['from-blue-500 to-sky-400', 'from-blue-500 to-blue-700 shadow-blue-600/30', 'text-blue-700', 'hover:shadow-blue-600/15'],
-        ['from-emerald-400 to-teal-500', 'from-emerald-400 to-teal-600 shadow-emerald-600/30', 'text-emerald-700', 'hover:shadow-emerald-600/15'],
-        ['from-amber-400 to-orange-500', 'from-amber-400 to-orange-500 shadow-orange-500/30', 'text-orange-600', 'hover:shadow-orange-500/15'],
-        ['from-rose-400 to-pink-500', 'from-rose-400 to-pink-600 shadow-pink-600/30', 'text-pink-600', 'hover:shadow-pink-600/15'],
-        ['from-sky-400 to-cyan-500', 'from-sky-400 to-cyan-600 shadow-cyan-600/30', 'text-cyan-700', 'hover:shadow-cyan-600/15'],
-        ['from-indigo-400 to-blue-600', 'from-indigo-500 to-blue-700 shadow-indigo-600/30', 'text-indigo-700', 'hover:shadow-indigo-600/15'],
+        ['from-gold-500 to-gold-300', 'from-brand-800 to-ink shadow-brand-900/30', 'text-brand-700', 'hover:shadow-brand-900/15'],
     ];
     $color = $palettes[$accent % count($palettes)];
 @endphp

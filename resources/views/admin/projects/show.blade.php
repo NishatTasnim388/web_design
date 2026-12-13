@@ -199,7 +199,7 @@
             {{-- The customer's requirements and files, to plan the tasks --}}
             <details class="card p-5 sm:p-6">
                 <summary class="cursor-pointer font-semibold text-gray-900">Customer's requirements and files</summary>
-                <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">{{ $order->requirements }}</p>
+                <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-gray-600">{{ $order->requirementsText() }}</p>
                 <div class="mt-4">
                     <x-attachment-list :attachments="$order->attachments" />
                 </div>

@@ -129,7 +129,7 @@
         {{-- 3. The page --}}
         {{-- pb-28 on a phone: space so the bottom menu does not cover the end of the page --}}
         <main class="flex-1 px-4 pt-6 sm:px-6 md:pb-8 md:pt-8 lg:px-8 {{ count($menu) > 1 ? 'pb-28' : 'pb-8' }}">
-            <div class="mx-auto max-w-6xl">
+            <div class="mx-auto max-w-7xl">
                 {{-- One-time messages from the controller: redirect(...)->with('success', '...') or ->with('error', '...') --}}
                 @if (session('success'))
                     <div class="mb-6 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">

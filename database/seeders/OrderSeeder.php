@@ -26,75 +26,86 @@ class OrderSeeder extends Seeder
         //   deadline_days = days from today (a minus number means a date in the past)
         //   portfolio     = null, or the portfolio item shown on the public website
         $orders = [
-            // 1. Completed orders (shown on the Portfolio page)
+            // 1. Completed orders: real websites delivered to customers (shown on the Portfolio page).
+            //    "was" = the requirements text this order had before (so running the seeder again updates it, not adds a copy).
             [
                 'customer' => 'customer@webdesign.test',
-                'service' => 'Business Website',
-                'requirements' => 'Sample order: Green Leaf Restaurant',
+                'service' => 'Online Grocery Shop',
+                'requirements' => 'An online grocery shop with fresh food categories, daily deals, stock status and same-day delivery.',
+                'was' => 'Sample order: Green Leaf Restaurant',
                 'budget_idea' => '20,000 BDT',
                 'price' => 20000,
                 'deadline_days' => -10,
                 'status' => Order::COMPLETED,
                 'portfolio' => [
-                    'title' => 'Green Leaf Restaurant',
-                    'description' => 'Restaurant website with menu and table booking.',
-                    'image' => 'portfolio-samples/sample-1.svg',
+                    'title' => 'Green Basket',
+                    'description' => 'Online grocery shop with fresh food categories, daily deals and same-day delivery.',
+                    'image' => 'images/work/green-basket.jpg',
+                    'live_link' => 'https://ecom2.zamanit.com.bd/',
                 ],
             ],
             [
                 'customer' => 'customer@webdesign.test',
-                'service' => 'E-commerce Website',
-                'requirements' => 'Sample order: Daily Fashion Shop',
+                'service' => 'Event & Awards Website',
+                'requirements' => 'A website for the Dhallywood Film & Music Award with voting categories, past winners and event details.',
+                'was' => 'Sample order: Daily Fashion Shop',
                 'budget_idea' => '25,000 BDT',
                 'price' => 25000,
                 'deadline_days' => -11,
                 'status' => Order::COMPLETED,
                 'portfolio' => [
-                    'title' => 'Daily Fashion Shop',
-                    'description' => 'Online clothing shop with bKash and card payment.',
-                    'image' => 'portfolio-samples/sample-2.svg',
+                    'title' => 'Dhallywood Awards',
+                    'description' => 'Awards event website for Bangladeshi film and music, with public voting and past winners.',
+                    'image' => 'images/work/dhallywood-awards.png',
+                    'live_link' => 'https://dhallywoodawards.com/',
                 ],
             ],
             [
                 'customer' => 'customer@webdesign.test',
-                'service' => 'Portfolio Website',
-                'requirements' => 'Sample order: Photographer Portfolio',
+                'service' => 'Home Care Services Website',
+                'requirements' => 'A website for our home care company that explains our services and lets families contact us.',
+                'was' => 'Sample order: Photographer Portfolio',
                 'budget_idea' => '30,000 BDT',
                 'price' => 30000,
                 'deadline_days' => -12,
                 'status' => Order::COMPLETED,
                 'portfolio' => [
-                    'title' => 'Photographer Portfolio',
-                    'description' => 'Gallery website for a wedding photographer.',
-                    'image' => 'portfolio-samples/sample-3.svg',
+                    'title' => 'SARACARE',
+                    'description' => 'Professional home care services website.',
+                    'image' => 'images/work/saracare.png',
+                    'live_link' => 'https://saracare.zamanit.com.bd/',
                 ],
             ],
             [
                 'customer' => 'rahim@demo.test',
-                'service' => 'Business Website',
-                'requirements' => 'A website for our school with notice board, class routine, teacher list and admission form.',
+                'service' => 'Venue & Wedding Hall Website',
+                'requirements' => 'A website for our convention hall with photos, capacity, wedding packages and an enquiry form.',
+                'was' => 'A website for our school with notice board, class routine, teacher list and admission form.',
                 'budget_idea' => '35,000 BDT',
                 'price' => 35000,
                 'deadline_days' => -20,
                 'status' => Order::COMPLETED,
                 'portfolio' => [
-                    'title' => 'Bright Future School',
-                    'description' => 'School website with notice board and online admission form.',
-                    'image' => 'portfolio-samples/sample-4.svg',
+                    'title' => 'Royal Convention Hall',
+                    'description' => 'Wedding and event venue website for a convention hall in Dhaka.',
+                    'image' => 'images/work/royal-convention-hall.png',
+                    'live_link' => 'https://royalconventionhall.com/',
                 ],
             ],
             [
                 'customer' => 'nusrat@demo.test',
-                'service' => 'Website Redesign',
-                'requirements' => 'Redesign our old clinic website. Add doctor list, visiting hours and an appointment request form.',
+                'service' => 'Non-profit & Education Website',
+                'requirements' => 'A website for our foundation with programs, news, events and an online donation appeal.',
+                'was' => 'Redesign our old clinic website. Add doctor list, visiting hours and an appointment request form.',
                 'budget_idea' => '30,000 BDT',
                 'price' => 28000,
                 'deadline_days' => -5,
                 'status' => Order::COMPLETED,
                 'portfolio' => [
-                    'title' => 'City Care Clinic',
-                    'description' => 'New design for a clinic with doctor list and appointment requests.',
-                    'image' => 'portfolio-samples/sample-5.svg',
+                    'title' => 'Al-Qur\'an Foundation USA',
+                    'description' => 'Non-profit website for Qur\'an teaching, community programs and a fundraising campaign.',
+                    'image' => 'images/work/alquran-foundation.png',
+                    'live_link' => 'https://alquranfoundationusa.com/',
                 ],
             ],
 
@@ -227,6 +238,13 @@ class OrderSeeder extends Seeder
 
         $isCompleted = $data['status'] === Order::COMPLETED;
 
+        // An order that still has its OLD requirements text gets the new text (no second order is added)
+        if (isset($data['was'])) {
+            Order::where('customer_id', $customer->id)
+                ->where('requirements', $data['was'])
+                ->update(['requirements' => $data['requirements']]);
+        }
+
         return Order::updateOrCreate(
             [
                 'customer_id' => $customer->id,
@@ -286,7 +304,7 @@ class OrderSeeder extends Seeder
                 'title' => $portfolio['title'],
                 'description' => $portfolio['description'],
                 'image' => $portfolio['image'], // the file is in public/
-                'live_link' => 'https://example.com/work/'.$order->id,
+                'live_link' => $portfolio['live_link'],
                 'published_at' => now(),
             ]
         );

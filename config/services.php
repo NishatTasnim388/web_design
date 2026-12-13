@@ -43,4 +43,10 @@ return [
     ],
 
 
+    // AI Order Assistant (Claude API). The key stays on the server (.env), never in a Blade page.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+    ],
+
 ];

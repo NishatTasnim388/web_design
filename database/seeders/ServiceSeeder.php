@@ -6,7 +6,7 @@ use App\Models\Service;
 use Illuminate\Database\Seeder;
 
 /**
- * The services the company offers. The four online shops each have a live demo website.
+ * The services the company offers. Services with a live demo website are grouped by demo_category.
  * updateOrCreate(): running the seeder again updates the services instead of adding them twice.
  */
 class ServiceSeeder extends Seeder
@@ -17,11 +17,24 @@ class ServiceSeeder extends Seeder
             ['name' => 'Business Website', 'description' => 'A professional website for your company with pages for services, about and contact.', 'demo_url' => null],
             ['name' => 'E-commerce Website', 'description' => 'An online shop with product catalogue, cart and payment.', 'demo_url' => null],
 
-            // Four kinds of online shop, each with a live demo
-            ['name' => 'Fashion & Clothing Store', 'description' => 'An online clothing shop with collections for women, men and kids, size options, wishlist and sale pages.', 'demo_url' => 'https://ecom1.zamanit.com.bd/', 'demo_name' => 'Noor Atelier', 'demo_image' => 'images/work/noor-atelier.jpg'],
-            ['name' => 'Online Grocery Shop', 'description' => 'A grocery shop with fresh food categories, daily deals, stock status and same-day delivery.', 'demo_url' => 'https://ecom2.zamanit.com.bd/', 'demo_name' => 'Green Basket', 'demo_image' => 'images/work/green-basket.jpg'],
-            ['name' => 'Electronics Shop', 'description' => 'A gadget and electronics store with brands, product details, warranty information and best sellers.', 'demo_url' => 'https://ecom4.zamanit.com.bd/', 'demo_name' => 'Volt Bazar', 'demo_image' => 'images/work/volt-bazar.jpg'],
-            ['name' => 'Beauty & Skincare Shop', 'description' => 'A skincare and cosmetics shop with products by skin concern, authentic-product badges and routines.', 'demo_url' => 'https://ecom5.zamanit.com.bd/', 'demo_name' => 'Sagewell', 'demo_image' => 'images/work/sagewell.jpg'],
+            // Online shops, each with a live demo
+            ['name' => 'Fashion & Clothing Store', 'description' => 'An online clothing shop with collections for women, men and kids, size options, wishlist and sale pages.', 'demo_url' => 'https://ecom1.zamanit.com.bd/', 'demo_name' => 'Noor Atelier', 'demo_image' => 'images/work/noor-atelier.jpg', 'demo_category' => 'Online shops'],
+            ['name' => 'Online Grocery Shop', 'description' => 'A grocery shop with fresh food categories, daily deals, stock status and same-day delivery.', 'demo_url' => null],
+            ['name' => 'Electronics Shop', 'description' => 'A gadget and electronics store with brands, product details, warranty information and best sellers.', 'demo_url' => 'https://ecom4.zamanit.com.bd/', 'demo_name' => 'Volt Bazar', 'demo_image' => 'images/work/volt-bazar.jpg', 'demo_category' => 'Online shops'],
+            ['name' => 'Beauty & Skincare Shop', 'description' => 'A skincare and cosmetics shop with products by skin concern, authentic-product badges and routines.', 'demo_url' => 'https://ecom5.zamanit.com.bd/', 'demo_name' => 'Sagewell', 'demo_image' => 'images/work/sagewell.jpg', 'demo_category' => 'Online shops'],
+            ['name' => 'Furniture & Home Decor Shop', 'description' => 'A furniture and home decor shop with rooms and categories, free delivery, assembly and warranty information.', 'demo_url' => 'https://ecom8.zamanit.com.bd/', 'demo_name' => 'Nirmaan Living', 'demo_image' => 'images/work/nirmaan-living.png', 'demo_category' => 'Online shops'],
+
+            // Food ordering
+            ['name' => 'Restaurant Food Ordering', 'description' => 'A restaurant website where customers order burgers, pizza and more online, pay by bKash or cash on delivery and get it delivered.', 'demo_url' => 'https://ecom6.zamanit.com.bd/', 'demo_name' => 'Street Bites', 'demo_image' => 'images/work/street-bites.png', 'demo_category' => 'Food ordering'],
+            ['name' => 'Food Delivery Marketplace', 'description' => 'A marketplace with many partner restaurants and dishes, deals and vouchers, and a sign-up for restaurant owners.', 'demo_url' => 'https://ecom7.zamanit.com.bd/', 'demo_name' => 'FoodHub', 'demo_image' => 'images/work/foodhub.png', 'demo_category' => 'Food ordering'],
+
+            // Events and services
+            ['name' => 'Event & Awards Website', 'description' => 'A website for an event or an awards show with categories, public voting, past winners and event details.', 'demo_url' => null],
+            ['name' => 'Home Care Services Website', 'description' => 'A website for a home care company that explains its services and lets families get in touch.', 'demo_url' => null],
+            ['name' => 'Venue & Wedding Hall Website', 'description' => 'A website for a convention hall or event venue with photos, capacity, packages for weddings and events, and an enquiry form.', 'demo_url' => null],
+
+            // Non-profit and education
+            ['name' => 'Non-profit & Education Website', 'description' => 'A website for a foundation, school or non-profit with programs, news, events and an online donation appeal.', 'demo_url' => null],
 
             ['name' => 'Portfolio Website', 'description' => 'A personal site to show your work, CV and contact details.', 'demo_url' => null],
             ['name' => 'Landing Page', 'description' => 'A single page for a product, event or campaign.', 'demo_url' => null],
@@ -35,10 +48,21 @@ class ServiceSeeder extends Seeder
                     'description' => $service['description'],
                     'demo_url' => $service['demo_url'],
                     'demo_name' => $service['demo_name'] ?? null,
-                    'demo_image' => $service['demo_image'] ?? null,
+                    'demo_image' => $this->imageIfExists($service['demo_image'] ?? null),
+                    'demo_category' => $service['demo_category'] ?? null,
                     'is_active' => true,
                 ]
             );
         }
+    }
+
+    /** The screenshot path if the picture file is really in public/, otherwise null (the card shows a globe, no broken image). */
+    private function imageIfExists(?string $path): ?string
+    {
+        if ($path && file_exists(public_path($path))) {
+            return $path;
+        }
+
+        return null;
     }
 }

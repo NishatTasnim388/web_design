@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(UserSeeder::class);    // 1 admin, 5 team members, 6 customers
         $this->call(ServiceSeeder::class); // 5 services
-        $this->call(OrderSeeder::class);   // 15 orders + payments + 5 portfolio items
+        $this->call(OrderSeeder::class);   // 15 orders + payments + 5 portfolio items (real delivered websites)
         $this->call(ProjectSeeder::class); // a project with 3 tasks for every order whose advance is paid
     }
 }
