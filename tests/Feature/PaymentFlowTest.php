@@ -7,8 +7,11 @@ use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 /**
@@ -147,7 +150,46 @@ class PaymentFlowTest extends TestCase
         $this->assertEquals(Order::ACCEPTED, $order->fresh()->status);
     }
 
+    public function test_when_the_gateway_cannot_be_reached_the_customer_sees_a_message_not_an_error_page(): void
+    {
+        $this->gatewayIsDown();
+        $order = $this->makeOrder(Order::ACCEPTED);
+
+        $this->actingAs($order->customer)->post('/customer/orders/'.$order->id.'/pay-advance')
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertEquals(Payment::FAILED, Payment::firstOrFail()->status);
+        $this->assertEquals(Order::ACCEPTED, $order->fresh()->status); // the customer can try again
+    }
+
+    public function test_a_payment_stays_pending_when_the_gateway_cannot_be_reached_to_confirm_it(): void
+    {
+        $this->gatewayIsDown();
+        $order = $this->makeOrder(Order::ACCEPTED);
+        $payment = $this->pendingPayment($order, Payment::TYPE_ADVANCE, 6000);
+        $data = ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-'.$payment->transaction_id, 'status' => 'VALID'];
+
+        $this->post('/api/payment/sslcommerz/success', $data)
+            ->assertRedirect(url('/customer/orders').'?payment=checking&order='.$order->id);
+        $this->post('/api/payment/sslcommerz/ipn', $data)->assertStatus(503);
+
+        $this->assertEquals(Payment::PENDING, $payment->fresh()->status);
+        $this->assertEquals(Order::ACCEPTED, $order->fresh()->status);
+
+        $this->actingAs($order->customer)->get('/customer/orders?payment=checking&order='.$order->id)
+            ->assertOk()->assertSee('Please do not pay again');
+    }
+
     // ---------------------------------------------------------------------
+
+    /** Every call to SSLCOMMERZ times out. Sleep::fake(): no real waiting between the retries. */
+    private function gatewayIsDown(): void
+    {
+        Sleep::fake();
+        Http::swap(new Factory()); // forget the pretend gateway from setUp()
+        Http::fake(fn () => throw new ConnectionException('cURL error 28: Connection timed out'));
+    }
 
     /**
      * A pretend SSLCOMMERZ. Session call -> a payment page. Validation call -> VALID for the

@@ -76,4 +76,14 @@ class SearchTest extends TestCase
         // an unknown status is ignored
         $this->actingAs($rahim)->get('/customer/orders?status=Hack')->assertOk()->assertSee('Online Shop');
     }
+
+    public function test_the_pages_are_ready_for_live_search(): void
+    {
+        [$rahim, , , , $admin] = $this->setUpOrders();
+
+        // The search box (data-live-search) and the part that changes while typing (id="live-results")
+        foreach ([[$admin, '/admin/orders'], [$admin, '/admin/projects'], [$rahim, '/customer/orders']] as [$user, $url]) {
+            $this->actingAs($user)->get($url)->assertSee('data-live-search', false)->assertSee('id="live-results"', false);
+        }
+    }
 }

@@ -241,3 +241,84 @@ document.addEventListener('DOMContentLoaded', function () {
         showSplit(); // also when the page opens again after an error (old price is still in the box)
     }
 });
+
+// Live search: the list changes while the user types (no need to press Search).
+// A search box is a form with data-live-search. After a short pause we ask the server for the same page
+// with the new words (the same controller code as a normal search), then replace only <div id="live-results">.
+// With an empty box the full list comes back. If JavaScript is off, the form still works as a normal form.
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('[data-live-search]');
+    const results = document.getElementById('live-results');
+    if (!form || !results) {
+        return;
+    }
+
+    const input = form.querySelector('input[name="q"]');
+    const clear = form.querySelector('[data-live-clear]');
+    let timer = null;
+    let latest = 0; // number of the newest request: an older, slower answer is ignored
+
+    function search() {
+        const words = input.value.trim();
+
+        // Address with the words and the other filters, e.g. /admin/orders?status=Pending&q=rahim
+        const params = new URLSearchParams(new FormData(form));
+        params.set('q', words);
+        if (words === '') {
+            params.delete('q');
+        }
+        const query = params.toString();
+        const url = form.action + (query ? '?' + query : '');
+
+        // The other forms on the page (status choice) must keep the words
+        document.querySelectorAll('input[type="hidden"][name="q"]').forEach(function (hidden) {
+            hidden.value = words;
+        });
+        if (clear) {
+            clear.classList.toggle('hidden', words === '');
+        }
+
+        const mine = ++latest;
+        results.style.opacity = '0.6';
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (response) {
+                return response.text();
+            })
+            .then(function (html) {
+                if (mine !== latest) {
+                    return;
+                }
+                const page = new DOMParser().parseFromString(html, 'text/html');
+                const fresh = page.getElementById('live-results');
+                if (fresh) {
+                    results.innerHTML = fresh.innerHTML;
+                    // The status choice in the new part must carry the words too
+                    results.querySelectorAll('input[type="hidden"][name="q"]').forEach(function (hidden) {
+                        hidden.value = words;
+                    });
+                    history.replaceState(null, '', url); // the address matches what is on the screen
+                }
+                results.style.opacity = '';
+            })
+            .catch(function () {
+                results.style.opacity = '';
+            });
+    }
+
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(search, 250); // wait 0.25 s after the last key
+    });
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearTimeout(timer);
+        search();
+    });
+    if (clear) {
+        clear.addEventListener('click', function () {
+            input.value = '';
+            input.focus();
+            search();
+        });
+    }
+});
