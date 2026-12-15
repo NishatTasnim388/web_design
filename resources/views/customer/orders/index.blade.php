@@ -15,7 +15,7 @@
         <a href="{{ route('customer.orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" /> Place a new order</a>
     </div>
 
-    {{-- Payment result: green for success, red for failed, yellow for cancelled --}}
+    {{-- Payment result: green for success, red for failed, yellow for cancelled or still checking --}}
     @if ($paymentMessage)
         @php
             $color = 'border-amber-200 bg-amber-50 text-amber-800';

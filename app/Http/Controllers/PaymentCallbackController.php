@@ -7,6 +7,7 @@ use App\Services\SslCommerzService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use RuntimeException;
 
 /**
  * SSLCOMMERZ sends the customer's browser here after the payment page (POST with tran_id, val_id ...).
@@ -46,7 +47,13 @@ class PaymentCallbackController extends Controller
         // 3. Ask SSLCOMMERZ: is this payment really VALID?
         $answer = null;
         if ($request->input('val_id')) {
-            $answer = $gateway->validate($request->input('val_id'));
+            try {
+                $answer = $gateway->validate($request->input('val_id'));
+            } catch (RuntimeException $e) {
+                // SSLCOMMERZ cannot be reached, so we do not know yet. The payment stays Pending
+                // (not Failed: the customer may really have paid) and the IPN can confirm it later.
+                return $this->backToApp('checking', $payment->order_id);
+            }
         }
 
         // 4. It must be VALID, for THIS transaction, for THIS amount, in BDT.
@@ -107,7 +114,11 @@ class PaymentCallbackController extends Controller
         }
 
         // 4. Ask SSLCOMMERZ directly. It must be VALID, for THIS transaction, amount and currency.
-        $answer = $gateway->validate($request->input('val_id'));
+        try {
+            $answer = $gateway->validate($request->input('val_id'));
+        } catch (RuntimeException $e) {
+            return response('Could not check the payment now', 503); // nothing is changed
+        }
         if (! $this->isGenuine($answer, $payment)) {
             return response('Not valid', 400);
         }

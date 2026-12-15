@@ -55,11 +55,12 @@ class OrderController extends Controller
         $orders = $query->get();
 
         // After the payment page, SSLCOMMERZ sends the customer back here with
-        // ?payment=success|failed|cancelled&order=5  (see PaymentCallbackController).
+        // ?payment=success|failed|cancelled|checking&order=5  (see PaymentCallbackController).
         $messages = [
             'success' => 'Payment successful. Thank you! Our team will start working on your website.',
             'failed' => 'The payment did not go through. No money was taken; you can try again.',
             'cancelled' => 'You cancelled the payment. You can pay whenever you are ready.',
+            'checking' => 'We could not confirm your payment yet because the payment gateway is not answering. Please do not pay again; contact us if the order does not move on soon.',
         ];
         $payment = $request->query('payment');
         $paymentMessage = null;
