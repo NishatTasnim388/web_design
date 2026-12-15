@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTeamMemberRequest;
+use App\Http\Requests\Admin\UpdateTeamMemberRequest;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
  *
  *   index()       GET  /admin/team                   list + "Add team member" form
  *   store()       POST /admin/team                   add a team member
+ *   show()        GET  /admin/team/{id}              one member: tasks done, projects, edit form
+ *   update()      PUT  /admin/team/{id}              save the changes
  *   deactivate()  POST /admin/team/{id}/deactivate   block the account (cannot log in)
  *   activate()    POST /admin/team/{id}/activate     allow the account again
  */
@@ -50,6 +53,61 @@ class TeamController extends Controller
 
         return redirect()->route('admin.team.index')
             ->with('success', $member->name.' was added. Tell them the email and password to log in.');
+    }
+
+    /** One team member: details, numbers, all tasks, the projects they worked on, and the edit form. */
+    public function show(User $user): View
+    {
+        $this->checkTeamMember($user);
+
+        $tasks = Task::with(['project.order.service', 'project.order.customer'])
+            ->where('assigned_to', $user->id)
+            ->orderByRaw("CASE WHEN status = 'Approved' THEN 1 ELSE 0 END") // unfinished first
+            ->orderBy('due_date')
+            ->get();
+
+        $stats = [
+            'total' => $tasks->count(),
+            'approved' => $tasks->where('status', Task::APPROVED)->count(),
+            'open' => $tasks->where('status', '!=', Task::APPROVED)->count(),
+            'waiting' => $tasks->where('status', Task::SUBMITTED)->count(),
+            'late' => $tasks->filter(function ($task) {
+                return $task->isOverdue();
+            })->count(),
+        ];
+
+        // The projects this member has tasks in: one line per project with "my tasks / approved"
+        $projects = $tasks->groupBy('project_id')->map(function ($projectTasks) {
+            return [
+                'project' => $projectTasks->first()->project,
+                'tasks' => $projectTasks->count(),
+                'approved' => $projectTasks->where('status', Task::APPROVED)->count(),
+            ];
+        })->values();
+
+        return view('admin.team.show', [
+            'member' => $user,
+            'tasks' => $tasks,
+            'stats' => $stats,
+            'projects' => $projects,
+        ]);
+    }
+
+    /** Save the changes. A new password is saved only when the box is not empty. */
+    public function update(UpdateTeamMemberRequest $request, User $user): RedirectResponse
+    {
+        $this->checkTeamMember($user);
+
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->phone = $request->phone;
+        $user->skill = $request->skill;
+        if ($request->filled('password')) {
+            $user->password = $request->password; // hashed automatically
+        }
+        $user->save(); // role and status cannot be changed here
+
+        return redirect()->route('admin.team.show', $user)->with('success', $user->name.' was saved.');
     }
 
     public function deactivate(User $user): RedirectResponse

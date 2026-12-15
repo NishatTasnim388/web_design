@@ -35,7 +35,7 @@
 
                             <div class="min-w-0 flex-1">
                                 <p class="flex flex-wrap items-center gap-2 font-semibold text-gray-900">
-                                    {{ $member->name }}
+                                    <a href="{{ route('admin.team.show', $member) }}" class="hover:text-brand-700 hover:underline">{{ $member->name }}</a>
                                     @if ($active)
                                         <span class="rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">Active</span>
                                     @else
@@ -45,6 +45,8 @@
                                 <p class="truncate text-sm text-gray-500">{{ $member->skill ?: 'Team member' }} · {{ $member->email }} · {{ $member->phone }}</p>
                                 <p class="mt-1 text-xs text-gray-400">{{ $member->open_tasks_count }} open {{ $member->open_tasks_count == 1 ? 'task' : 'tasks' }}</p>
                             </div>
+
+                            <a href="{{ route('admin.team.show', $member) }}" class="btn btn-outline px-3 py-2 text-xs">View / Edit</a>
 
                             @if ($active)
                                 {{-- confirm(): the browser asks "are you sure?" before sending.

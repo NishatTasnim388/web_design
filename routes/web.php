@@ -136,6 +136,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Team members (plan Day 26-27)
         Route::get('/admin/team', [AdminTeamController::class, 'index'])->name('admin.team.index');
         Route::post('/admin/team', [AdminTeamController::class, 'store'])->name('admin.team.store');
+        Route::get('/admin/team/{user}', [AdminTeamController::class, 'show'])->name('admin.team.show');
+        Route::put('/admin/team/{user}', [AdminTeamController::class, 'update'])->name('admin.team.update');
         Route::post('/admin/team/{user}/deactivate', [AdminTeamController::class, 'deactivate'])->name('admin.team.deactivate');
         Route::post('/admin/team/{user}/activate', [AdminTeamController::class, 'activate'])->name('admin.team.activate');
 

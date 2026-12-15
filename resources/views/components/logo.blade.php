@@ -12,10 +12,10 @@
 
 <a href="{{ route('home') }}" {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5']) }}>
     <span class="flex shrink-0 items-center {{ $dark ? 'rounded-lg bg-white px-1.5 py-1' : '' }}">
-        <img src="{{ asset('images/logo-mark.png') }}" alt="" class="h-9 w-auto sm:h-11">
+        <img src="{{ asset('images/logo-mark.png') }}" alt="" class="{{ $dark ? 'h-8' : 'h-9 sm:h-11' }} w-auto">
     </span>
-    <span class="leading-none">
+    <span class="whitespace-nowrap leading-none">
         <span class="block text-lg font-extrabold tracking-tight {{ $dark ? 'text-white' : 'text-ink' }}">{{ $main }} <span class="text-gold-500">Co.</span></span>
-        <span class="mt-1 hidden text-[0.6rem] font-semibold uppercase tracking-[0.25em] sm:block {{ $dark ? 'text-blue-200' : 'text-gray-500' }}">Design · Develop · Grow</span>
+        <span class="mt-1 hidden text-[0.55rem] font-semibold uppercase tracking-[0.2em] sm:block {{ $dark ? 'text-blue-200' : 'text-gray-500' }}">Design · Develop · Grow</span>
     </span>
 </a>
