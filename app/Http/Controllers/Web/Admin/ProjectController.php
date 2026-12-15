@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -43,6 +44,17 @@ class ProjectController extends Controller
             });
         }
 
+        // Search: project title, customer name or email
+        $q = Search::clean($request->query('q'));
+        if ($q != '') {
+            $like = Search::like($q);
+            $query->where(function ($w) use ($like) {
+                $w->where('title', 'like', $like)->orWhereHas('order.customer', function ($c) use ($like) {
+                    $c->where('name', 'like', $like)->orWhere('email', 'like', $like);
+                });
+            });
+        }
+
         // Filter by team member: only projects where this member has a task
         if ($memberId) {
             $query->whereHas('tasks', function ($q) use ($memberId) {
@@ -54,6 +66,7 @@ class ProjectController extends Controller
             'projects' => $query->get(),
             'status' => $status,
             'memberId' => $memberId,
+            'q' => $q,
             'members' => $members,
             // Only these statuses can have a project
             'statuses' => array_merge(Order::PROJECT_STATUSES, [Order::COMPLETED]),

@@ -375,6 +375,18 @@ class Order extends Model
         return $this->hasOne(Project::class);
     }
 
+    /** The customer's rating after delivery (empty until written). */
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
+    /** The messages of this order (customer, admin, team). */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(OrderMessage::class);
+    }
+
     /** The customer's requests for changes after a preview. */
     public function revisionRequests(): HasMany
     {

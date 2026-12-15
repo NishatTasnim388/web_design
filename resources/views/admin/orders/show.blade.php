@@ -122,6 +122,36 @@
     </div>
 
     {{-- Short history of what happened in this order (plan Day 37) --}}
+    {{-- Paid payments with their receipts --}}
+    @php $paidPayments = $order->payments()->where('status', 'Paid')->orderBy('id')->get(); @endphp
+    @if ($paidPayments->isNotEmpty())
+        <div class="card mt-6 p-5 sm:p-6">
+            <h2 class="font-semibold text-gray-900">Payments received</h2>
+            <ul class="mt-3 divide-y divide-line text-sm">
+                @foreach ($paidPayments as $payment)
+                    <li class="flex items-center justify-between gap-3 py-2">
+                        <span><span class="font-semibold text-gray-900">{{ number_format($payment->amount) }} BDT</span>
+                            <span class="capitalize text-gray-500">· {{ $payment->type }} · {{ $payment->paid_at->format('d M Y') }}</span></span>
+                        <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="font-semibold text-brand-600 hover:text-brand-700">Receipt</a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @if ($order->review)
+        <div class="card mt-6 p-5 sm:p-6">
+            <h2 class="font-semibold text-gray-900">Customer review</h2>
+            <x-stars :rating="$order->review->rating" class="mt-2 block text-xl" />
+            @if ($order->review->comment)
+                <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $order->review->comment }}</p>
+            @endif
+            <p class="mt-2 text-xs text-gray-500">{{ $order->review->is_public ? 'The customer allows it on the website (first name only).' : 'Not for the website.' }}</p>
+        </div>
+    @endif
+
+    <x-order-messages :order="$order" class="mt-6" />
+
     <x-activity-history :order="$order" class="mt-6" />
 
     {{-- Delivery (plan Day 35): the form appears only when the 70% is paid; a delivered order shows its link --}}

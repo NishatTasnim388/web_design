@@ -70,6 +70,7 @@ class OrderService
         DB::beginTransaction();
         try {
             $order->payments()->delete();
+            $order->messages()->delete();
             $order->revisionRequests()->delete();
             $order->delete();   // the AI conversation (if any) keeps its text; its order_id becomes NULL
             DB::commit();       // the attachment rows go with the order (cascade)

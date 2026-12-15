@@ -21,5 +21,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ServiceSeeder::class); // 5 services
         $this->call(OrderSeeder::class);   // 15 orders + payments + 5 portfolio items (real delivered websites)
         $this->call(ProjectSeeder::class); // a project with 3 tasks for every order whose advance is paid
+        $this->call(ReviewSeeder::class);  // sample reviews for some delivered orders
     }
 }

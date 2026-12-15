@@ -20,12 +20,17 @@
     </p>
 
     {{-- The form is sent to the same address it came from: /login or /admin/login --}}
+    @if (session('success'))
+        <div class="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">{{ session('success') }}</div>
+    @endif
+
     <form method="POST" action="{{ $adminOnly ? url('/admin/login') : url('/login') }}" novalidate>
         {{-- @csrf adds a hidden secret key; Laravel refuses a form without it (stops fake forms from other sites) --}}
         @csrf
 
         <x-form-input label="Email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
         <x-form-input label="Password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <p class="-mt-3 mb-5 text-right text-sm"><a href="{{ route('password.request') }}" class="text-brand-600 hover:text-brand-700">Forgot your password?</a></p>
 
         <button type="submit" class="btn btn-primary btn-lg mt-1 w-full">
             Log in <x-icon name="arrow-right" class="h-4 w-4" />

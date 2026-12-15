@@ -19,7 +19,10 @@
             ['admin.projects.index', 'Projects', 'briefcase'],
             ['admin.revisions.index', 'Revisions', 'clipboard'],
             ['admin.portfolio.index', 'Portfolio', 'trophy'],
+            ['admin.reports', 'Reports', 'chart'],
             ['admin.team.index', 'Team', 'user'],
+            ['admin.services.index', 'Services', 'briefcase'],
+            ['admin.settings.edit', 'Company details', 'globe'],
         ],
         'team_member' => [
             ['team.dashboard', 'My Tasks', 'tasks'],
@@ -36,6 +39,9 @@
             $active = true;
         }
         if ($item[0] == 'admin.projects.index' && request()->routeIs('admin.projects.show', 'admin.tasks.edit')) {
+            $active = true;
+        }
+        if ($item[0] == 'admin.services.index' && request()->routeIs('admin.services.*')) {
             $active = true;
         }
         if ($item[0] == 'team.dashboard' && request()->routeIs('team.tasks.show')) {
@@ -109,13 +115,13 @@
             <div class="hidden md:block"></div>
 
             <div class="flex items-center gap-3">
-                <div class="flex items-center gap-3">
+                <a href="{{ route('profile.show') }}" title="My profile" class="flex items-center gap-3 rounded-lg hover:opacity-80">
                     <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{{ $initials }}</span>
                     <div class="hidden leading-tight sm:block">
                         <p class="text-sm font-semibold text-gray-900">{{ $user->name }}</p>
                         <p class="text-xs text-gray-500">{{ $roleNames[$user->role] }}</p>
                     </div>
-                </div>
+                </a>
                 {{-- Logout is a POST form (with @csrf), so another website cannot log the user out with a simple link --}}
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -154,8 +160,10 @@
     {{-- With only one menu link (team member) the bar is not needed. --}}
     @if (count($menu) > 1)
     <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <div class="grid {{ $bottomColumns[count($menu)] }}">
-            @foreach ($menu as $item)
+        {{-- The bottom bar has room for 6 links; the others (Services, Company details) are in the side menu --}}
+        @php $bottomMenu = array_slice($menu, 0, 6); @endphp
+        <div class="grid {{ $bottomColumns[count($bottomMenu)] }}">
+            @foreach ($bottomMenu as $item)
                 <a href="{{ route($item[0]) }}"
                    class="flex flex-col items-center gap-1 py-2.5 text-xs {{ $item[3] ? 'font-semibold text-brand-700' : 'font-medium text-gray-500' }}">
                     <span class="flex h-8 w-12 items-center justify-center rounded-full {{ $item[3] ? 'bg-brand-50' : '' }}">

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -36,6 +37,21 @@ class OrderController extends Controller
 
         // with([...]) loads the customer and service of every order in one go (eager loading).
         $query = Order::with(['customer', 'service'])->orderBy('id', 'desc');
+
+        // Search: order number, customer name or email, service name
+        $q = Search::clean($request->query('q'));
+        if ($q != '') {
+            $like = Search::like($q);
+            $query->where(function ($w) use ($q, $like) {
+                $w->where('id', ltrim($q, '#'))
+                    ->orWhereHas('customer', function ($c) use ($like) {
+                        $c->where('name', 'like', $like)->orWhere('email', 'like', $like);
+                    })
+                    ->orWhereHas('service', function ($s) use ($like) {
+                        $s->where('name', 'like', $like);
+                    });
+            });
+        }
         if ($status) {
             $query->where('status', $status);
         }
@@ -44,6 +60,7 @@ class OrderController extends Controller
             'orders' => $query->get(),
             'status' => $status,
             'statuses' => Order::STATUSES,
+            'q' => $q,
         ]);
     }
 

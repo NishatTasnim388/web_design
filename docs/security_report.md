@@ -42,4 +42,30 @@ development and **wrong for a real server**. The list to change is in the README
 
 - No Content-Security-Policy header (the pages use inline Alpine/Tailwind styles; a strict policy needs more work).
 - No penetration test tool was run; this is a code review plus tests.
-- No two-factor login and no password reset by email (not in the plan).
+- No two-factor login (not in the plan). Password reset by email now exists (see section 5).
+
+## 5. Added later: new features and how each one is protected (2026-12-15)
+
+| Feature | Protection | Test |
+|---|---|---|
+| Forgot password | Laravel's password broker: random token, only a **hash** is saved, the link works **once** and for **60 minutes**. The answer is the same for a known and an unknown email (nobody can list accounts). New password must be 8+ characters with letters and numbers. Throttled (10 per minute). | PasswordAndProfileTest |
+| Profile | The user comes from the session, never from the address, so nobody can edit another person. Only name and phone can be changed (email and role are ignored even if sent). Changing the password needs the **current** password. | PasswordAndProfileTest |
+| Order messages | Same rule as the order files (`Order::canBeSeenBy`): the order's customer, the admin, a team member with a task on it; anyone else 404. Author is always the logged-in user. Text is escaped in Blade (`<script>` is shown as text). Max 2000 characters, 30 messages a minute. | OrderMessageTest |
+| Receipts | Only for a **Paid** payment, only the order's customer and the admin; others 404. Numbers come from the database, nothing from the address. | ReceiptTest |
+| Admin: services and company details | Admin routes only (role middleware). Demo link must start with `http://` or `https://` (no `javascript:`). Services are hidden, never deleted, so old orders keep working. | AdminServiceSettingTest |
+| Search and filters | Parameter binding (no SQL injection); `%` and `_` typed by the user are escaped; the status must be one of the known names; a customer searches only inside his or her own orders. | SearchTest |
+| Reports | Admin only. Counts only `Paid` payments, so a pending or failed payment never raises the income. | ReportTest |
+| Reviews | Own order only (404), only after `Completed`, only once (unique `order_id`), rating 1 to 5. Shown publicly only with the customer's tick, and with the **first name only**. | ReviewTest |
+| Change requests (screenshots) | Pictures only (JPG, PNG, WEBP, checked by content), 10 MB, max 5, private folder, random file names, opened only through `AttachmentController` (order's customer, admin, team member with a task). | ChangeRequestTest |
+
+### What protects the whole system (summary)
+
+1. **Login and roles:** hashed passwords, session id renewed at login, `auth`, `active` and `role:` middleware on every area; a deactivated user is logged out; throttle on login, register and password reset.
+2. **Other people's data:** every order, payment, file and message page checks the owner and answers **404** (not 403), so the existence is not revealed.
+3. **Forms:** `@csrf` in every form, server-side validation (Form Requests), mass assignment limited by `$fillable`, price and status never taken from a customer form.
+4. **Payments:** the amount is calculated on the server (30% / 70%), the result is verified with the gateway, a payment is marked Paid in a database transaction with a lock (no double count).
+5. **Files:** private storage, random names, type checked by content, `nosniff` header, size and count limits.
+6. **Output:** Blade escapes all text (XSS); security headers on every response (`X-Frame-Options`, `nosniff`, `Referrer-Policy`).
+7. **Database:** Eloquent / query builder with bound parameters (no SQL injection); foreign keys.
+8. **AI assistant:** API key only on the server, privacy notice, 30 messages a day, the AI's answer is validated before it fills the form.
+9. **Not done:** Content-Security-Policy, two-factor login, real HTTPS (needs the server), live gateway keys.

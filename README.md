@@ -68,6 +68,7 @@ Change these passwords before any real use. Customers can also register on `/reg
 7. **Internal review**: a member submits a note and a link; the admin approves it or sends it back with corrections.
 8. **Customer review**: when every task is approved, the admin sends the preview. The customer approves it (and may allow the portfolio) or asks for revisions; revisions become correction tasks and a new preview.
 9. **Change requests**: at any time after the work started (also after delivery) the customer can report a bug or ask for a design/content change with screenshots. The admin gives it to a team member in the Revisions center; it closes when its tasks are approved. See `docs/change_requests.md`.
+10. **More features**: forgot password, profile, order messages, payment receipts, admin editor for services and company details, search, reports, customer reviews. See `docs/new_features_2026_12_15.md` and the security section in `docs/security_report.md`.
 9. **Final payment**: the customer pays the remaining 70% after approving the preview.
 10. **Delivery**: the admin adds the final link, only after the 70% is verified as paid.
 11. **Portfolio** (optional): the admin adds the project to the public portfolio, only if the customer gave permission.

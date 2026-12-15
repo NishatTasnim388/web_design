@@ -7,6 +7,7 @@ use App\Http\Requests\Customer\StoreOrderRequest;
 use App\Models\AiConversation;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Support\Search;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,10 +30,29 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         // Only the logged-in customer's orders. with('service') loads the services in one go.
-        $orders = Order::with('service')
+        $query = Order::with('service')
             ->where('customer_id', $request->user()->id)
-            ->orderBy('id', 'desc')
-            ->get();
+            ->orderBy('id', 'desc');
+
+        // Search: order number or service name
+        $q = Search::clean($request->query('q'));
+        if ($q != '') {
+            $like = Search::like($q);
+            $query->where(function ($w) use ($q, $like) {
+                $w->where('id', ltrim($q, '#'))->orWhereHas('service', function ($s) use ($like) {
+                    $s->where('name', 'like', $like);
+                });
+            });
+        }
+
+        // Filter by status (only the known names)
+        $status = $request->query('status');
+        if ($status && in_array($status, Order::STATUSES)) {
+            $query->where('status', $status);
+        } else {
+            $status = null;
+        }
+        $orders = $query->get();
 
         // After the payment page, SSLCOMMERZ sends the customer back here with
         // ?payment=success|failed|cancelled&order=5  (see PaymentCallbackController).
@@ -52,6 +72,8 @@ class OrderController extends Controller
             'payment' => $payment,
             'paymentMessage' => $paymentMessage,
             'paymentOrderId' => $request->query('order'),
+            'q' => $q,
+            'status' => $status,
         ]);
     }
 

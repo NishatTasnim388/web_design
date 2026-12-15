@@ -160,6 +160,48 @@
                 <x-attachment-list :attachments="$order->attachments" />
             </div>
 
+            {{-- 4c. Review after delivery --}}
+            @if ($order->status == \App\Models\Order::COMPLETED)
+                <div class="card p-6">
+                    <h2 class="font-semibold text-gray-900">Your review</h2>
+                    @if ($order->review)
+                        <div class="mt-3">
+                            <x-stars :rating="$order->review->rating" class="text-xl" />
+                            @if ($order->review->comment)
+                                <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $order->review->comment }}</p>
+                            @endif
+                            <p class="mt-2 text-xs text-gray-500">{{ $order->review->is_public ? 'Shown on our website with your first name.' : 'Only our team can see it.' }}</p>
+                        </div>
+                    @else
+                        <p class="mt-1 text-sm text-gray-500">Your website is delivered. How was your experience?</p>
+                        <form method="POST" action="{{ route('customer.orders.review', $order) }}" class="mt-4" novalidate>
+                            @csrf
+                            <div class="mb-4">
+                                <label for="rating" class="form-label">Stars</label>
+                                <select id="rating" name="rating" class="form-field w-auto {{ $errors->has('rating') ? 'border-red-400 bg-red-50/40' : 'border-gray-300' }}">
+                                    <option value="">-- Choose --</option>
+                                    @for ($i = 5; $i >= 1; $i--)
+                                        <option value="{{ $i }}" @selected(old('rating') == $i)>{{ str_repeat('★', $i) }} ({{ $i }})</option>
+                                    @endfor
+                                </select>
+                                @error('rating')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <x-form-textarea label="Comment (optional)" name="comment" rows="3" />
+                            <label class="mb-5 flex items-center gap-2 text-sm text-gray-700">
+                                <input type="checkbox" name="is_public" value="1" @checked(old('is_public')) class="h-4 w-4 rounded border-gray-300">
+                                You may show my review on the website (with my first name)
+                            </label>
+                            <button type="submit" class="btn btn-primary">Send my review</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
+            {{-- 4b. Messages with the company --}}
+            <x-order-messages :order="$order" />
+
             {{-- 5. Payment history --}}
             <div class="card overflow-hidden">
                 <h2 class="card-header font-semibold text-gray-900">Payments</h2>
@@ -186,6 +228,9 @@
                                     <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $color }}">{{ $payment->status }}</span>
                                 </div>
                                 <p class="mt-1 break-all text-xs text-gray-400">{{ $payment->created_at->format('d M Y') }} · {{ $payment->transaction_id }}</p>
+                                @if ($payment->status == 'Paid')
+                                    <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="mt-1 inline-block text-xs font-semibold text-brand-600 hover:text-brand-700">Receipt</a>
+                                @endif
                             </li>
                         @endforeach
                     </ul>
@@ -199,6 +244,7 @@
                                     <th class="px-6 py-3 font-medium">Amount</th>
                                     <th class="px-6 py-3 font-medium">Status</th>
                                     <th class="px-6 py-3 font-medium">Transaction</th>
+                                    <th class="px-6 py-3 font-medium">Receipt</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line">
@@ -218,6 +264,7 @@
                                         <td class="px-6 py-3 font-semibold text-gray-900">{{ number_format($payment->amount) }} BDT</td>
                                         <td class="px-6 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $color }}">{{ $payment->status }}</span></td>
                                         <td class="px-6 py-3 font-mono text-xs text-gray-500">{{ $payment->transaction_id }}</td>
+                                        <td class="px-6 py-3">@if ($payment->status == 'Paid')<a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Receipt</a>@endif</td>
                                     </tr>
                                 @endforeach
                             </tbody>

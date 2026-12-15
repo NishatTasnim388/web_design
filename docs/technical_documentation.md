@@ -109,5 +109,5 @@ Support tables: `sessions`, `cache`, `jobs`, `password_reset_tokens`, `migration
 - **Services:** `SslCommerzService` (gateway), `OrderService` (place and delete an order).
 - **Middleware:** `role` (EnsureRole), `active` (EnsureActive), global `SecurityHeaders`.
 - **Rules in the models:** `Order::canBeDelivered()`, `canBeAddedToPortfolio()`, `workflowStage()`, `Project::canSendPreview()`, `Task::memberCanUpdate()`.
-- **Tests:** `php artisan test` (259 tests: workflow, state transitions, payments with a fake gateway, security, dashboards, page and route checks).
+- **Tests:** `php artisan test` (301 tests: workflow, state transitions, payments with a fake gateway, security, dashboards, page and route checks).
 - **Review documents:** `docs/code_review_day46` to `day54`, `security_report.md`, `manual_test_and_bug_report.md`.

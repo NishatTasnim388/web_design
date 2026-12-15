@@ -6,6 +6,9 @@ use App\Http\Controllers\Web\Admin\PortfolioController as AdminPortfolioControll
 use App\Http\Controllers\Web\Admin\PreviewController as AdminPreviewController;
 use App\Http\Controllers\Web\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Web\Admin\RevisionController as AdminRevisionController;
+use App\Http\Controllers\Web\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Web\Admin\ServiceController as AdminServiceController;
+use App\Http\Controllers\Web\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Web\Admin\TaskController as AdminTaskController;
 use App\Http\Controllers\Web\Admin\TaskReviewController as AdminTaskReviewController;
 use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
@@ -16,8 +19,13 @@ use App\Http\Controllers\Web\Customer\AssistantController as CustomerAssistantCo
 use App\Http\Controllers\Web\Customer\ChangeRequestController as CustomerChangeRequestController;
 use App\Http\Controllers\Web\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Web\Customer\PreviewController as CustomerPreviewController;
+use App\Http\Controllers\Web\Customer\ReviewController as CustomerReviewController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\OrderMessageController;
 use App\Http\Controllers\Web\PageController;
+use App\Http\Controllers\Web\ReceiptController;
+use App\Http\Controllers\Web\PasswordResetController;
+use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\Team\TaskController as TeamTaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,11 +47,17 @@ Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 
+    // Forgot password: ask for a link, then choose a new password
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+
     // "throttle:10,1" = at most 10 tries per minute (stops password guessing)
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('/login', [AuthController::class, 'login']);
         Route::post('/admin/login', [AuthController::class, 'adminLogin']);
         Route::post('/register', [AuthController::class, 'register']);
+        Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->name('password.email');
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])->name('password.update');
     });
 });
 
@@ -51,9 +65,20 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // My profile (every role): own name, phone and password
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
     // Files attached to an order: admin, the order's customer, or a team member with a task on it
     // (AttachmentController checks who is asking; anyone else gets 404).
     Route::get('/attachments/{attachment}', [AttachmentController::class, 'show'])->name('attachments.show');
+
+    // Messages inside an order (OrderMessageController checks who may write)
+    Route::post('/orders/{order}/messages', [OrderMessageController::class, 'store'])->middleware('throttle:30,1')->name('orders.messages.store');
+
+    // Receipt of a paid payment (ReceiptController: the order's customer or the admin)
+    Route::get('/payments/{payment}/receipt', [ReceiptController::class, 'show'])->name('payments.receipt');
 
     // Customer area: only role "customer"
     Route::middleware('role:customer')->group(function () {
@@ -81,6 +106,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/customer/orders/{order}/request-revision', [CustomerPreviewController::class, 'requestRevision'])->name('customer.orders.request-revision');
         // Report a bug or ask for a change, with screenshots (any time after the work started)
         Route::post('/customer/orders/{order}/changes', [CustomerChangeRequestController::class, 'store'])->name('customer.orders.changes.store');
+        // Rate the delivered website (once)
+        Route::post('/customer/orders/{order}/review', [CustomerReviewController::class, 'store'])->name('customer.orders.review');
     });
 
     // Admin area: only role "admin"
@@ -93,6 +120,18 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/admin/orders/{order}/reject', [AdminOrderController::class, 'reject'])->name('admin.orders.reject');
         // DELETE: an HTML form can only send POST, so the form adds @method('DELETE').
         Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
+
+        Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports');
+
+        // Services and company details (the admin edits them; no need to change the code)
+        Route::get('/admin/services', [AdminServiceController::class, 'index'])->name('admin.services.index');
+        Route::get('/admin/services/new', [AdminServiceController::class, 'create'])->name('admin.services.create');
+        Route::post('/admin/services', [AdminServiceController::class, 'store'])->name('admin.services.store');
+        Route::get('/admin/services/{service}/edit', [AdminServiceController::class, 'edit'])->name('admin.services.edit');
+        Route::put('/admin/services/{service}', [AdminServiceController::class, 'update'])->name('admin.services.update');
+        Route::post('/admin/services/{service}/toggle', [AdminServiceController::class, 'toggle'])->name('admin.services.toggle');
+        Route::get('/admin/settings', [AdminSettingController::class, 'edit'])->name('admin.settings.edit');
+        Route::post('/admin/settings', [AdminSettingController::class, 'update'])->name('admin.settings.update');
 
         // Team members (plan Day 26-27)
         Route::get('/admin/team', [AdminTeamController::class, 'index'])->name('admin.team.index');

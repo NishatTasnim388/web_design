@@ -89,6 +89,9 @@
                 <h3 class="mb-3 mt-5 text-sm font-semibold text-gray-900">Attachments</h3>
                 <x-attachment-list :attachments="$order->attachments" />
             </div>
+
+            {{-- Messages about this order --}}
+            <x-order-messages :order="$order" />
         </div>
 
         {{-- 3. Update progress. On a phone it comes first (order-first): it is what the member does here. --}}

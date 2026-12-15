@@ -13,7 +13,10 @@
     </div>
 
     {{-- Filters: a GET form, so the choice goes into the address (?status=Advance Paid&member=3) --}}
+    <div class="mb-4"><x-search-box :action="route('admin.projects.index')" :q="$q" placeholder="Project or customer" :keep="['status' => $status, 'member' => $memberId]" /></div>
+
     <form method="GET" action="{{ route('admin.projects.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        @if ($q)<input type="hidden" name="q" value="{{ $q }}">@endif
         <div>
             <label for="status" class="mb-1 block text-xs font-medium text-gray-500">Order status</label>
             <select id="status" name="status" onchange="this.form.submit()" class="form-field w-auto border-gray-300 py-2">

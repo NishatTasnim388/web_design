@@ -154,6 +154,18 @@
     </div>
     </section>
 
+    {{-- Reviews of our customers (only the ones they allowed) --}}
+    @if ($reviews->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pb-14 sm:pb-20">
+            <x-section-title eyebrow="Reviews" title="What our customers say" subtitle="Real words from customers whose website we delivered." />
+            <div class="mt-8 grid gap-5 md:grid-cols-3 sm:mt-12">
+                @foreach ($reviews as $review)
+                    <x-review-card :review="$review" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- 5. Call to action --}}
     <section class="mx-auto max-w-7xl px-4 pb-14 sm:pb-24">
         <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-brand-900 to-brand-800 px-5 py-10 text-center text-white sm:px-6 sm:py-16 md:px-16">

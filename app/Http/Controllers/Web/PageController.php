@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\PortfolioItem;
+use App\Models\Review;
 use App\Models\Service;
 use Illuminate\View\View;
 
@@ -23,6 +24,7 @@ class PageController extends Controller
         $services = $this->activeServices();
         $featured = $this->liveWebsites();     // our live shop websites, featured in "Recent work"
         $portfolio = $this->portfolioItems(3); // customer projects, shown when there is no live website
+        $reviews = $this->publicReviews();     // reviews the customers allowed on the website
 
         // The 4 steps in "How it works": [title, text]
         $steps = [
@@ -39,6 +41,7 @@ class PageController extends Controller
             'featured' => $featured,
             'portfolio' => $portfolio,
             'steps' => $steps,
+            'reviews' => $reviews,
         ]);
     }
 
@@ -82,6 +85,12 @@ class PageController extends Controller
             ->whereNotNull('demo_url')
             ->orderBy('id')
             ->get();
+    }
+
+    /** The 3 newest reviews that the customer allowed on the website. */
+    private function publicReviews()
+    {
+        return Review::with(['author', 'order.service'])->where('is_public', true)->orderBy('id', 'desc')->limit(3)->get();
     }
 
     /**

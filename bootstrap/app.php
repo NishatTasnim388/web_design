@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Safe security headers on every response, also 404 pages (see SecurityHeaders).
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        // The company details the admin changed (phone, address, ...)
+        $middleware->append(\App\Http\Middleware\LoadCompanySettings::class);
 
         // Short name "role" for our role middleware.
         $middleware->alias([
