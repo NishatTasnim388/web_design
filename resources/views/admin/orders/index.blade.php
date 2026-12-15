@@ -17,7 +17,7 @@
              onchange="this.form.submit()" sends the form as soon as a status is chosen. --}}
         <form method="GET" action="{{ route('admin.orders.index') }}" class="flex items-center gap-2">
             <label for="status" class="text-sm font-medium text-gray-600">Status</label>
-            @if ($q)<input type="hidden" name="q" value="{{ $q }}">@endif
+            <input type="hidden" name="q" value="{{ $q }}">
             <select id="status" name="status" onchange="this.form.submit()" class="form-field w-auto border-gray-300 py-2">
                 <option value="">All orders</option>
                 @foreach ($statuses as $s)
@@ -29,6 +29,7 @@
 
     <div class="mb-4"><x-search-box :action="route('admin.orders.index')" :q="$q" placeholder="Order no, customer or service" :keep="['status' => $status]" /></div>
 
+    <div id="live-results">
     {{-- Quick filter buttons for the most used statuses --}}
     <div class="mb-6 flex flex-wrap gap-2">
         @foreach (['' => 'All', 'Pending' => 'New', 'Offered' => 'Offered', 'Accepted' => 'Accepted', 'Advance Paid' => 'Advance Paid', 'Completed' => 'Completed'] as $value => $label)
@@ -128,4 +129,5 @@
             </div>
         </div>
     @endif
+    </div>
 @endsection

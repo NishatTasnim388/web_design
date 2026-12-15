@@ -47,7 +47,7 @@
         <div class="mb-6 flex flex-wrap items-center gap-3">
             <x-search-box :action="route('customer.orders.index')" :q="$q" placeholder="Order no or service" :keep="['status' => $status]" />
             <form method="GET" action="{{ route('customer.orders.index') }}" class="flex items-center gap-2">
-                @if ($q)<input type="hidden" name="q" value="{{ $q }}">@endif
+                <input type="hidden" name="q" value="{{ $q }}">
                 <select name="status" onchange="this.form.submit()" class="form-field w-auto border-gray-300 py-2" aria-label="Status">
                     <option value="">All statuses</option>
                     @foreach (\App\Models\Order::STATUSES as $s)
@@ -58,6 +58,7 @@
         </div>
     @endif
 
+    <div id="live-results">
     @if ($orders->isEmpty() && ($q || $status))
         <div class="card px-6 py-12 text-center text-gray-500">No order matches your search.</div>
     @elseif ($orders->isEmpty())
@@ -102,5 +103,6 @@
                 </div>
             </a>
         @endforeach
+    </div>
     </div>
 @endsection
