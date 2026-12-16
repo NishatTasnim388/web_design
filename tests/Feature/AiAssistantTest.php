@@ -8,9 +8,10 @@ use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
-/** AI Order Assistant (requirement 6.10). The Claude API is faked: no real call, no real key. */
+/** AI Order Assistant (requirement 6.10). The Gemini API is faked: no real call, no real key. */
 class AiAssistantTest extends TestCase
 {
     use RefreshDatabase;
@@ -21,16 +22,18 @@ class AiAssistantTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.anthropic.key' => 'test-key']);
+        config(['services.gemini.key' => 'test-key']);
         $this->customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
         $this->shop = Service::create(['name' => 'E-commerce Website', 'description' => 'x', 'is_active' => true]);
         Service::create(['name' => 'Landing Page', 'description' => 'x', 'is_active' => true]);
     }
 
     /** Make the fake AI answer with this text. */
-    private function aiSays(string $text): void
+    private function aiSays(string $text, string $finishReason = 'STOP'): void
     {
-        Http::fake(['api.anthropic.com/*' => Http::response(['content' => [['type' => 'text', 'text' => $text]]], 200)]);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [['content' => ['role' => 'model', 'parts' => [['text' => $text]]], 'finishReason' => $finishReason]],
+        ], 200)]);
     }
 
 
@@ -50,8 +53,9 @@ class AiAssistantTest extends TestCase
 
         // The key goes to the AI only in a header, and the instructions forbid prices
         Http::assertSent(function ($request) {
-            return $request->hasHeader('x-api-key', 'test-key')
-                && str_contains($request['system'], 'Never give a price');
+            return $request->hasHeader('x-goog-api-key', 'test-key')
+                && ! str_contains($request->url(), 'test-key')
+                && str_contains($request['systemInstruction']['parts'][0]['text'], 'Never give a price');
         });
     }
 
@@ -124,7 +128,7 @@ class AiAssistantTest extends TestCase
 
     public function test_the_order_works_without_the_assistant(): void
     {
-        config(['services.anthropic.key' => null]);
+        config(['services.gemini.key' => null]);
 
         $this->actingAs($this->customer)->get('/customer/assistant')->assertOk()->assertSee('not available');
         $this->actingAs($this->customer)->post('/customer/assistant', ['message' => 'hello'])->assertSessionHas('error');
@@ -138,11 +142,58 @@ class AiAssistantTest extends TestCase
 
     public function test_when_the_ai_service_fails_the_customer_gets_a_message(): void
     {
-        Http::fake(['api.anthropic.com/*' => Http::response('error', 500)]);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response('error', 500)]);
 
         $this->actingAs($this->customer)->post('/customer/assistant', ['message' => 'hello'])
             ->assertSessionHas('error');
         $this->assertEquals(0, AiConversation::count()); // the failed message is not saved
+    }
+
+    public function test_a_busy_ai_service_is_tried_once_more(): void
+    {
+        Sleep::fake();
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push(['error' => ['message' => 'The model is overloaded.']], 503)
+            ->push(['candidates' => [[
+                'content' => ['parts' => [['text' => '{"reply": "How many pages?", "service": null, "summary": null}']]],
+                'finishReason' => 'STOP',
+            ]]]),
+        ]);
+
+        $this->actingAs($this->customer)->post('/customer/assistant', ['message' => 'hello'])->assertSessionMissing('error');
+        $this->assertEquals('How many pages?', AiConversation::firstOrFail()->messages[1]['content']);
+        Http::assertSentCount(2);
+    }
+
+    public function test_a_cut_off_or_blocked_answer_is_not_shown(): void
+    {
+        $this->aiSays('{"reply": "How many prod', 'MAX_TOKENS');
+
+        $this->actingAs($this->customer)->post('/customer/assistant', ['message' => 'hello'])
+            ->assertSessionHas('error');
+        $this->assertEquals(0, AiConversation::count());
+    }
+
+    public function test_the_chat_is_sent_in_geminis_format(): void
+    {
+        $messages = [];
+        for ($i = 0; $i < 12; $i++) {
+            $messages[] = ['role' => 'user', 'content' => 'question '.$i];
+            $messages[] = ['role' => 'assistant', 'content' => 'answer '.$i, 'service' => null];
+        }
+        AiConversation::create(['customer_id' => $this->customer->id, 'messages' => $messages]);
+        $this->aiSays(json_encode(['reply' => 'OK', 'service' => null, 'summary' => null]));
+
+        $this->actingAs($this->customer)->post('/customer/assistant', ['message' => 'the newest one']);
+
+        // Only "user" and "model" in turns, starting and ending with the customer
+        Http::assertSent(function ($request) {
+            $roles = array_column($request['contents'], 'role');
+
+            return count($roles) == 19
+                && $roles[0] == 'user' && $roles[1] == 'model' && $roles[18] == 'user'
+                && $request['contents'][18]['parts'][0]['text'] == 'the newest one';
+        });
     }
 
     public function test_the_message_limit_stops_the_customer(): void

@@ -43,10 +43,10 @@ return [
     ],
 
 
-    // AI Order Assistant (Claude API). The key stays on the server (.env), never in a Blade page.
-    'anthropic' => [
-        'key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+    // AI Order Assistant (Google Gemini API). The key stays on the server (.env), never in a Blade page.
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
 ];
