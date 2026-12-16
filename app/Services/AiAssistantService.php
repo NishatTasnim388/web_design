@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
- * Talks to the Claude API for the AI Order Assistant (requirement 6.10).
+ * Talks to the Google Gemini API for the AI Order Assistant (requirement 6.10).
  * Only the server calls it, so the API key is never sent to the browser.
  *
  * The assistant only HELPS to prepare an order: it asks questions, suggests a service
@@ -17,10 +19,21 @@ class AiAssistantService
     /** At most this many questions and answers are sent to the AI each time. */
     private const HISTORY = 20;
 
+    /** The shape of the answer we ask Gemini for (JSON Schema). readAnswer() still checks it. */
+    private const ANSWER_SCHEMA = [
+        'type' => 'object',
+        'properties' => [
+            'reply' => ['type' => 'string'],
+            'service' => ['type' => ['string', 'null']],
+            'summary' => ['type' => ['string', 'null']],
+        ],
+        'required' => ['reply', 'service', 'summary'],
+    ];
+
     /** True when the API key is filled in .env. */
     public function isConfigured(): bool
     {
-        return filled(config('services.anthropic.key'));
+        return filled(config('services.gemini.key'));
     }
 
     /**
@@ -35,26 +48,67 @@ class AiAssistantService
      */
     public function reply(array $messages, array $serviceNames): array
     {
-        $response = Http::withHeaders([
-            'x-api-key' => config('services.anthropic.key'),
-            'anthropic-version' => '2023-06-01',
-        ])->timeout(30)->post('https://api.anthropic.com/v1/messages', [
-            'model' => config('services.anthropic.model'),
-            'max_tokens' => 700,
-            'system' => $this->instructions($serviceNames),
-            'messages' => array_slice($messages, -self::HISTORY),
-        ]);
+        // The key goes in a header, not in the URL, so it never ends up in a log file.
+        $response = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
+            ->timeout(30)
+            // Gemini is sometimes busy (503) for a moment: try once more. Other errors are not repeated.
+            ->retry(2, 1000, fn ($e) => $e instanceof RequestException && $e->response->status() == 503, throw: false)
+            ->post('https://generativelanguage.googleapis.com/v1beta/models/'.config('services.gemini.model').':generateContent', [
+                'systemInstruction' => ['parts' => [['text' => $this->instructions($serviceNames)]]],
+                'contents' => $this->toGemini($messages),
+                'generationConfig' => [
+                    'maxOutputTokens' => 2048, // includes the model's own thinking
+                    'responseFormat' => ['text' => ['mimeType' => 'APPLICATION_JSON', 'schema' => self::ANSWER_SCHEMA]],
+                ],
+            ]);
 
         if (! $response->successful()) {
+            // For the developer, in storage/logs/laravel.log: for example a wrong key (400) or the free limit (429)
+            Log::warning('Gemini did not answer: '.$response->status().' '.$response->json('error.message'));
             throw new RuntimeException('The AI service did not answer.');
         }
 
-        $text = $response->json('content.0.text');
-        if (! is_string($text) || trim($text) === '') {
-            throw new RuntimeException('The AI service sent an empty answer.');
+        // STOP = a complete answer. Anything else (cut off, blocked for safety) is not shown to the customer.
+        $finish = $response->json('candidates.0.finishReason');
+        $text = $this->answerText($response->json('candidates.0.content.parts') ?? []);
+        if ($finish !== 'STOP' || trim($text) === '') {
+            Log::warning('Gemini sent no complete answer: '.($finish ?? $response->json('promptFeedback.blockReason') ?? 'empty'));
+            throw new RuntimeException('The AI service sent no complete answer.');
         }
 
         return $this->readAnswer($text, $serviceNames);
+    }
+
+    /** Our chat in Gemini's format: the AI's role is called "model", and the chat starts with the customer. */
+    private function toGemini(array $messages): array
+    {
+        $messages = array_slice($messages, -self::HISTORY);
+        while ($messages && $messages[0]['role'] != 'user') {
+            array_shift($messages);
+        }
+
+        $contents = [];
+        foreach ($messages as $message) {
+            $contents[] = [
+                'role' => $message['role'] == 'user' ? 'user' : 'model',
+                'parts' => [['text' => $message['content']]],
+            ];
+        }
+
+        return $contents;
+    }
+
+    /** Gemini may send the answer in several parts. Parts marked "thought" are its own notes, not the answer. */
+    private function answerText(array $parts): string
+    {
+        $text = '';
+        foreach ($parts as $part) {
+            if (empty($part['thought'])) {
+                $text .= $part['text'] ?? '';
+            }
+        }
+
+        return $text;
     }
 
     /** The rules we give to the AI. */
@@ -65,7 +119,11 @@ class AiAssistantService
             ."what the website is for, number of pages, number of products, online payment, delivery system, budget idea and timeline. "
             ."Services you may suggest: ".implode(', ', $serviceNames).". "
             ."Never give a price or a deadline. Never say the order is placed or approved: the customer places it, and only the admin sets price and deadline. "
-            ."Answer in the language the customer uses.\n\n"
+            ."You cannot send anything to the admin, so never say that you sent, submitted or forwarded something. "
+            ."When the summary is ready, or when the customer asks you to place the order, tell them to press the button "
+            ."\"Use this in my order form\", check the form and press Place Order themselves. "
+            ."Always reply in the customer's own language. Many customers write Banglish (Bangla in Latin letters, for example "
+            ."\"Ami ekta website banate chai\"): then reply in Banglish too, not in English and not in Bangla or Hindi script.\n\n"
             ."Always answer with ONLY a JSON object, nothing else, with these keys:\n"
             ."\"reply\": your message to the customer (short, plain text);\n"
             ."\"service\": the best service name from the list, or null if you do not know yet;\n"

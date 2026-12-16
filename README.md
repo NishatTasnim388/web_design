@@ -99,7 +99,7 @@ Set these in the server's `.env` (never commit `.env`):
 What is already protected (checked in `tests/Feature/SecurityTest.php`): text is escaped (no XSS), all queries are bound (no SQL injection), only http(s) links are accepted, uploads are checked and private, other people's orders give 404, login is limited to 10 tries a minute, and pages send safe headers.
 
 ## Documentation
-- `docs/ai_assistant.md`: the AI Order Assistant (needs `ANTHROPIC_API_KEY` in `.env`).
+- `docs/ai_assistant.md`: the AI Order Assistant (needs `GEMINI_API_KEY` in `.env`).
 - `docs/technical_documentation.md`: route list, view and component tree, model-to-table map.
 - `docs/code_review_day46...day54.md`: code reviews (structure, auth, orders, payments, projects, pages, flows, dashboards, refactoring).
 - `docs/security_report.md` and `docs/manual_test_and_bug_report.md`: security checks and manual tests.

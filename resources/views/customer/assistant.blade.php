@@ -13,7 +13,7 @@
 
     {{-- Privacy notice: the customer must know this is an AI and where the text goes --}}
     <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-        This assistant is an <strong>AI</strong>. What you write is sent to an external AI service. It cannot give a price or a deadline and it does not place the order:
+        This assistant is an <strong>AI</strong>. What you write is sent to an external AI service (Google Gemini), which may use it to improve its products. Do not write passwords or private details. It cannot give a price or a deadline and it does not place the order:
         you check and send the order yourself, and only our admin sets the price.
     </div>
 
