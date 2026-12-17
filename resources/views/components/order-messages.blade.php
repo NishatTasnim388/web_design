@@ -11,8 +11,8 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'card p-5 sm:p-6']) }}>
-    <h2 class="font-semibold text-gray-900">Messages</h2>
-    <p class="mt-1 text-sm text-gray-500">Ask a question or give an answer about this order.</p>
+    <h2 class="font-semibold text-gray-900">Messages <span class="text-sm font-normal text-gray-400">(optional)</span></h2>
+    <p class="mt-1 text-sm text-gray-500">Ask a question or give an answer about this order. You do not have to write anything.</p>
 
     @if ($messages->isEmpty())
         <p class="mt-4 text-sm text-gray-400">No messages yet.</p>
@@ -35,7 +35,7 @@
 
     <form method="POST" action="{{ route('orders.messages.store', $order) }}" class="mt-5" novalidate>
         @csrf
-        <textarea name="body" rows="3" placeholder="Write a message..." class="form-field {{ $errors->has('body') ? 'border-red-400 bg-red-50/40' : 'border-gray-300' }}">{{ old('body') }}</textarea>
+        <textarea name="body" rows="3" placeholder="Write a message (optional)..." class="form-field {{ $errors->has('body') ? 'border-red-400 bg-red-50/40' : 'border-gray-300' }}">{{ old('body') }}</textarea>
         @error('body')
             <p class="form-error">{{ $message }}</p>
         @enderror

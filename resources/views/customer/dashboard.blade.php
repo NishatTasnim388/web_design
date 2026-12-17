@@ -34,8 +34,17 @@
                 @php
                     $advancePaid = $order->payments->where('type', 'advance')->where('status', 'Paid')->isNotEmpty();
                     $finalPaid = $order->payments->where('type', 'final')->where('status', 'Paid')->isNotEmpty();
+
+                    // A payment waits for the customer: the advance after accepting the offer, the final 70% after approving the preview.
+                    // This is the most important thing for the customer, so it gets a coloured "Pay now" box.
+                    $payDue = null;
+                    if ($order->status == \App\Models\Order::ACCEPTED && ! $advancePaid) {
+                        $payDue = ['Pay the 30% advance to start your project', $order->advanceAmount()];
+                    } elseif ($order->status == \App\Models\Order::PREVIEW_APPROVED && ! $finalPaid) {
+                        $payDue = ['Pay the remaining 70% to get your website', $order->finalAmount()];
+                    }
                 @endphp
-                <div class="card p-5 sm:p-6 {{ $order->statusAccent() }}">
+                <div class="card p-5 sm:p-6 {{ $order->statusAccent() }} {{ $payDue ? 'ring-2 ring-amber-400 shadow-lg shadow-amber-200/50' : '' }}">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <a href="{{ route('customer.orders.show', $order) }}" class="font-semibold text-gray-900 hover:text-brand-700">{{ $order->service->name }}</a>
@@ -43,6 +52,20 @@
                         </div>
                         <x-status-badge :order="$order" />
                     </div>
+
+                    {{-- Payment due: a box that stands out, with the amount and a button to the order page where the customer pays --}}
+                    @if ($payDue)
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-400 text-white"><x-icon name="shield" class="h-5 w-5" /></span>
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-amber-900">{{ $payDue[0] }}</p>
+                                    <p class="text-sm text-amber-800">Amount to pay: <strong>{{ number_format($payDue[1]) }} BDT</strong></p>
+                                </div>
+                            </div>
+                            <a href="{{ route('customer.orders.show', $order) }}" class="btn btn-primary">Pay now <x-icon name="arrow-right" class="h-4 w-4" /></a>
+                        </div>
+                    @endif
 
                     <x-progress-bar :value="$order->workflowPercent()" class="mt-4" />
                     <div class="mt-4">
@@ -52,7 +75,7 @@
                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
                         <div class="flex flex-wrap gap-2">
                             @if ($order->price)
-                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $advancePaid ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">
+                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $advancePaid ? 'bg-green-50 text-green-700' : ($payDue ? 'bg-amber-400 text-white shadow-sm' : 'bg-amber-50 text-amber-700') }}">
                                     30% advance: {{ $advancePaid ? 'Paid' : 'Not paid' }}
                                 </span>
                                 <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $finalPaid ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' }}">
