@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 /**
  * Day 40: the WHOLE workflow, from the order to the portfolio, through the real pages and buttons.
- * Only the SSLCOMMERZ payment page is replaced: markAsPaid() is what its success callback calls.
+ * Only the bKash payment page is replaced: markAsPaid() is what the bKash callback calls.
  *
  *   customer orders -> admin offers -> customer accepts -> 30% paid -> project + tasks
  *   -> member submits -> admin corrects, then approves -> preview sent -> customer asks for a revision
@@ -141,7 +141,7 @@ class FullWorkflowTest extends TestCase
         $this->actingAs($admin)->get('/admin/orders/'.$order->id)->assertOk()->assertSee('Activity history');
     }
 
-    /** Makes a Pending payment and marks it Paid, exactly as the SSLCOMMERZ success callback does. */
+    /** Makes a Pending payment and marks it Paid, exactly as the bKash callback does. */
     private function pay(Order $order, string $type, int $amount): void
     {
         $payment = Payment::create([

@@ -104,7 +104,7 @@ The admin enters the member's details. Invalid input or an existing email return
 
 *Figure 4.7: Activity diagram for accepting the offer and making payments*
 
-The same flow handles the 30% advance and the 70% final payment. The customer is redirected to the SSLCOMMERZ sandbox. A failed or cancelled payment is recorded and can be retried. A successful result is verified on the backend; an invalid result is rejected and a repeated confirmation is ignored. The order then becomes *Advance Paid* or *Fully Paid*.
+The same flow handles the 30% advance and the 70% final payment. The customer is redirected to the bKash sandbox. A failed or cancelled payment is recorded and can be retried. A successful result is verified on the backend; an invalid result is rejected and a repeated confirmation is ignored. The order then becomes *Advance Paid* or *Fully Paid*.
 
 **[Insert Figure 4.8: `activity_swimlane_day6.drawio`, page 6]**
 
@@ -223,7 +223,7 @@ Risks were found by going through the requirements, the technology stack, the 12
 
 | ID | Risk | Category | Description |
 |---|---|---|---|
-| R1 | Payment gateway integration problems | Technical | The SSLCOMMERZ sandbox may be slow or unavailable, and its IPN cannot reach a localhost server, so payment results may not arrive. |
+| R1 | Payment gateway integration problems | Technical | The bKash sandbox may be slow or unavailable, so a payment result may not arrive. |
 | R2 | Schedule delay | Project | Coding is planned for only six weeks (Weeks 3–8); any delay pushes back testing and documentation. |
 | R3 | Scope creep | Project | New features (for example extra AI features, chat or invoices) may be added and take time from the core workflow. |
 | R4 | Requirement changes | Business | The supervisor or the company may change rules, such as the payment split or the review steps, after development starts. |
@@ -263,7 +263,7 @@ Each risk has a strategy: **avoid** (remove the cause), **mitigate** (lower the 
 
 | ID | Strategy | Planned response |
 |---|---|---|
-| R1 | Mitigate | Build and test the payment module early, in Week 5. Verify every payment with the SSLCOMMERZ validation API from the success URL, so the result does not depend only on the IPN. Use a tunnel such as ngrok when the IPN must be tested. Keep a clearly labelled simulation as a fallback. |
+| R1 | Mitigate | Build and test the payment module early, in Week 5. Confirm every payment from our own server with the bKash Execute API. If bKash does not answer, keep the payment Pending and ask the Query API before the customer can pay again. Keep a clearly labelled simulation as a fallback. |
 | R2 | Mitigate | Follow the weekly plan; build Must-Have features first; track progress every day in the Daily Evaluation form; use the review days in Weeks 10–11 as buffer. |
 | R3 | Avoid | Keep to the MoSCoW list and the out-of-scope list. Add a new feature only if the supervisor agrees and the core workflow already works end to end. |
 | R4 | Mitigate | Get the requirements and diagrams approved in Weeks 1–2. Keep business rules (percentages, statuses) in one place in the code so they are easy to change. |

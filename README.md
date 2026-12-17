@@ -1,5 +1,5 @@
 # web_design
-A Web Design Company Management System built with Laravel (Blade pages), Tailwind CSS, and MySQL. Features include customer order management, admin dashboard, team task assignment, project tracking, payment management (SSLCOMMERZ), and AI-powered customer assistance.
+A Web Design Company Management System built with Laravel (Blade pages), Tailwind CSS, and MySQL. Features include customer order management, admin dashboard, team task assignment, project tracking, payment management (bKash), and AI-powered customer assistance.
 
 This folder is one Laravel project (no separate backend or frontend folder). The project documents, diagrams and study notes are in `docs/`.
 
@@ -62,7 +62,7 @@ Change these passwords before any real use. Customers can also register on `/reg
 1. **Browse**: public pages and the portfolio.
 2. **Order**: the customer registers and places an order (with files if needed).
 3. **Proposal**: the admin sends a price and deadline; the customer accepts.
-4. **Advance payment**: the customer pays 30% on the SSLCOMMERZ sandbox page.
+4. **Advance payment**: the customer pays 30% on the bKash sandbox page.
 5. **Planning**: the admin starts the project and gives tasks to team members.
 6. **Development**: team members update their progress.
 7. **Internal review**: a member submits a note and a link; the admin approves it or sends it back with corrections.
@@ -77,7 +77,7 @@ Change these passwords before any real use. Customers can also register on `/reg
 1. Log in as **team@webdesign.test**: open My Tasks, open a task, move the progress, press **Submit for review**.
 2. Log in as the **admin**: open Projects, open the project, press **Approve** (or **Request corrections**). When every task is approved, add a preview link and press **Send preview**.
 3. Log in as the **customer** that owns the order: open the order, press **Review the preview**, then **Approve** or **Request revisions**.
-4. After approving, the customer pays 70%. The SSLCOMMERZ sandbox needs `SSLCZ_STORE_ID` and `SSLCZ_STORE_PASSWORD` in `.env` (free test account, see `.env.example`).
+4. After approving, the customer pays 70%. The bKash sandbox needs `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_APP_KEY` and `BKASH_APP_SECRET` in `.env` (see `.env.example`).
 5. The admin opens the order, adds the delivery link, then (if the customer allowed it) adds it on the **Portfolio** page.
 
 ## Good to know
@@ -92,7 +92,7 @@ Set these in the server's `.env` (never commit `.env`):
 - A new `APP_KEY` (`php artisan key:generate`), and a strong database password.
 - `APP_URL=https://your-domain` and use **HTTPS**. Then also set `SESSION_SECURE_COOKIE=true` and `SESSION_ENCRYPT=true`.
 - Change the demo passwords (`SEED_ADMIN_PASSWORD`, or do not run the demo seeders at all). The demo logins are public in this README.
-- Put the real SSLCOMMERZ store id/password and set `SSLCZ_SANDBOX=false` only when you go live.
+- Keep `BKASH_BASE_URL` on the sandbox address; the live address and live bKash merchant keys are only for real money.
 - Run `php artisan migrate --force`, `npm run build`, `php artisan config:cache route:cache view:cache`.
 - Point the web server at the `public/` folder only.
 

@@ -64,8 +64,7 @@ All pages are normal HTML pages; every POST form has `@csrf`. Roles: **P** = pub
 
 | Method | Address | Controller@method | What it does |
 |--------|---------|-------------------|--------------|
-| POST | `/api/payment/sslcommerz/success`, `/fail`, `/cancel` | PaymentCallbackController | confirm with the gateway, then redirect to `/customer/orders?payment=...` |
-| POST | `/api/payment/sslcommerz/ipn` | PaymentCallbackController@ipn | server-to-server confirmation (same checks) |
+| GET | `/api/payment/bkash/callback/{transactionId}` | PaymentCallbackController@bkash | confirm with bKash, then redirect to `/customer/orders?payment=...` |
 
 ## 2. View and component tree
 
@@ -106,7 +105,7 @@ Support tables: `sessions`, `cache`, `jobs`, `password_reset_tokens`, `migration
 
 ## 4. Other parts
 
-- **Services:** `SslCommerzService` (gateway), `OrderService` (place and delete an order).
+- **Services:** `BkashService` (gateway), `OrderService` (place and delete an order).
 - **Middleware:** `role` (EnsureRole), `active` (EnsureActive), global `SecurityHeaders`.
 - **Rules in the models:** `Order::canBeDelivered()`, `canBeAddedToPortfolio()`, `workflowStage()`, `Project::canSendPreview()`, `Task::memberCanUpdate()`.
 - **Tests:** `php artisan test` (301 tests: workflow, state transitions, payments with a fake gateway, security, dashboards, page and route checks).

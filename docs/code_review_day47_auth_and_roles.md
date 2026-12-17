@@ -69,7 +69,7 @@ It covers **every** logged-in URL, including `/attachments/{id}` and `/logout` (
 | `/team/...` (my tasks, submit) | `auth` + `role:team_member` | to `/customer` | yes | to `/admin` | to Login |
 | `/attachments/{id}` | `auth` only | own orders | orders where he has a task | all | to Login |
 | `POST /logout` | `auth` | yes | yes | yes | to Login |
-| `/api/payment/sslcommerz/*` | none (called by SSLCOMMERZ, checked on the server) | | | | |
+| `/api/payment/bkash/callback/*` | none (the browser comes back from bKash; checked on the server) | | | | |
 
 On top of the role, **the data** is checked in the controller or model:
 - A customer sees only his own orders: `checkOwner()` gives **404** for another person's order.

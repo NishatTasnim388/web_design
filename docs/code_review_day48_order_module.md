@@ -32,11 +32,11 @@ each one first checks the current status. There is no generic "set status" route
 | 3 | Pending | Rejected | **Admin** rejects | `Admin\OrderController@reject` | A reason of 5+ characters |
 | 4 | Offered | Accepted | **Customer** (owner) accepts | `Customer\OrderController@accept` | |
 | 5 | Offered | Cancelled | **Customer** (owner) declines | `Customer\OrderController@decline` | |
-| 6 | Accepted | Advance Paid | **Payment** (SSLCOMMERZ success or IPN, not a person) | `Payment::markAsPaid` | A verified 30% payment (tran_id, BDT, amount checked) |
+| 6 | Accepted | Advance Paid | **Payment** (confirmed by bKash, not a person) | `Payment::markAsPaid` | A verified 30% payment (transaction id, BDT, amount checked) |
 | 7 | Advance Paid | Preview Sent | **Admin** sends the preview link | `Admin\PreviewController@send` | Every task of the project is Approved (`Project::canSendPreview`) |
 | 8 | Preview Sent | Preview Approved | **Customer** (owner) approves | `Customer\PreviewController@approve` | Also saves the portfolio permission |
 | 9 | Preview Sent | Advance Paid | **Customer** (owner) asks for revisions | `Customer\PreviewController@requestRevision` | Saves an Open revision request (10+ chars). The admin adds correction tasks; sending a new preview resolves the request |
-| 10 | Preview Approved | Fully Paid | **Payment** (success or IPN) | `Payment::markAsPaid` | A verified 70% payment |
+| 10 | Preview Approved | Fully Paid | **Payment** (confirmed by bKash) | `Payment::markAsPaid` | A verified 70% payment |
 | 11 | Fully Paid | Completed | **Admin** delivers | `Admin\DeliveryController@store` | A **Paid** final payment exists (`Order::canBeDelivered`) and a valid delivery link |
 
 Row 9 is the only step **backwards**: the order returns to `Advance Paid` (development) and the loop 7 -> 9 -> 7 can repeat.

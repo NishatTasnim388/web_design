@@ -22,7 +22,7 @@ Demo logins come from `database/seeders/UserSeeder.php`.
 | 9 | Send offer 20,000 BDT with a deadline: status Offered | Admin | Pass |
 | 10 | Offer page shows 30% = 6,000 and 70% = 14,000 (correct split) | Customer | Pass |
 | 11 | Accept the offer: status Accepted, "Pay 6,000 BDT" button shown | Customer | Pass |
-| 12 | Press Pay when SSLCOMMERZ keys are missing: a friendly message, no crash, order unchanged | Customer | Pass |
+| 12 | Press Pay when the bKash keys are missing: a friendly message, no crash, order unchanged | Customer | Pass |
 | 13 | Team member sees only own tasks; a wrong URL shows the custom 404 page | Team | Pass |
 | 14 | Update progress (In Progress, 60%) | Team | Pass |
 | 15 | Submit work with an empty note and a bad link: both messages shown | Team | Pass |
@@ -42,8 +42,8 @@ Demo logins come from `database/seeders/UserSeeder.php`.
 
 ## 2. Not testable by hand (honest limits)
 
-- **Real SSLCOMMERZ payment page**: no sandbox keys are set. The payment logic (amount, currency,
-  `tran_id` checks, IPN) is covered by `PaymentVerificationTest` instead.
+- **Real bKash payment page**: no sandbox keys are set. The payment logic (amount, currency,
+  transaction id checks, no answer from bKash) is covered by `PaymentVerificationTest` instead.
 - **File upload** (order attachments, portfolio picture): the browser pane has no file picker. Covered
   by `PortfolioTest` and the order tests.
 - **Logout, login throttle, email**: logout was used on every role switch and works. The login throttle

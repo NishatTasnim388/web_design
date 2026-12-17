@@ -21,7 +21,7 @@ Order → Admin approval (price + deadline) → 30% advance payment → Task ass
 | Admin | seeder দিয়ে বানানো system account | order approve, task assign, review, delivery |
 | Team Member | admin বানায় | নিজের task-এর কাজ জমা দেয় |
 
-Payment Gateway (SSLCOMMERZ) আর AI service **actor না**, এগুলো বাইরের system।
+Payment Gateway (bKash) আর AI service **actor না**, এগুলো বাইরের system।
 
 ### ১.৩ Technology আর কেন
 | অংশ | Technology | কেন |
@@ -162,7 +162,7 @@ Migration হলো **database table বানানোর PHP code**। হা�
 - `guest` middleware: login করা user `/login` খুললে নিজের home-এ চলে যায়।
 - `throttle:10,1` = **১ মিনিটে সর্বোচ্চ ১০ বার**। Password অনুমান করে বারবার চেষ্টা (brute force) আটকায়।
 - প্রতিটা route-এর একটা নাম আছে (`->name('login')`), তাই Blade-এ `route('login')` লিখলেই URL পাওয়া যায়।
-- `routes/api.php`-এ এখন শুধু SSLCOMMERZ-এর payment callback আছে (ওগুলো অন্য website থেকে আসে, তাই session আর CSRF ছাড়া)।
+- `routes/api.php`-এ এখন শুধু bKash-এর payment callback আছে (browser অন্য website থেকে ফিরে আসে, তাই session ছাড়া)।
 
 #### FormRequest (Validation)
 ফাইল: `app/Http/Requests/Auth/`

@@ -27,7 +27,7 @@ To develop a web-based management system that runs one complete order-to-deliver
 1. To build a public website where visitors can view the company's services and portfolio without an account.
 2. To provide secure registration and login with role-based access control for Customer, Admin and Team Member.
 3. To let customers place orders online and let the admin approve or reject them and propose a price and deadline that the customer must accept.
-4. To integrate the SSLCOMMERZ sandbox for a 30% advance and a 70% final payment, verified on the backend.
+4. To integrate the bKash sandbox for a 30% advance and a 70% final payment, verified on the backend.
 5. To let the admin manage team members, create projects and tasks, and assign each task to one team member.
 6. To let team members update task progress and submit work with a note and a link, and let the admin approve the work or request corrections.
 7. To let customers track progress, review a preview, approve it or request revisions, and receive the final delivery only after full payment.
@@ -49,7 +49,7 @@ The MoSCoW method sorts the requirements into four groups: **Must have** (the sy
 | M4 | Customer places an order with service and project details | 6.3 |
 | M5 | Admin views, approves or rejects an order and sets the price and deadline | 6.3 |
 | M6 | Customer accepts the proposed price and deadline before any payment | 6.3, 8.1 |
-| M7 | 30% advance payment through the SSLCOMMERZ sandbox, verified on the backend | 6.4 |
+| M7 | 30% advance payment through the bKash sandbox, verified on the backend | 6.4 |
 | M8 | 70% final payment after the customer approves the preview | 6.4, 8.3 |
 | M9 | Payment records with type, amount, status and transaction reference; no duplicate confirmation | 6.4, 7 |
 | M10 | Admin adds, views and deactivates team-member accounts | 6.5 |
@@ -77,7 +77,7 @@ The MoSCoW method sorts the requirements into four groups: **Must have** (the sy
 | ID | Requirement | Spec ref. |
 |---|---|---|
 | C1 | Admin adds a delivered project to the public portfolio with the customer's permission | 6.9 |
-| C2 | Clearly labelled bKash and Nagad simulation where the sandbox does not support them | 5 |
+| C2 | Clearly labelled Nagad simulation (bKash itself is real sandbox, see M7) | 5 |
 | C3 | Simple admin dashboard with counts of orders, payments and tasks | — |
 | C4 | Email notification when the order status changes | — |
 
@@ -124,7 +124,7 @@ The Waterfall model needs all requirements fixed at the start and produces worki
 | 2 | Analysis and design | All UML diagrams, ER diagram, database and UI design |
 | 3 | Increment 1: Setup, database, authentication, public website | Login with roles; public pages work |
 | 4 | Increment 2: Order management and proposal | Customer orders; admin approves and sets price |
-| 5 | Increment 3: Payment processing | 30% and 70% payments through SSLCOMMERZ sandbox |
+| 5 | Increment 3: Payment processing | 30% and 70% payments through bKash sandbox |
 | 6 | Increment 4: Team, projects and tasks | Team members, projects, task assignment and submission |
 | 7 | Increment 5: Review, revision and delivery | Internal review, customer preview, delivery |
 | 8 | Increment 6: Dashboard, portfolio, AI assistant, integration | Full end-to-end workflow |

@@ -60,7 +60,7 @@ An Order and a Task move through fixed states, and only certain changes are allo
 Every payment attempt is saved as its own Payment record with a type, amount, status and gateway transaction ID, instead of only changing a field on the order. This keeps a full history, makes failed attempts visible, and prevents the same transaction from being confirmed twice.
 
 ### 3.6 Adapter (Gateway Wrapper)
-The payment gateway and the AI service are external systems. Each is called through one wrapper class (for example `PaymentGatewayService` and `AiAssistantService`) with simple methods such as `createSession()`, `validate()` and `chat()`. The rest of the code does not depend on SSLCOMMERZ or a particular AI provider, so the bKash/Nagad simulation or another AI model can be swapped in, and both can be replaced with fakes in tests.
+The payment gateway and the AI service are external systems. Each is called through one wrapper class (for example `BkashService` and `AiAssistantService`) with simple methods such as `createPayment()`, `executePayment()` and `chat()`. The rest of the code does not depend on bKash or a particular AI provider, so another payment gateway or AI model can be swapped in, and both can be replaced with fakes in tests.
 
 ### 3.7 Service Layer
 Business actions that touch several models, such as "verify payment and update order status", are written in service classes instead of inside controllers. Controllers stay small, and the same logic can be reused and tested.

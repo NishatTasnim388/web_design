@@ -7,7 +7,7 @@ use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
+use Tests\Concerns\FakesBkash;
 use Tests\TestCase;
 
 /**
@@ -15,26 +15,21 @@ use Tests\TestCase;
  *
  *   1. 30% advance     only after the offer is accepted; the amount is 30% of the price
  *   2. Confirmation    a payment is Paid only when the gateway really says so (same transaction,
- *                      same amount, BDT); success + IPN or two successes count only once
- *   3. IPN             SSLCOMMERZ's server can confirm a payment when the browser never came back
+ *                      same amount, BDT); a refreshed page counts only once
+ *   3. No answer       when bKash does not answer, the payment waits and the customer cannot pay twice
  *   4. 70% final       only after the preview is approved; paid -> order Fully Paid
  *
- * No real money and no internet: Http::fake() gives the answers SSLCOMMERZ would give.
+ * No real money and no internet: Http::fake() gives the answers bKash would give (see FakesBkash).
  */
 class PaymentTest extends TestCase
 {
-    use RefreshDatabase;
+    use FakesBkash, RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Test keys, so SSLCOMMERZ counts as "set up". Nothing is sent to the real gateway.
-        config([
-            'services.sslcommerz.store_id' => 'test-store',
-            'services.sslcommerz.store_password' => 'test-password',
-            'services.sslcommerz.sandbox' => true,
-        ]);
+        $this->fakeBkash();
     }
 
     // ---------------------------------------------------------------------
@@ -43,12 +38,11 @@ class PaymentTest extends TestCase
 
     public function test_advance_payment_is_30_percent_and_opens_the_gateway(): void
     {
-        $this->fakeSslcommerzPage();
         $order = $this->makeOrder(Order::ACCEPTED); // price 20000
 
         $response = $this->actingAs($order->customer)->post('/customer/orders/'.$order->id.'/pay-advance');
 
-        $response->assertRedirect('https://sandbox.sslcommerz.com/pay/test-page');
+        $response->assertRedirect('https://sandbox.payment.bkash.com/?paymentId=TR-1');
         $payment = Payment::first();
         $this->assertEquals(Payment::TYPE_ADVANCE, $payment->type);
         $this->assertEquals(6000, $payment->amount);
@@ -57,7 +51,7 @@ class PaymentTest extends TestCase
 
     public function test_no_advance_payment_when_the_gateway_is_not_set_up(): void
     {
-        config(['services.sslcommerz.store_id' => null]);
+        config(['services.bkash.app_key' => null]);
         $order = $this->makeOrder(Order::ACCEPTED);
 
         $this->actingAs($order->customer)
@@ -80,133 +74,108 @@ class PaymentTest extends TestCase
     }
 
     // ---------------------------------------------------------------------
-    // 2. Confirmation (success page)
+    // 2. Confirmation (the customer comes back from bKash)
     // ---------------------------------------------------------------------
 
-    public function test_a_valid_advance_payment_moves_the_order_to_advance_paid(): void
+    public function test_a_completed_advance_payment_moves_the_order_to_advance_paid(): void
     {
         $order = $this->makeOrder(Order::ACCEPTED);
         $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        $this->fakeSslcommerzValidation($payment->transaction_id, 6000);
 
-        $response = $this->post('/api/payment/sslcommerz/success', ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-1']);
+        $this->bkashReturns($payment, 'success')->assertRedirectContains('payment=success');
 
-        $this->assertStringContainsString('payment=success', $response->headers->get('Location'));
         $this->assertEquals(Payment::PAID, $payment->fresh()->status);
         $this->assertNotNull($payment->fresh()->paid_at);
+        $this->assertEquals('TRX-'.$payment->transaction_id, $payment->fresh()->gateway_response['trxId']);
         $this->assertEquals(Order::ADVANCE_PAID, $order->fresh()->status);
-    }
-
-    public function test_a_payment_with_the_wrong_amount_is_not_accepted(): void
-    {
-        $order = $this->makeOrder(Order::ACCEPTED);
-        $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        $this->fakeSslcommerzValidation($payment->transaction_id, 10); // the gateway says only 10 BDT was paid
-
-        $response = $this->post('/api/payment/sslcommerz/success', ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-1']);
-
-        $this->assertStringContainsString('payment=failed', $response->headers->get('Location'));
-        $this->assertEquals(Payment::FAILED, $payment->fresh()->status);
-        $this->assertEquals(Order::ACCEPTED, $order->fresh()->status);
-    }
-
-    public function test_a_payment_the_gateway_does_not_know_is_not_accepted(): void
-    {
-        $order = $this->makeOrder(Order::ACCEPTED);
-        $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        Http::fake(['*/validator/api/validationserverAPI.php*' => Http::response(['status' => 'INVALID_TRANSACTION'])]);
-
-        $this->post('/api/payment/sslcommerz/success', ['tran_id' => $payment->transaction_id, 'val_id' => 'FAKE']);
-
-        $this->assertEquals(Payment::FAILED, $payment->fresh()->status);
-        $this->assertEquals(Order::ACCEPTED, $order->fresh()->status);
     }
 
     public function test_the_same_payment_is_never_confirmed_twice(): void
     {
         $order = $this->makeOrder(Order::ACCEPTED);
         $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        $this->fakeSslcommerzValidation($payment->transaction_id, 6000);
-        $data = ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-1'];
 
-        // The success page is opened twice (e.g. the customer refreshes it).
-        $this->post('/api/payment/sslcommerz/success', $data);
+        // The customer refreshes the page after paying.
+        $this->bkashReturns($payment, 'success');
         $paidAt = $payment->fresh()->paid_at;
-        $this->post('/api/payment/sslcommerz/success', $data);
+        $this->bkashReturns($payment, 'success')->assertRedirectContains('payment=success');
 
         $this->assertEquals(1, Payment::where('status', Payment::PAID)->count());
         $this->assertEquals($paidAt, $payment->fresh()->paid_at); // not changed the second time
-        // The second time we did not even ask the gateway again.
-        Http::assertSentCount(1);
+        $this->assertBkashCalls('payment/execute', 1);
     }
 
-    public function test_fail_and_cancel_close_the_pending_payment(): void
+    public function test_failure_and_cancel_close_the_payment_without_taking_money(): void
     {
         $order = $this->makeOrder(Order::ACCEPTED);
         $failed = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
         $cancelled = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
 
-        $this->post('/api/payment/sslcommerz/fail', ['tran_id' => $failed->transaction_id]);
-        $response = $this->post('/api/payment/sslcommerz/cancel', ['tran_id' => $cancelled->transaction_id]);
+        $this->bkashReturns($failed, 'failure')->assertRedirectContains('payment=failed');
+        $this->bkashReturns($cancelled, 'cancel')->assertRedirectContains('payment=cancelled');
 
-        $this->assertStringContainsString('payment=cancelled', $response->headers->get('Location'));
         $this->assertEquals(Payment::FAILED, $failed->fresh()->status);
         $this->assertEquals(Payment::FAILED, $cancelled->fresh()->status);
         $this->assertEquals(Order::ACCEPTED, $order->fresh()->status);
+        $this->assertBkashCalls('payment/execute', 0);
     }
 
     // ---------------------------------------------------------------------
-    // 3. IPN (SSLCOMMERZ's server)
+    // 3. bKash does not answer
     // ---------------------------------------------------------------------
 
-    public function test_ipn_confirms_a_payment_when_the_browser_never_came_back(): void
+    public function test_when_execute_gives_no_answer_the_payment_is_confirmed_by_asking_bkash(): void
     {
         $order = $this->makeOrder(Order::ACCEPTED);
         $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        $this->fakeSslcommerzValidation($payment->transaction_id, 6000);
+        $this->bkashDown = ['payment/execute'];
+        $this->bkashStatus = 'Completed'; // the money was taken, only the answer was lost
 
-        $response = $this->post('/api/payment/sslcommerz/ipn', [
-            'tran_id' => $payment->transaction_id, 'val_id' => 'VAL-1', 'status' => 'VALID',
-        ]);
+        $this->bkashReturns($payment, 'success')->assertRedirectContains('payment=success');
 
-        $response->assertOk();
-        $this->assertEquals('OK', $response->getContent());
         $this->assertEquals(Payment::PAID, $payment->fresh()->status);
         $this->assertEquals(Order::ADVANCE_PAID, $order->fresh()->status);
     }
 
-    public function test_ipn_and_success_together_count_only_once(): void
+    public function test_an_unconfirmed_payment_stays_pending_and_is_settled_before_paying_again(): void
     {
         $order = $this->makeOrder(Order::ACCEPTED);
         $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        $this->fakeSslcommerzValidation($payment->transaction_id, 6000);
+        $this->bkashDown = ['payment/execute', 'query/payment'];
 
-        $this->post('/api/payment/sslcommerz/ipn', ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-1', 'status' => 'VALID']);
-        $response = $this->post('/api/payment/sslcommerz/success', ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-1']);
+        $this->bkashReturns($payment, 'success')->assertRedirectContains('payment=checking');
+        $this->assertEquals(Payment::PENDING, $payment->fresh()->status);
+        $this->actingAs($order->customer)->get('/customer/orders?payment=checking&order='.$order->id)
+            ->assertOk()->assertSee('Please do not pay again');
 
-        $this->assertStringContainsString('payment=success', $response->headers->get('Location'));
-        $this->assertEquals(1, Payment::where('status', Payment::PAID)->count());
+        // bKash is still down: a second payment is refused
+        $payUrl = '/customer/orders/'.$order->id.'/pay-advance';
+        $this->post($payUrl)->assertSessionHas('error');
+        $this->assertEquals(1, Payment::count());
+
+        // bKash is back and says the first payment was Completed: no second payment is made
+        $this->bkashDown = [];
+        $this->bkashStatus = 'Completed';
+        $this->post($payUrl)->assertSessionHas('success');
+        $this->assertEquals(1, Payment::count());
+        $this->assertEquals(Payment::PAID, $payment->fresh()->status);
         $this->assertEquals(Order::ADVANCE_PAID, $order->fresh()->status);
+        $this->assertBkashCalls('payment/execute', 1);
     }
 
-    public function test_a_fake_or_failed_ipn_changes_nothing(): void
+    public function test_after_an_unconfirmed_payment_that_took_no_money_the_customer_can_pay_again(): void
     {
         $order = $this->makeOrder(Order::ACCEPTED);
         $payment = $this->makePayment($order, Payment::TYPE_ADVANCE, 6000);
-        Http::fake(['*/validator/api/validationserverAPI.php*' => Http::response(['status' => 'INVALID_TRANSACTION'])]);
+        $this->bkashDown = ['payment/execute', 'query/payment'];
+        $this->bkashReturns($payment, 'success');
 
-        // Someone posts "VALID" with a made-up val_id: the gateway says no.
-        $this->post('/api/payment/sslcommerz/ipn', ['tran_id' => $payment->transaction_id, 'val_id' => 'FAKE', 'status' => 'VALID'])
-            ->assertStatus(400);
-        // An IPN that says FAILED: we do not trust it to cancel anything either.
-        $this->post('/api/payment/sslcommerz/ipn', ['tran_id' => $payment->transaction_id, 'status' => 'FAILED'])
-            ->assertOk();
-        // A transaction we never made.
-        $this->post('/api/payment/sslcommerz/ipn', ['tran_id' => 'WDC-999-NOPE', 'val_id' => 'X', 'status' => 'VALID'])
-            ->assertNotFound();
+        $this->bkashDown = []; // bKash answers again: the payment was never completed (Initiated)
+        $this->actingAs($order->customer)->post('/customer/orders/'.$order->id.'/pay-advance')
+            ->assertRedirectContains('sandbox.payment.bkash.com');
 
-        $this->assertEquals(Payment::PENDING, $payment->fresh()->status);
-        $this->assertEquals(Order::ACCEPTED, $order->fresh()->status);
+        $this->assertEquals(Payment::FAILED, $payment->fresh()->status);
+        $this->assertEquals(1, Payment::where('status', Payment::PENDING)->count());
     }
 
     // ---------------------------------------------------------------------
@@ -215,8 +184,6 @@ class PaymentTest extends TestCase
 
     public function test_final_payment_only_after_the_preview_is_approved(): void
     {
-        $this->fakeSslcommerzPage();
-
         foreach ([Order::ACCEPTED, Order::ADVANCE_PAID, Order::PREVIEW_SENT, Order::FULLY_PAID] as $status) {
             $order = $this->makeOrder($status);
 
@@ -230,12 +197,11 @@ class PaymentTest extends TestCase
 
     public function test_final_payment_is_70_percent(): void
     {
-        $this->fakeSslcommerzPage();
         $order = $this->makeOrder(Order::PREVIEW_APPROVED); // price 20000
 
         $response = $this->actingAs($order->customer)->post('/customer/orders/'.$order->id.'/pay-final');
 
-        $response->assertRedirect('https://sandbox.sslcommerz.com/pay/test-page');
+        $response->assertRedirect('https://sandbox.payment.bkash.com/?paymentId=TR-1');
         $payment = Payment::first();
         $this->assertEquals(Payment::TYPE_FINAL, $payment->type);
         $this->assertEquals(14000, $payment->amount);
@@ -245,9 +211,8 @@ class PaymentTest extends TestCase
     {
         $order = $this->makeOrder(Order::PREVIEW_APPROVED);
         $payment = $this->makePayment($order, Payment::TYPE_FINAL, 14000);
-        $this->fakeSslcommerzValidation($payment->transaction_id, 14000);
 
-        $this->post('/api/payment/sslcommerz/success', ['tran_id' => $payment->transaction_id, 'val_id' => 'VAL-2']);
+        $this->bkashReturns($payment, 'success');
 
         $this->assertEquals(Payment::PAID, $payment->fresh()->status);
         $this->assertEquals(Order::FULLY_PAID, $order->fresh()->status);
@@ -317,31 +282,8 @@ class PaymentTest extends TestCase
             'amount' => $amount,
             'status' => $status,
             'transaction_id' => 'WDC-'.$order->id.'-'.uniqid(),
+            'gateway_response' => ['paymentId' => 'TR-'.uniqid()],
             'paid_at' => $status == Payment::PAID ? now() : null,
-        ]);
-    }
-
-    /** SSLCOMMERZ answers "here is your payment page". */
-    private function fakeSslcommerzPage(): void
-    {
-        Http::fake([
-            '*/gwprocess/v4/api.php' => Http::response([
-                'status' => 'SUCCESS',
-                'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/test-page',
-            ]),
-        ]);
-    }
-
-    /** SSLCOMMERZ's validation API answers VALID for this transaction and amount. */
-    private function fakeSslcommerzValidation(string $transactionId, float $amount): void
-    {
-        Http::fake([
-            '*/validator/api/validationserverAPI.php*' => Http::response([
-                'status' => 'VALID',
-                'tran_id' => $transactionId,
-                'amount' => number_format($amount, 2, '.', ''),
-                'currency' => 'BDT',
-            ]),
         ]);
     }
 }

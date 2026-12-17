@@ -18,7 +18,7 @@ The route list is in `routes/web.php`. The result is always a normal page, never
 | Dashboard `customer/dashboard` | `GET /customer` `DashboardController@customer` | 4 counters (all / need action / in progress / completed), latest 4 orders, active orders with their stage tracker | none (links only) | |
 | My Orders `customer/orders/index` | `GET /customer/orders` `OrderController@index` | the customer's orders with their service; `?payment=` and `?order=` for the payment result | none | |
 | Place Order `customer/orders/create` | `GET /customer/orders/new` `OrderController@create` | active services; `?service=2` pre-selects one | `customer.orders.store` POST -> `OrderController@store` (with files) | to the order page, "Your order has been placed" |
-| Order page `customer/orders/show` | `GET /customer/orders/{order}` `OrderController@show` | the order, its payments; owner check (404 otherwise) | **Accept** `customer.orders.accept`, **Decline** `.decline` (only when Offered); **Pay 30%** `.pay-advance` (Accepted); **Pay 70%** `.pay-final` (Preview Approved) | accept/decline: back to the same page; pay: to the SSLCOMMERZ page |
+| Order page `customer/orders/show` | `GET /customer/orders/{order}` `OrderController@show` | the order, its payments; owner check (404 otherwise) | **Accept** `customer.orders.accept`, **Decline** `.decline` (only when Offered); **Pay 30%** `.pay-advance` (Accepted); **Pay 70%** `.pay-final` (Preview Approved) | accept/decline: back to the same page; pay: to the bKash page |
 | Preview `customer/orders/preview` | `GET /customer/orders/{order}/preview` `PreviewController@show` (only when Preview Sent) | the order, earlier revision requests | **Approve** `.approve-preview` (+ portfolio checkbox), **Request changes** `.request-revision` | to the order page |
 
 **The offer page** is the order page while the status is `Offered`: it shows the price, the deadline, the 30% and 70% amounts and the two buttons.
@@ -28,8 +28,8 @@ and the controllers check the status again (the page is a convenience, the contr
 
 **The payment result pages.** There is no separate result page. The flow is:
 
-1. Pay button -> `PaymentController` -> redirect to SSLCOMMERZ (outside our site).
-2. SSLCOMMERZ sends the browser back to `POST /api/payment/sslcommerz/success | fail | cancel` (`routes/api.php`, `PaymentCallbackController`).
+1. Pay button -> `PaymentController` -> redirect to bKash (outside our site).
+2. bKash sends the browser back to `GET /api/payment/bkash/callback/{transactionId}?status=success | failure | cancel` (`routes/api.php`, `PaymentCallbackController`).
 3. That controller confirms the payment with the gateway (see Day 49) and redirects to `GET /customer/orders?payment=success&order=12`.
 4. `OrderController@index` turns `payment` into a message; the My Orders view shows a green (success), red (failed) or yellow (cancelled) banner with a close button
    (the close link is the same page without `?payment=`).

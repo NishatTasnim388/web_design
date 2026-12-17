@@ -43,7 +43,7 @@ To develop a web-based management system that runs one complete order-to-deliver
 1. To build a public website where visitors can view the company's services and portfolio without an account.
 2. To provide secure registration and login with role-based access control for Customer, Admin and Team Member.
 3. To let customers place orders online and let the admin approve or reject them and propose a price and deadline that the customer must accept.
-4. To integrate the SSLCOMMERZ sandbox for a 30% advance and a 70% final payment, verified on the backend.
+4. To integrate the bKash sandbox for a 30% advance and a 70% final payment, verified on the backend.
 5. To let the admin manage team members, create projects and tasks, and assign each task to one team member.
 6. To let team members update task progress and submit work with a note and a link, and let the admin approve the work or request corrections.
 7. To let customers track progress, review a preview, approve it or request revisions, and receive the final delivery only after full payment.
@@ -221,7 +221,7 @@ The team member must be able to:
 | Backend | Laravel 12 (MVC) with session-based authentication and role-based access control |
 | Database | MySQL |
 | Development tools | VS Code, Git and GitHub, PHPUnit, Figma and a web browser |
-| Payment testing | SSLCOMMERZ sandbox; clearly labelled bKash and Nagad simulation where the sandbox does not support them |
+| Payment testing | bKash sandbox (Tokenized Checkout) |
 | AI service | An LLM API called only from the Laravel backend (for the AI Order Assistant) |
 
 ## 3.7 Functional Requirements
@@ -330,7 +330,7 @@ The following features are excluded from this practicum:
 |---|---|
 | **Must have** | FR-1.1; FR-2.1–2.2; FR-3.1–3.3; FR-4.1–4.4; FR-5.1; FR-6.1–6.5; FR-7.1–7.2; FR-9.1; NFR-2, NFR-4 |
 | **Should have** | FR-6.6; FR-7.3; FR-8.1–8.2; FR-10.1–10.7; NFR-1, NFR-3, NFR-5–NFR-8 |
-| **Could have** | FR-9.2 (portfolio); bKash and Nagad simulation |
+| **Could have** | FR-9.2 (portfolio); Nagad simulation |
 | **Won't have** | Everything listed in Section 3.10 |
 
 ## 3.12 Process Model: Agile / Incremental
@@ -357,7 +357,7 @@ The Waterfall model was not chosen because it needs all requirements fixed at th
 | 1–2 | Requirements, analysis and design | Requirements, all UML diagrams, database and UI design |
 | 3 | Increment 1: Setup, database, authentication, public website | Login with roles; public pages work |
 | 4 | Increment 2: Order management and proposal | Customer orders; admin approves and sets price |
-| 5 | Increment 3: Payment processing | 30% and 70% payments through SSLCOMMERZ sandbox |
+| 5 | Increment 3: Payment processing | 30% and 70% payments through bKash sandbox |
 | 6 | Increment 4: Team, projects and tasks | Team members, projects, task assignment and submission |
 | 7 | Increment 5: Review, revision and delivery | Internal review, customer preview, delivery |
 | 8 | Increment 6: Dashboard, portfolio, AI assistant, integration | Full end-to-end workflow |

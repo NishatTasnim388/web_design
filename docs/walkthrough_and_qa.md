@@ -10,7 +10,7 @@ Add the real questions you get in the empty table at the end.
 | 2 | `routes/web.php` and `bootstrap/app.php` | Three role groups (customer, team, admin). Middleware: `auth`, `active`, `role`. |
 | 3 | `app/Models/Order.php` | Ten statuses are constants. The rules are methods: `canBeDelivered()`, `workflowStage()`, `canBeAddedToPortfolio()`. |
 | 3 | `Customer\OrderController` and `OrderService` | Controller checks the request and picks the page; the service does the work. |
-| 3 | `PaymentController`, `SslCommerzService`, `PaymentCallbackController` | 30% then 70%. The payment is confirmed with the gateway, not by the browser. |
+| 3 | `PaymentController`, `BkashService`, `PaymentCallbackController` | 30% then 70%. The payment is confirmed with the gateway, not by the browser. |
 | 2 | `Admin\TaskReviewController`, `Team\TaskController@submit` | Internal review loop. Every round is a `task_submissions` row. |
 | 2 | One Blade page (`customer/orders/show.blade.php`) and a component | The view only shows what the status allows; the controller checks again. |
 
@@ -21,7 +21,7 @@ Add the real questions you get in the empty table at the end.
 | 1 | Why Laravel and Blade, not React and an API? | The team is new to Laravel; one app with session login is simpler to build, test and deploy, and there is no token handling. The first plan used React and an API, and it was replaced step by step by Blade. |
 | 2 | How is a user kept out of another role's pages? | The `role` middleware on each route group (`EnsureRole`). A customer on `/admin` is sent away. The check is in the route file, so a new controller method is protected by its group. |
 | 3 | How do you stop a customer reading another customer's order? | The controller compares `customer_id` with the logged-in user and answers **404** (not 403, so the order's existence is not revealed). `SecurityTest` and `OrderTransitionsTest` cover it. |
-| 4 | Can a customer mark an order as paid by opening the success address? | No. The callback asks SSLCOMMERZ whether the payment is valid and checks the transaction id, the currency (BDT) and the amount. Only then is the payment `Paid` (inside a database lock so it counts once). `PaymentFlowTest` and `PaymentTest` check this. |
+| 4 | Can a customer mark an order as paid by opening the success address? | No. The callback asks bKash whether the payment is Completed and checks the transaction id, the currency (BDT) and the amount. Only then is the payment `Paid` (inside a database lock so it counts once). `PaymentFlowTest` and `PaymentTest` check this. |
 | 5 | Why 30% and 70%? | Business rule of the company: the advance starts the work, the rest is paid after the customer approves the preview. Delivery needs the verified 70%. |
 | 6 | How do you make sure an order cannot jump to a wrong status? | State machine: each action works from one or two statuses only. `OrderTransitionsTest` tries 10 actions in 10 statuses (100 tries) and checks that only the allowed ones work. |
 | 7 | What stops XSS and SQL injection? | Blade `{{ }}` escapes all output; Eloquent and the query builder use bound parameters. `SecurityTest` sends script text and quote characters and checks the page and the database. |

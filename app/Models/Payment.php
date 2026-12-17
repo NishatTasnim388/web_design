@@ -35,8 +35,28 @@ class Payment extends Model
         return $this->belongsTo(Order::class);
     }
 
+    /** Payment -> Failed. The bKash payment ID is kept, so the attempt can still be looked up at bKash. */
+    public function markAsFailed(array $details): void
+    {
+        $this->status = self::FAILED;
+        $this->gateway_response = array_filter([
+            'paymentId' => $this->gateway_response['paymentId'] ?? null,
+            ...$details,
+        ]);
+        $this->save();
+    }
+
+    /** True while the order waits for exactly this payment: 30% when Accepted, 70% when Preview Approved. */
+    public function isStillNeeded(): bool
+    {
+        $waitingStatus = $this->type == self::TYPE_ADVANCE ? Order::ACCEPTED : Order::PREVIEW_APPROVED;
+
+        return $this->order()->value('status') == $waitingStatus
+            && ! self::where('order_id', $this->order_id)->where('type', $this->type)->where('status', self::PAID)->exists();
+    }
+
     /**
-     * Payment -> Paid and the order moves on, both or neither. Used by the SSLCOMMERZ success page and the IPN.
+     * Payment -> Paid and the order moves on, both or neither. Used after bKash has confirmed the payment.
      *   advance (30%) paid: Accepted         -> Advance Paid
      *   final   (70%) paid: Preview Approved -> Fully Paid
      * DB::beginTransaction() ... DB::commit(): if anything fails in between, DB::rollBack() undoes it all.

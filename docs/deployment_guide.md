@@ -27,12 +27,14 @@ The web server must point to the **`public/`** folder.
 | APP_URL | https://your-domain | used for the payment return addresses |
 | DB_* | the hosting database | |
 | SESSION_SECURE_COOKIE, SESSION_ENCRYPT | true, true | HTTPS only cookie, encrypted sessions |
-| SSLCZ_STORE_ID, SSLCZ_STORE_PASSWORD | sandbox keys from SSLCOMMERZ | test payments |
-| SSLCZ_SANDBOX | true | stays true: the project is sandbox only (no real money) |
+| BKASH_BASE_URL | https://tokenized.sandbox.bka.sh/v2 | stays the sandbox address: no real money |
+| BKASH_USERNAME, BKASH_PASSWORD, BKASH_APP_KEY, BKASH_APP_SECRET | sandbox keys from bKash | test payments |
+| BKASH_CALLBACK_URL | empty | then `APP_URL/api/payment/bkash/callback` is used |
 
 ## 4. Sandbox payments on the server
-The gateway sends the customer back to `https://your-domain/api/payment/sslcommerz/success|fail|cancel` and the server to `.../ipn`,
-so the site must be reachable from the internet over **HTTPS** (a localhost address cannot receive them). Register the store with the sandbox test keys, then pay with the gateway's test card.
+bKash sends the customer's browser back to `https://your-domain/api/payment/bkash/callback/{transactionId}`; our server then calls bKash to take and confirm the payment.
+The hosting must allow outgoing HTTPS calls to `tokenized.sandbox.bka.sh`. Pay with the sandbox test wallet number, OTP and PIN.
+The bKash login token is kept in the cache for 50 minutes (bKash allows only two logins per hour), so `CACHE_STORE` must not be `array`. After changing the keys run `php artisan cache:clear`.
 Change `SEED_ADMIN_PASSWORD` (or create the admin by hand) before seeding, because the demo passwords are public in the README.
 
 ## 5. Check after deploying (run on the deployed site)
@@ -43,7 +45,7 @@ Change `SEED_ADMIN_PASSWORD` (or create the admin by hand) before seeding, becau
 | 3 | Open a wrong address | the friendly 404 page |
 | 4 | Log in as admin, customer, team | each lands on its own dashboard |
 | 5 | Run the manual flow of `docs/manual_test_and_bug_report.md` | all pass |
-| 6 | Pay the 30% with a sandbox card | order becomes Advance Paid, banner "Payment successful" |
+| 6 | Pay the 30% with the bKash sandbox wallet | order becomes Advance Paid, banner "Payment successful" |
 | 7 | Response headers | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` present |
 | 8 | Cookie flags (browser tools) | `Secure` and `HttpOnly` |
 

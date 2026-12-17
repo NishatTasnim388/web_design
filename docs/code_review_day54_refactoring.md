@@ -13,7 +13,7 @@ Controllers are small (largest: 150 lines). Two jobs inside them were not about 
 
 ## 2. What was changed
 
-New `app/Services/OrderService.php` (next to `SslCommerzService`) with two methods:
+New `app/Services/OrderService.php` (next to `BkashService`) with two methods:
 
 - `place(User $customer, array $data, array $files): Order`
 - `delete(Order $order): void`
