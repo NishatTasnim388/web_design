@@ -298,7 +298,8 @@ class Order extends Model
     /** Files the customer added to the requirements (PDF, Word, text, pictures). */
     public function attachments(): HasMany
     {
-        return $this->hasMany(OrderAttachment::class)->whereNull('revision_request_id'); // not the screenshots of change requests
+        // not the screenshots of change requests, and not the files the admin attached to a task (the customer must not see those)
+        return $this->hasMany(OrderAttachment::class)->whereNull('revision_request_id')->whereNull('task_id');
     }
 
     /**

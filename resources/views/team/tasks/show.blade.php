@@ -30,7 +30,19 @@
                     <x-info-item label="Project deadline" :value="$order->deadline ? $order->deadline->format('d M Y') : '-'" />
                 </dl>
                 <h2 class="mt-6 font-semibold text-gray-900">What to do</h2>
-                <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $task->description }}</p>
+                @if (trim($task->description) != '')
+                    <p class="mt-2 whitespace-pre-line leading-relaxed text-gray-600">{{ $task->description }}</p>
+                @elseif ($task->attachments->isNotEmpty())
+                    <p class="mt-2 text-sm text-gray-500">No written text. Please open the attached file(s).</p>
+                @endif
+
+                {{-- Files the admin attached to this task (a PDF brief, a design, pictures) --}}
+                @if ($task->attachments->isNotEmpty())
+                    <div class="mt-4">
+                        <h3 class="mb-2 text-sm font-semibold text-gray-900">Files from the admin</h3>
+                        <x-attachment-list :attachments="$task->attachments" />
+                    </div>
+                @endif
 
                 {{-- The customer's own words and screenshots (only for tasks made from a change request) --}}
                 @if ($change)

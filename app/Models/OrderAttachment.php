@@ -21,11 +21,19 @@ class OrderAttachment extends Model
     /** Screenshots of a change request: pictures only. */
     public const SCREENSHOT_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
-    protected $fillable = ['order_id', 'revision_request_id', 'uploaded_by', 'original_name', 'path', 'mime_type', 'size'];
+    /** The files of one task: at most 5, same types and size as the order files. */
+    public const TASK_MAX_FILES = 5;
+
+    protected $fillable = ['order_id', 'revision_request_id', 'task_id', 'uploaded_by', 'original_name', 'path', 'mime_type', 'size'];
 
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class);
     }
 
     public function uploader(): BelongsTo

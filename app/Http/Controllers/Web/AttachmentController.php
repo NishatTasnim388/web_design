@@ -26,6 +26,16 @@ class AttachmentController extends Controller
             abort(404);
         }
 
+        // 1b. A file the admin attached to a task is for the admin and the team member of that task only.
+        //     The customer (and another team member of the project) gets 404.
+        if ($attachment->task_id) {
+            $user = $request->user();
+            $task = $attachment->task;
+            if (! $user->isAdmin() && (! $task || $task->assigned_to != $user->id)) {
+                abort(404);
+            }
+        }
+
         // 2. The file must still be there.
         $disk = Storage::disk('local');
         if (! $disk->exists($attachment->path)) {

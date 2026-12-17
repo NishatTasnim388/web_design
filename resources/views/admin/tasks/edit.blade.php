@@ -20,7 +20,7 @@
 
     <div class="card max-w-2xl border-t-4 border-t-pink-500 p-6 sm:p-8">
         {{-- PUT: an HTML form can only send POST, so @method('PUT') adds a hidden field --}}
-        <form method="POST" action="{{ route('admin.tasks.update', $task) }}" novalidate>
+        <form method="POST" action="{{ route('admin.tasks.update', $task) }}" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
 
@@ -34,6 +34,26 @@
                     <p class="form-error">{{ $message }}</p>
                 @enderror
             </div>
+
+            {{-- Files of this task: tick "Remove" to delete one, or add new ones below --}}
+            @if ($task->attachments->isNotEmpty())
+                <div class="mb-5">
+                    <p class="form-label">Files of this task</p>
+                    <ul class="space-y-2">
+                        @foreach ($task->attachments as $file)
+                            <li class="flex items-center justify-between gap-3 rounded-xl border border-line p-3 text-sm">
+                                <a href="{{ route('attachments.show', $file) }}" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate font-medium text-brand-700 hover:underline">
+                                    {{ $file->original_name }} <span class="text-xs font-normal text-gray-400">· {{ $file->sizeLabel() }}</span>
+                                </a>
+                                <label class="flex shrink-0 items-center gap-2 text-xs text-gray-600">
+                                    <input type="checkbox" name="remove_files[]" value="{{ $file->id }}" class="rounded border-gray-300"> Remove
+                                </label>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            <x-file-drop :label="$task->attachments->isNotEmpty() ? 'Add more files (optional)' : 'Files (optional)'" hint="A PDF brief, a Word file, a design or pictures. Up to 5 files in all, 10 MB each." />
 
             <div class="grid gap-x-4 sm:grid-cols-2">
                 <x-form-input label="Due date" name="due_date" type="date" :value="$task->due_date->format('Y-m-d')" />

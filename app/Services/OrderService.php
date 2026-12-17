@@ -44,12 +44,13 @@ class OrderService
      * Save the uploaded files in the private folder of the order (random safe file names).
      * $revisionRequestId is set for the screenshots of a change request, empty for the files of the order itself.
      */
-    public function attachFiles(Order $order, User $uploader, array $files, ?int $revisionRequestId = null): void
+    public function attachFiles(Order $order, User $uploader, array $files, ?int $revisionRequestId = null, ?int $taskId = null): void
     {
         foreach ($files as $file) {
             $attachment = new OrderAttachment();
             $attachment->order_id = $order->id;
             $attachment->revision_request_id = $revisionRequestId;
+            $attachment->task_id = $taskId; // set when the admin attaches the file to a task
             $attachment->uploaded_by = $uploader->id;
             $attachment->original_name = $file->getClientOriginalName();
             $attachment->path = $file->store('order-attachments/'.$order->id, 'local');

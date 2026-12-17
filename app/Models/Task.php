@@ -94,6 +94,12 @@ class Task extends Model
         return $this->belongsTo(RevisionRequest::class);
     }
 
+    /** The files (PDF, Word, pictures) the admin attached to this task. Only the admin and the team member see them. */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(OrderAttachment::class);
+    }
+
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

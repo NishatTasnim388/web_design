@@ -104,7 +104,12 @@
                         <x-task-status :task="$task" />
                     </div>
 
-                    <p class="mt-3 line-clamp-2 whitespace-pre-line text-sm text-gray-600">{{ $task->description }}</p>
+                    @if (trim($task->description) != '')
+                        <p class="mt-3 line-clamp-2 whitespace-pre-line text-sm text-gray-600">{{ $task->description }}</p>
+                    @endif
+                    @if ($task->attachments->isNotEmpty())
+                        <p class="mt-2 text-xs font-medium text-gray-500">{{ $task->attachments->count() }} file(s) attached</p>
+                    @endif
                     <x-progress-bar :value="$task->progress" class="mt-4" />
 
                     @if ($task->status == 'Correction Needed' && $task->correction_note)
@@ -216,10 +221,12 @@
                     There is no active team member. <a href="{{ route('admin.team.index') }}" class="font-semibold underline">Add one on the Team page</a> first.
                 </p>
             @else
-                <form method="POST" action="{{ route('admin.tasks.store', $project) }}" novalidate>
+                {{-- enctype="multipart/form-data": needed to send files --}}
+                <form method="POST" action="{{ route('admin.tasks.store', $project) }}" enctype="multipart/form-data" novalidate>
                     @csrf
                     <x-form-input label="Title" name="title" placeholder="e.g. Design the home page" />
-                    <x-form-textarea label="Description" name="description" rows="4" hint="What exactly should be done?" />
+                    <x-form-textarea label="Description" name="description" rows="4" hint="What exactly should be done? Write it here, or attach a file below." />
+                    <x-file-drop label="Files (optional)" hint="A PDF brief, a Word file, a design or pictures for the team member. Up to 5 files, 10 MB each." />
                     <x-form-input label="Due date" name="due_date" type="date" :min="now()->format('Y-m-d')" />
 
                     <div class="mb-5">
