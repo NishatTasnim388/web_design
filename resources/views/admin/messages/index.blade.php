@@ -33,12 +33,12 @@
                 <div class="flex gap-2">
                     <form method="POST" action="{{ route('admin.messages.toggle', $message) }}">
                         @csrf
-                        <button type="submit" class="btn btn-secondary">{{ $message->is_read ? 'Mark as new' : 'Mark as read' }}</button>
+                        <button type="submit" class="btn btn-outline">{{ $message->is_read ? 'Mark as new' : 'Mark as read' }}</button>
                     </form>
                     <form method="POST" action="{{ route('admin.messages.destroy', $message) }}" onsubmit="return confirm('Delete this message?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-secondary text-red-600">Delete</button>
+                        <button type="submit" class="btn btn-outline text-red-600">Delete</button>
                     </form>
                 </div>
             </div>

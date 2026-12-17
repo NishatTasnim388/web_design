@@ -25,7 +25,7 @@
             </form>
             <form method="POST" action="{{ route('customer.payments.demo.cancel', $payment) }}" class="mt-3">
                 @csrf
-                <button type="submit" class="btn btn-secondary w-full">Cancel</button>
+                <button type="submit" class="btn btn-outline w-full">Cancel</button>
             </form>
         </div>
     </div>

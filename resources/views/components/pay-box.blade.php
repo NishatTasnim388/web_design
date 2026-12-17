@@ -38,12 +38,12 @@
         </button>
 
         @if (config('services.demo_payment'))
-            <button type="submit" name="method" value="demo" class="btn btn-secondary btn-lg w-full sm:w-auto">
+            <button type="submit" name="method" value="demo" class="btn btn-outline btn-lg w-full sm:w-auto">
                 Demo payment <span class="text-xs font-normal text-gray-500">(no real money)</span>
             </button>
         @endif
 
-        <button type="submit" name="method" value="cash" class="btn btn-secondary btn-lg w-full sm:w-auto">
+        <button type="submit" name="method" value="cash" class="btn btn-outline btn-lg w-full sm:w-auto">
             Pay by hand (cash)
         </button>
     </form>
