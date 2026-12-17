@@ -134,10 +134,11 @@
                         (<span class="capitalize">{{ $payment->type }}</span> payment). Confirm it only after you have received the money.
                     </p>
                 </div>
-                <form method="POST" action="{{ route('admin.payments.confirm', $payment) }}" onsubmit="return confirm('Did you receive {{ number_format($payment->amount) }} BDT in cash?')">
-                    @csrf
-                    <button type="submit" class="btn btn-primary"><x-icon name="check" class="h-4 w-4" /> Confirm cash received</button>
-                </form>
+                {{-- Opens a confirm box in the middle of the page: the payment is marked Paid only after "Yes, I received it" --}}
+                <x-confirm-button :action="route('admin.payments.confirm', $payment)" label="Confirm cash received"
+                                  title="Confirm cash payment"
+                                  :message="'Did you receive ' . number_format($payment->amount) . ' BDT in cash from ' . $order->customer->name . '? Confirm only after you have the money. The order will move on and a receipt will be created.'"
+                                  confirm="Yes, I received it" />
             </div>
         </div>
     @endforeach

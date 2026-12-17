@@ -60,15 +60,19 @@
                 <table class="w-full min-w-[560px] text-left text-sm">
                     <tbody class="divide-y divide-line">
                         @foreach ($latestOrders as $order)
+                            {{-- Every cell is a link to the order, so the whole row is clickable (name, status, everything) --}}
+                            @php $orderUrl = route('admin.orders.show', $order); @endphp
                             <tr class="even:bg-soft hover:bg-brand-50">
-                                <td class="px-6 py-4 font-semibold text-gray-900">#{{ $order->id }}</td>
-                                <td class="px-6 py-4">
-                                    <p class="font-medium text-gray-900">{{ $order->customer->name }}</p>
-                                    <p class="text-gray-500">{{ $order->service->name }}</p>
+                                <td class="p-0 font-semibold text-gray-900"><a href="{{ $orderUrl }}" class="block px-6 py-4">#{{ $order->id }}</a></td>
+                                <td class="p-0">
+                                    <a href="{{ $orderUrl }}" class="block px-6 py-4">
+                                        <p class="font-medium text-gray-900">{{ $order->customer->name }}</p>
+                                        <p class="text-gray-500">{{ $order->service->name }}</p>
+                                    </a>
                                 </td>
-                                <td class="px-6 py-4"><x-status-badge :order="$order" /></td>
-                                <td class="px-6 py-4 text-right">
-                                    <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-brand-600 hover:text-brand-700">
+                                <td class="p-0"><a href="{{ $orderUrl }}" class="block px-6 py-4"><x-status-badge :order="$order" /></a></td>
+                                <td class="p-0 text-right">
+                                    <a href="{{ $orderUrl }}" class="block px-6 py-4 font-semibold text-brand-600 hover:text-brand-700">
                                         {{ $order->status == 'Pending' ? 'Review' : 'View' }}
                                     </a>
                                 </td>

@@ -84,24 +84,32 @@
                     </thead>
                     <tbody class="divide-y divide-line">
                         @foreach ($orders as $order)
+                            {{-- Every cell except the buttons is a link to the order, so the whole row is clickable --}}
+                            @php $orderUrl = route('admin.orders.show', $order); @endphp
                             <tr class="even:bg-soft hover:bg-brand-50">
-                                <td class="px-6 py-4">
-                                    <span class="font-semibold text-gray-900">#{{ $order->id }}</span>
-                                    <span class="block whitespace-nowrap text-xs text-gray-400">{{ $order->created_at->format('d M Y') }}</span>
+                                <td class="p-0">
+                                    <a href="{{ $orderUrl }}" class="block px-6 py-4">
+                                        <span class="font-semibold text-gray-900">#{{ $order->id }}</span>
+                                        <span class="block whitespace-nowrap text-xs text-gray-400">{{ $order->created_at->format('d M Y') }}</span>
+                                    </a>
                                 </td>
-                                <td class="px-6 py-4">
-                                    <span class="font-medium text-gray-900">{{ $order->customer->name }}</span>
-                                    <span class="block text-xs text-gray-400">{{ $order->customer->email }}</span>
+                                <td class="p-0">
+                                    <a href="{{ $orderUrl }}" class="block px-6 py-4">
+                                        <span class="font-medium text-gray-900">{{ $order->customer->name }}</span>
+                                        <span class="block text-xs text-gray-400">{{ $order->customer->email }}</span>
+                                    </a>
                                 </td>
-                                <td class="px-6 py-4 text-gray-600">{{ $order->service->name }}</td>
-                                <td class="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
-                                    @if ($order->price)
-                                        {{ number_format($order->price) }} BDT
-                                    @else
-                                        <span class="text-gray-400">-</span>
-                                    @endif
+                                <td class="p-0 text-gray-600"><a href="{{ $orderUrl }}" class="block px-6 py-4">{{ $order->service->name }}</a></td>
+                                <td class="whitespace-nowrap p-0 font-medium text-gray-900">
+                                    <a href="{{ $orderUrl }}" class="block px-6 py-4">
+                                        @if ($order->price)
+                                            {{ number_format($order->price) }} BDT
+                                        @else
+                                            <span class="text-gray-400">-</span>
+                                        @endif
+                                    </a>
                                 </td>
-                                <td class="px-6 py-4"><x-status-badge :order="$order" /></td>
+                                <td class="p-0"><a href="{{ $orderUrl }}" class="block px-6 py-4"><x-status-badge :order="$order" /></a></td>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-end gap-2">
                                     {{-- A Pending order needs a review; the others can only be viewed --}}
