@@ -5,7 +5,7 @@ Plan Week 10, Day 46. The plan was written for a React + API version. This proje
 
 | Plan item | In this project |
 |-----------|-----------------|
-| `routes/api.php` | `routes/web.php` (all pages) and `routes/api.php` (only the SSLCOMMERZ payment callbacks) |
+| `routes/api.php` | `routes/web.php` (all pages) and `routes/api.php` (only the bKash payment callback) |
 | Follow an API request to the JSON resource | Follow a page request to the **Blade view** (there are no JSON resources) |
 | React structure, routing, service layer | `resources/views` (layouts + components), `routes/web.php`, `app/Services` |
 
@@ -16,13 +16,13 @@ app/
   Http/
     Controllers/
       Web/                  one controller per area (Admin/, Customer/, Team/ + Auth, Page, Dashboard, Attachment)
-      PaymentCallbackController.php   SSLCOMMERZ calls this from outside
+      PaymentCallbackController.php   bKash sends the browser here
     Middleware/
       EnsureRole.php        "role:admin" etc. + blocks deactivated accounts
       SecurityHeaders.php   3 safe headers on every response (Day 45)
     Requests/               FormRequest classes: validation rules + messages (Admin/, Auth/, Customer/, Team/)
   Models/                   11 Eloquent models (User, Order, Payment, Project, Task, TaskSubmission, ...)
-  Services/SslCommerzService.php   the only code that talks to the payment gateway
+  Services/BkashService.php   the only code that talks to the payment gateway
   Providers/AppServiceProvider.php empty (nothing needs registering)
 bootstrap/app.php           routing + middleware setup (Laravel 12 has no Kernel.php)
 config/                     app, auth, session, database, filesystems ... + company.php (our own: name, phone, address)
@@ -55,9 +55,9 @@ Rule of thumb used everywhere: **route -> middleware -> FormRequest (check) -> c
    - `role:team_member` : `/team/...` (my tasks, progress, submit).
    - `/attachments/{attachment}` and `/logout` are only `auth`; the controller checks who may open a file.
 
-`routes/api.php` has only four POST routes under `/api/payment/sslcommerz/` (success, fail, cancel, ipn).
-They are kept out of `web.php` on purpose: SSLCOMMERZ calls them from another website, so they carry no session and no CSRF token.
-They are not an API for the pages; there is no JSON API in this version.
+`routes/api.php` has only one route, `GET /api/payment/bkash/callback/{transactionId}`.
+It is kept out of `web.php` on purpose: the browser comes back from another website and the address must also work when the login has expired.
+It is not an API for the pages; there is no JSON API in this version.
 
 Route names follow `area.module.action` (for example `customer.orders.accept`), so views use `route('...')` and never write URLs by hand.
 Route-model binding (`{order}`) loads the model; a wrong id gives the 404 page.
@@ -78,11 +78,11 @@ So a customer learns nothing about which order numbers exist.
 
 ## 4. Config
 
-- `.env` (git-ignored) holds the secrets and the environment: `APP_KEY`, `APP_DEBUG`, DB, `SSLCZ_*` keys. `.env.example` is the safe copy in git.
+- `.env` (git-ignored) holds the secrets and the environment: `APP_KEY`, `APP_DEBUG`, DB, `BKASH_*` keys. `.env.example` is the safe copy in git.
 - `config/auth.php`: one guard, `web` (session) with the `users` Eloquent provider. No Sanctum / tokens in this version.
 - `config/session.php`: sessions are stored in the database (`SESSION_DRIVER=database`), 120 minutes.
 - `config/filesystems.php`: the `local` disk is private (`storage/app/private`); order attachments are saved there. Portfolio pictures go to `public/portfolio-uploads/`.
-- `config/services.php`: the SSLCOMMERZ settings (read from `.env`).
+- `config/services.php`: the bKash settings (read from `.env`).
 - `config/company.php`: our own file with the company name, tagline, address, phone, email, hours. Used as `config('company.phone')` in the footer and the Contact page.
   Its address is still a **sample** (a TODO in the file).
 - `bootstrap/app.php`: routing, global middleware, the middleware alias `role`, and the guest/auth redirects.
@@ -115,7 +115,7 @@ There is no JSON resource: the "resource" is the Blade view, and the model metho
 
 ## 6. The "service layer" and the view layer (React equivalents)
 
-- **Service layer:** only `App\Services\SslCommerzService` (start a payment, validate it with the gateway). Everything else is small enough to live in controllers and models. Business rules sit in the models (`canBeDelivered()`, `canBeAddedToPortfolio()`, `canSendPreview()`).
+- **Service layer:** only `App\Services\BkashService` (start a payment, execute it, ask for its status). Everything else is small enough to live in controllers and models. Business rules sit in the models (`canBeDelivered()`, `canBeAddedToPortfolio()`, `canSendPreview()`).
 - **Layouts** (like React's app shell): `public` (website), `auth` (login/register), `dashboard` (sidebar per role, header, bottom bar).
 - **Components** (like React components): `resources/views/components/*.blade.php`, used as `<x-name>`.
 - **State** (like Auth Context): the server session. `auth()->user()` is available in any view; there is no client-side state.

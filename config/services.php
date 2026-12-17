@@ -35,13 +35,15 @@ return [
         ],
     ],
 
-    // SSLCOMMERZ payment gateway. The store password stays on the server only (.env), never in a Blade page.
-    'sslcommerz' => [
-        'store_id' => env('SSLCZ_STORE_ID'),
-        'store_password' => env('SSLCZ_STORE_PASSWORD'),
-        'sandbox' => env('SSLCZ_SANDBOX', true), // true = test mode, no real money
+    // bKash Tokenized Checkout v2. The keys stay on the server (.env), never in a Blade page.
+    'bkash' => [
+        'base_url' => env('BKASH_BASE_URL', 'https://tokenized.sandbox.bka.sh/v2'), // sandbox = test money
+        'username' => env('BKASH_USERNAME'),
+        'password' => env('BKASH_PASSWORD'),
+        'app_key' => env('BKASH_APP_KEY'),
+        'app_secret' => env('BKASH_APP_SECRET'),
+        'callback_url' => env('BKASH_CALLBACK_URL'), // empty = this website's own callback address
     ],
-
 
     // AI Order Assistant (Google Gemini API). The key stays on the server (.env), never in a Blade page.
     'gemini' => [

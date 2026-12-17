@@ -20,7 +20,7 @@ One test was checked by breaking the code on purpose (escaping turned off in a v
 | 10 | Passwords | Stored hashed (AuthTest); never printed in a page; same message for wrong email and wrong password | Pass |
 | 11 | Brute force | 10 tries a minute on login, admin login and register; the 11th gets 429 | Pass (new test) |
 | 12 | Session | Session id changes at login (no session fixation) | Pass |
-| 13 | CSRF | Every form has `@csrf`; the payment callbacks live in `routes/api.php` on purpose (they come from SSLCOMMERZ) and are checked on the server (tran_id, currency, amount) | Pass (by design; Laravel turns CSRF off inside tests, so it is not unit tested) |
+| 13 | CSRF | Every form has `@csrf`; the bKash payment callback is a GET in `routes/api.php` on purpose (the browser comes back from bKash) and is checked on the server (transaction id, currency, amount) | Pass (by design; Laravel turns CSRF off inside tests, so it is not unit tested) |
 | 14 | Headers | Added `SecurityHeaders` middleware: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` on every response, also 404 pages | **Fixed / added** |
 | 15 | Secrets in git | `.env` is git-ignored; only `.env.example` is tracked | Pass |
 
@@ -36,7 +36,7 @@ One test was checked by breaking the code on purpose (escaping turned off in a v
 The development `.env` has `APP_DEBUG=true`, `APP_ENV=local` and an unencrypted session. That is right for
 development and **wrong for a real server**. The list to change is in the README, section
 "Before you put it on a real server". Also: HTTPS is needed for secure cookies, the demo passwords must be changed
-(or the demo seeders not run), and the real SSLCOMMERZ keys are not set yet.
+(or the demo seeders not run), and the real bKash keys are not set yet.
 
 ## 4. Not covered
 

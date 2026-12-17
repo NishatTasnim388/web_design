@@ -105,7 +105,7 @@ Format: **Actor**, **Precondition** (what must be true before), **Main flow** (m
   - Final: the customer has approved the preview.
 - **Main flow:**
   1. The customer clicks Pay.
-  2. The system calculates the amount (30% or 70% of the price) and sends the customer to the SSLCOMMERZ sandbox.
+  2. The system calculates the amount (30% or 70% of the price) and sends the customer to the bKash sandbox.
   3. The customer completes the test payment.
   4. The gateway returns the result, and the system verifies it on the backend.
   5. The system saves the payment type, amount, status and transaction ID, and updates the order.

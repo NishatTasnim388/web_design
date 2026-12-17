@@ -5,7 +5,7 @@ Web Design Company Management System (Laravel + Blade). This table is the base o
 **How to read it**
 - **Actual result** and **Status** come from a real run, not from the plan: `php artisan test` ran all **301 tests (all passed)** on 2026-12-15. The last column names the PHPUnit test file and test that checks the case, so anyone can run it again (`php artisan test --filter=<file name>`).
 - **Pass** = the automated test passed. **Pass (manual)** = checked by hand in the browser. **Not tested yet** = no test exists, so no result is claimed; these are listed under "Gaps" at the end.
-- The plan mentioned a Postman collection. The pages are now Blade pages with session login (no JSON API), so the same checks are written as feature tests that send real requests to the routes. Only the SSLCOMMERZ callbacks in `routes/api.php` are called from outside.
+- The plan mentioned a Postman collection. The pages are now Blade pages with session login (no JSON API), so the same checks are written as feature tests that send real requests to the routes. Only the bKash callback in `routes/api.php` is called from outside.
 - The AI assistant is not built in the Blade version, so it has no test cases yet.
 
 Test input values are examples; the exact data is in the test file.
@@ -110,14 +110,14 @@ Test input values are examples; the exact data is in the test file.
 | TC-PAY-03 | The price is split | Advance 30%, final 70% | 30% and 70% | Pass | OrderWorkflowTest: advance is 30 percent and final is 70 percent |
 | TC-PAY-04 | The gateway keys are not set in `.env` | A message, no payment page | Message shown | Pass | PaymentTest: no advance payment when the gateway is not set up |
 | TC-PAY-05 | Pay the advance twice | Second payment refused | Refused | Pass | PaymentTest: advance cannot be paid twice |
-| TC-PAY-06 | The gateway confirms a valid advance | Payment Paid, order becomes Advance Paid | Advance Paid | Pass | PaymentTest: a valid advance payment moves the order to advance paid |
-| TC-PAY-07 | The gateway answers with a wrong amount | Payment is not accepted | Not accepted | Pass | PaymentTest: a payment with the wrong amount is not accepted |
-| TC-PAY-08 | The gateway does not know the payment | Not accepted | Not accepted | Pass | PaymentTest: a payment the gateway does not know is not accepted |
+| TC-PAY-06 | bKash confirms a valid advance | Payment Paid, order becomes Advance Paid | Advance Paid | Pass | PaymentTest: a completed advance payment moves the order to advance paid |
+| TC-PAY-07 | bKash answers with a wrong amount | Payment is not accepted | Not accepted | Pass | PaymentVerificationTest: an advance with the wrong amount is not accepted |
+| TC-PAY-08 | Execute gives no answer, but the money was taken | The system asks bKash (query) and confirms the payment | Confirmed | Pass | PaymentTest: when execute gives no answer the payment is confirmed by asking bkash |
 | TC-PAY-09 | The same confirmation arrives twice | Counted once | Counted once | Pass | PaymentTest: the same payment is never confirmed twice |
-| TC-PAY-10 | The customer fails or cancels on the payment page | The Pending payment is closed | Closed | Pass | PaymentTest: fail and cancel close the pending payment |
-| TC-PAY-11 | The customer never comes back, only the IPN arrives | Payment is confirmed by the IPN | Confirmed | Pass | PaymentTest: ipn confirms a payment when the browser never came back |
-| TC-PAY-12 | The IPN and the success page both arrive | Counted once | Counted once | Pass | PaymentTest: ipn and success together count only once |
-| TC-PAY-13 | A fake or failed IPN | Nothing changes | Nothing changed | Pass | PaymentTest: a fake or failed ipn changes nothing |
+| TC-PAY-10 | The customer fails or cancels on the bKash page | The payment is closed and no money is taken | Closed | Pass | PaymentTest: failure and cancel close the payment without taking money |
+| TC-PAY-11 | bKash does not answer at all | The payment stays Pending; a second payment is refused until bKash answers | As expected | Pass | PaymentTest: an unconfirmed payment stays pending and is settled before paying again |
+| TC-PAY-12 | An unconfirmed payment took no money | The customer can pay again | New payment opened | Pass | PaymentTest: after an unconfirmed payment that took no money the customer can pay again |
+| TC-PAY-13 | Two payment pages are open and the customer pays on both | The money is taken only once | Taken once | Pass | PaymentFlowTest: paying on two open payment pages takes the money only once |
 | TC-PAY-14 | Pay the 70% before the preview is approved | Refused | Refused | Pass | PaymentTest: final payment only after the preview is approved |
 | TC-PAY-15 | Pay the 70% after approval | The amount is 70% | 70% | Pass | PaymentTest: final payment is 70 percent |
 | TC-PAY-16 | The gateway confirms a valid final payment | Order becomes Fully Paid | Fully Paid | Pass | PaymentTest: a valid final payment moves the order to fully paid |
@@ -126,12 +126,12 @@ Test input values are examples; the exact data is in the test file.
 | TC-PAY-19 | Open the order page at each status | The final payment button shows only after the preview is approved | As expected | Pass | PaymentTest: the order page shows the final payment button only after preview approval |
 | TC-PAY-20 | The gateway confirms a payment in another currency (USD) | Not accepted, payment Failed, order unchanged | Not accepted | Pass | PaymentVerificationTest: an answer in another currency is not accepted |
 | TC-PAY-21 | The gateway confirms a payment that belongs to another transaction | Not accepted | Not accepted | Pass | PaymentVerificationTest: an answer for another transaction is not accepted |
-| TC-PAY-22 | Someone opens the success address by hand, with no validation id | Nothing is confirmed, the gateway is not even asked | Nothing confirmed | Pass | PaymentVerificationTest: the success page without a validation id confirms nothing |
-| TC-PAY-23 | The success address with a transaction we never made | Nothing changes | Nothing changed | Pass | PaymentVerificationTest: the success page for an unknown transaction changes nothing |
+| TC-PAY-22 | Someone types status=success in the callback address | Nothing is confirmed | Nothing confirmed | Pass | PaymentVerificationTest: typing status success in the address confirms nothing |
+| TC-PAY-23 | The callback with a transaction we never made | Nothing changes | Nothing changed | Pass | PaymentVerificationTest: a callback for an unknown transaction changes nothing |
 | TC-PAY-24 | The 70% payment is confirmed with the amount of the 30% | Not accepted, order stays Preview Approved | Not accepted | Pass | PaymentVerificationTest: a final payment with the wrong amount does not make the order fully paid |
 | TC-PAY-25 | The gateway answers "6000.00", our database has 6000 | Counted as the same money, payment accepted | Accepted | Pass | PaymentVerificationTest: a valid answer is accepted when the amount has decimals |
-| TC-PAY-26 | An advance is confirmed for an order that is no longer Accepted | The order does not jump back | Order unchanged | Pass | PaymentVerificationTest: a confirmed advance does not move an order that is not waiting for it |
-| TC-PAY-27 | SSLCOMMERZ calls the callbacks (not logged in) | They answer; no redirect to `/login` | Answered | Pass | PaymentVerificationTest: the payment callbacks need no login |
+| TC-PAY-26 | An advance comes back for an order that is no longer Accepted | No money is taken and the order does not change | Order unchanged | Pass | PaymentVerificationTest: no money is taken for an order that is not waiting for the payment |
+| TC-PAY-27 | The browser comes back from bKash after the login has expired | The callback answers; no redirect to `/login` | Answered | Pass | PaymentVerificationTest: the payment callback needs no login |
 
 ## 8. Projects and tasks (module PRJ)
 

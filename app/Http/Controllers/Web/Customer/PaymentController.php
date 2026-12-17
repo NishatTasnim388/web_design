@@ -5,15 +5,14 @@ namespace App\Http\Controllers\Web\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Services\SslCommerzService;
+use App\Services\BkashService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * The CUSTOMER starts a payment on the SSLCOMMERZ page (requirement 6.4).
- * On that page the customer can pay by card, bKash, Nagad or internet banking.
+ * The CUSTOMER starts a payment on the bKash page (requirement 6.4).
  * Only routes with auth + role:customer reach this controller.
  *
  *   advance()       POST /customer/orders/{id}/pay-advance   30% advance
@@ -23,29 +22,29 @@ use RuntimeException;
  *   advance (30%)  only when the order is Accepted          -> after paying: Advance Paid
  *   final   (70%)  only when the order is Preview Approved  -> after paying: Fully Paid
  *
- * After paying, SSLCOMMERZ sends the customer to PaymentCallbackController (routes/api.php),
+ * After paying, bKash sends the customer to PaymentCallbackController (routes/api.php),
  * which checks the payment and sends the customer back to My Orders.
  */
 class PaymentController extends Controller
 {
     /** 30% advance. */
-    public function advance(Request $request, Order $order, SslCommerzService $gateway): RedirectResponse
+    public function advance(Request $request, Order $order, BkashService $bkash): RedirectResponse
     {
-        return $this->pay($request, $order, $gateway, Payment::TYPE_ADVANCE);
+        return $this->pay($request, $order, $bkash, Payment::TYPE_ADVANCE);
     }
 
     /** 70% final payment. */
-    public function finalPayment(Request $request, Order $order, SslCommerzService $gateway): RedirectResponse
+    public function finalPayment(Request $request, Order $order, BkashService $bkash): RedirectResponse
     {
-        return $this->pay($request, $order, $gateway, Payment::TYPE_FINAL);
+        return $this->pay($request, $order, $bkash, Payment::TYPE_FINAL);
     }
 
     // ---------------------------------------------------------------------
     // Helper methods (used only inside this controller)
     // ---------------------------------------------------------------------
 
-    /** Creates a Pending payment of this type and sends the customer to the SSLCOMMERZ page. */
-    private function pay(Request $request, Order $order, SslCommerzService $gateway, string $type): RedirectResponse
+    /** Creates a Pending payment of this type and sends the customer to the bKash page. */
+    private function pay(Request $request, Order $order, BkashService $bkash, string $type): RedirectResponse
     {
         // 1 + 2. Owner, status and "not paid already" checks (see canPay below).
         $error = $this->canPay($request, $order, $type);
@@ -53,27 +52,63 @@ class PaymentController extends Controller
             return back()->with('error', $error);
         }
 
-        // 3. The Store ID and password must be in the .env file.
-        if (! $gateway->isConfigured()) {
+        // 3. The bKash keys must be in the .env file.
+        if (! $bkash->isConfigured()) {
             return back()->with('error', 'Online payment is not set up yet. Please try again later.');
         }
 
-        // 4. Save a Pending payment with a unique transaction ID.
+        // 4. An earlier payment may have gone through without us hearing about it. Ask bKash first.
+        $message = $this->checkUnconfirmed($order, $type, $bkash);
+        if ($message) {
+            return back()->with($message[0], $message[1]);
+        }
+
+        // 5. Save a Pending payment with a unique transaction ID.
         $payment = $this->newPayment($order, $type);
 
-        // 5. Ask SSLCOMMERZ for a payment page.
+        // 6. Ask bKash for a payment page, and remember bKash's own ID of this payment.
         try {
-            $paymentUrl = $gateway->startSession($payment, $order);
+            $created = $bkash->createPayment($payment);
         } catch (RuntimeException $e) {
-            $payment->status = Payment::FAILED;
-            $payment->gateway_response = ['error' => $e->getMessage()];
-            $payment->save();
+            report($e);
+            $payment->markAsFailed(['error' => $e->getMessage()]);
 
             return back()->with('error', 'Could not open the payment page. Please try again.');
         }
 
-        // 6. Leave our website and go to the SSLCOMMERZ payment page.
-        return redirect()->away($paymentUrl);
+        $payment->gateway_response = ['paymentId' => $created['paymentId']];
+        $payment->save();
+
+        // 7. Leave our website and go to the bKash payment page.
+        return redirect()->away($created['url']);
+    }
+
+    /**
+     * Payments where bKash did not answer when we took the money (see PaymentCallbackController).
+     * Returns null when the customer may pay now, or [flash key, message] when they must not.
+     */
+    private function checkUnconfirmed(Order $order, string $type, BkashService $bkash): ?array
+    {
+        $payments = $order->payments()->where('type', $type)->where('status', Payment::PENDING)
+            ->where('gateway_response->unconfirmed', true)->get();
+
+        foreach ($payments as $payment) {
+            try {
+                $answer = $bkash->queryPayment($payment->gateway_response['paymentId']);
+            } catch (RuntimeException $e) {
+                return ['error', 'We are still checking your last payment with bKash. Please try again in a few minutes.'];
+            }
+
+            if ($answer && $bkash->matches($answer, $payment)) {
+                $payment->markAsPaid($answer);
+
+                return ['success', 'Your last bKash payment has been confirmed. You do not need to pay again.'];
+            }
+
+            $payment->markAsFailed(['answer' => $answer]); // bKash says: no money was taken
+        }
+
+        return null;
     }
 
     /** Returns an error message, or null when this customer may make this payment now. */
