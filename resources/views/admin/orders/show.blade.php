@@ -122,6 +122,26 @@
     </div>
 
     {{-- Short history of what happened in this order (plan Day 37) --}}
+    {{-- Cash payments: the customer says "I pay by hand". The admin confirms when the money is received. --}}
+    @php $cashWaiting = $order->payments()->where('method', 'cash')->where('status', 'Pending')->orderBy('id')->get()->filter(fn ($p) => $p->isStillNeeded()); @endphp
+    @foreach ($cashWaiting as $payment)
+        <div class="card mt-6 border-l-4 border-l-amber-500 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="font-semibold text-gray-900">Cash payment waiting for you</p>
+                    <p class="mt-1 text-sm text-gray-600">
+                        The customer will pay <strong>{{ number_format($payment->amount) }} BDT</strong> by hand
+                        (<span class="capitalize">{{ $payment->type }}</span> payment). Confirm it only after you have received the money.
+                    </p>
+                </div>
+                <form method="POST" action="{{ route('admin.payments.confirm', $payment) }}" onsubmit="return confirm('Did you receive {{ number_format($payment->amount) }} BDT in cash?')">
+                    @csrf
+                    <button type="submit" class="btn btn-primary"><x-icon name="check" class="h-4 w-4" /> Confirm cash received</button>
+                </form>
+            </div>
+        </div>
+    @endforeach
+
     {{-- Paid payments with their receipts --}}
     @php $paidPayments = $order->payments()->where('status', 'Paid')->orderBy('id')->get(); @endphp
     @if ($paidPayments->isNotEmpty())
@@ -131,7 +151,7 @@
                 @foreach ($paidPayments as $payment)
                     <li class="flex items-center justify-between gap-3 py-2">
                         <span><span class="font-semibold text-gray-900">{{ number_format($payment->amount) }} BDT</span>
-                            <span class="capitalize text-gray-500">· {{ $payment->type }} · {{ $payment->paid_at->format('d M Y') }}</span></span>
+                            <span class="text-gray-500"><span class="capitalize">· {{ $payment->type }}</span> · {{ $payment->methodLabel() }} · {{ $payment->paid_at->format('d M Y') }}</span></span>
                         <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="font-semibold text-brand-600 hover:text-brand-700">Receipt</a>
                     </li>
                 @endforeach

@@ -89,39 +89,14 @@
                     </div>
                 @endif
 
-                {{-- Accepted: pay the 30% advance on the bKash page. --}}
+                {{-- Accepted: pay the 30% advance (bKash, demo or by hand: see components/pay-box). --}}
                 @if ($order->status == 'Accepted' && ! $advancePaid)
-                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-white p-5">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Advance payment (30%)</p>
-                            <p class="mt-1 text-2xl font-bold text-gray-900">{{ number_format($order->advanceAmount()) }} BDT</p>
-                            <p class="mt-1 text-sm text-gray-500">Pay with your bKash account on the secure bKash page.</p>
-                        </div>
-                        <form method="POST" action="{{ route('customer.orders.pay-advance', $order) }}" class="w-full sm:w-auto">
-                            @csrf
-                            <button type="submit" class="btn btn-primary btn-lg w-full sm:w-auto">
-                                <x-icon name="shield" class="h-5 w-5" /> Pay {{ number_format($order->advanceAmount()) }} BDT with bKash
-                            </button>
-                        </form>
-                    </div>
+                    <x-pay-box :order="$order" type="advance" />
                 @endif
 
-                {{-- Preview Approved: pay the remaining 70% on the bKash page.
-                     After this payment the order becomes Fully Paid and the delivery can start. --}}
+                {{-- Preview Approved: pay the remaining 70%. After this payment the order becomes Fully Paid and the delivery can start. --}}
                 @if ($order->status == 'Preview Approved' && ! $finalPaid)
-                    <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-200 bg-white p-5">
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Final payment (70%)</p>
-                            <p class="mt-1 text-2xl font-bold text-gray-900">{{ number_format($order->finalAmount()) }} BDT</p>
-                            <p class="mt-1 text-sm text-gray-500">After this payment we deliver your finished website.</p>
-                        </div>
-                        <form method="POST" action="{{ route('customer.orders.pay-final', $order) }}" class="w-full sm:w-auto">
-                            @csrf
-                            <button type="submit" class="btn btn-primary btn-lg w-full sm:w-auto">
-                                <x-icon name="shield" class="h-5 w-5" /> Pay {{ number_format($order->finalAmount()) }} BDT with bKash
-                            </button>
-                        </form>
-                    </div>
+                    <x-pay-box :order="$order" type="final" />
                 @endif
 
                 {{-- Preview Sent: open the preview page to approve it or ask for changes (plan Day 33) --}}

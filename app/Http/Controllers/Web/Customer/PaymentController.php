@@ -43,13 +43,24 @@ class PaymentController extends Controller
     // Helper methods (used only inside this controller)
     // ---------------------------------------------------------------------
 
-    /** Creates a Pending payment of this type and sends the customer to the bKash page. */
+    /**
+     * Creates a Pending payment of this type. The customer chooses how to pay (the "method" button):
+     *   bkash  -> goes to the bKash page (the rest of this method)
+     *   demo   -> goes to our own labelled demo page (no money), only when PAYMENT_DEMO=true
+     *   cash   -> the payment waits until the admin confirms that the cash was received
+     */
     private function pay(Request $request, Order $order, BkashService $bkash, string $type): RedirectResponse
     {
         // 1 + 2. Owner, status and "not paid already" checks (see canPay below).
         $error = $this->canPay($request, $order, $type);
         if ($error) {
             return back()->with('error', $error);
+        }
+
+        $method = $request->input('method', Payment::METHOD_BKASH);
+
+        if ($method == Payment::METHOD_CASH || $method == Payment::METHOD_DEMO) {
+            return $this->payOffline($order, $type, $method);
         }
 
         // 3. The bKash keys must be in the .env file.
@@ -81,6 +92,27 @@ class PaymentController extends Controller
 
         // 7. Leave our website and go to the bKash payment page.
         return redirect()->away($created['url']);
+    }
+
+    /** Demo (our own labelled page, no money) or cash (the admin confirms later). No bKash is called here. */
+    private function payOffline(Order $order, string $type, string $method): RedirectResponse
+    {
+        if ($method == Payment::METHOD_DEMO && ! config('services.demo_payment')) {
+            return back()->with('error', 'Demo payment is switched off.');
+        }
+
+        // The customer changes the mind (cash, then demo): the earlier waiting cash/demo payment of this step is closed.
+        $order->payments()->where('type', $type)->where('status', Payment::PENDING)
+            ->whereIn('method', [Payment::METHOD_CASH, Payment::METHOD_DEMO])->get()
+            ->each(fn (Payment $old) => $old->markAsFailed(['replaced' => true]));
+
+        $payment = $this->newPayment($order, $type, $method);
+
+        if ($method == Payment::METHOD_DEMO) {
+            return redirect()->route('customer.payments.demo', $payment);
+        }
+
+        return back()->with('success', 'Thank you! Please give '.number_format($payment->amount).' BDT to our office. We will confirm it here as soon as we receive it.');
     }
 
     /**
@@ -142,11 +174,12 @@ class PaymentController extends Controller
      * Saves a Pending payment with a unique transaction ID, e.g. WDC-12-AB12CD34EF.
      * advance = 30% of the price, final = the other 70%.
      */
-    private function newPayment(Order $order, string $type): Payment
+    private function newPayment(Order $order, string $type, string $method = Payment::METHOD_BKASH): Payment
     {
         $payment = new Payment();
         $payment->order_id = $order->id;
         $payment->type = $type;
+        $payment->method = $method;
         if ($type == Payment::TYPE_ADVANCE) {
             $payment->amount = $order->advanceAmount();
         } else {

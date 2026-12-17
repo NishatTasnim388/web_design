@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Web\Admin\DeliveryController as AdminDeliveryController;
+use App\Http\Controllers\Web\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Web\Customer\DemoPaymentController as CustomerDemoPaymentController;
 use App\Http\Controllers\Web\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Web\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Web\Admin\PreviewController as AdminPreviewController;
@@ -101,6 +103,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/customer/orders/{order}/accept', [CustomerOrderController::class, 'accept'])->name('customer.orders.accept');
         Route::post('/customer/orders/{order}/decline', [CustomerOrderController::class, 'decline'])->name('customer.orders.decline');
         Route::post('/customer/orders/{order}/pay-advance', [CustomerPaymentController::class, 'advance'])->name('customer.orders.pay-advance');
+        // Demo payment page (a labelled simulation, no money; only when PAYMENT_DEMO=true)
+        Route::get('/customer/payments/{payment}/demo', [CustomerDemoPaymentController::class, 'show'])->name('customer.payments.demo');
+        Route::post('/customer/payments/{payment}/demo/pay', [CustomerDemoPaymentController::class, 'pay'])->name('customer.payments.demo.pay');
+        Route::post('/customer/payments/{payment}/demo/cancel', [CustomerDemoPaymentController::class, 'cancel'])->name('customer.payments.demo.cancel');
         // 70% final payment, only after the customer approves the preview
         Route::post('/customer/orders/{order}/pay-final', [CustomerPaymentController::class, 'finalPayment'])->name('customer.orders.pay-final');
 
@@ -126,6 +132,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
 
         Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports');
+
+        // Confirm a payment that the customer made by hand (cash)
+        Route::post('/admin/payments/{payment}/confirm', [AdminPaymentController::class, 'confirmCash'])->name('admin.payments.confirm');
 
         // Messages from the Contact page
         Route::get('/admin/messages', [AdminContactMessageController::class, 'index'])->name('admin.messages.index');

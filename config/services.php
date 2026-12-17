@@ -45,6 +45,10 @@ return [
         'callback_url' => env('BKASH_CALLBACK_URL'), // empty = this website's own callback address
     ],
 
+    // Demo payment: a clearly labelled simulation (no money moves) so the whole workflow can be shown without the bKash sandbox.
+    // Set PAYMENT_DEMO=true in .env to show the "Demo payment" button. Keep it false on a real server.
+    'demo_payment' => env('PAYMENT_DEMO', false),
+
     // AI Order Assistant (Google Gemini API). The key stays on the server (.env), never in a Blade page.
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),

@@ -12,12 +12,23 @@ class Payment extends Model
     public const TYPE_ADVANCE = 'advance';
     public const TYPE_FINAL = 'final';
 
+    // How the customer pays: bKash sandbox, a labelled demo (no money), or by hand (cash, the admin confirms)
+    public const METHOD_BKASH = 'bkash';
+    public const METHOD_DEMO = 'demo';
+    public const METHOD_CASH = 'cash';
+
+    public const METHOD_LABELS = [
+        self::METHOD_BKASH => 'bKash',
+        self::METHOD_DEMO => 'Demo (no real money)',
+        self::METHOD_CASH => 'Cash (by hand)',
+    ];
+
     public const PENDING = 'Pending';
     public const PAID = 'Paid';
     public const FAILED = 'Failed';
 
     protected $fillable = [
-        'order_id', 'type', 'amount', 'status', 'transaction_id', 'gateway_response', 'paid_at',
+        'order_id', 'type', 'method', 'amount', 'status', 'transaction_id', 'gateway_response', 'paid_at',
     ];
 
     protected function casts(): array
@@ -33,6 +44,12 @@ class Payment extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /** The method as a readable word, e.g. "Cash (by hand)". */
+    public function methodLabel(): string
+    {
+        return self::METHOD_LABELS[$this->method] ?? 'bKash';
     }
 
     /** Payment -> Failed. The bKash payment ID is kept, so the attempt can still be looked up at bKash. */

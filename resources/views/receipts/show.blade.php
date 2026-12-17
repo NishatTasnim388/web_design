@@ -44,6 +44,10 @@
                     <dd class="mt-1 text-gray-900">Order #{{ $order->id }} · {{ $order->service->name }}</dd>
                 </div>
                 <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-gray-400">Paid by</dt>
+                    <dd class="mt-1 text-gray-900">{{ $payment->methodLabel() }}</dd>
+                </div>
+                <div>
                     <dt class="text-xs font-semibold uppercase tracking-wide text-gray-400">Transaction</dt>
                     <dd class="mt-1 break-all font-mono text-xs text-gray-900">{{ $payment->transaction_id }}</dd>
                 </div>
