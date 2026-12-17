@@ -32,8 +32,8 @@ class DemoDataTest extends TestCase
             $this->assertEquals(User::ROLE_TEAM_MEMBER, $task->assignee->role);
         }
 
-        // Our own live websites have a demo link: 4 online shops (fashion, electronics, beauty, furniture) and 2 food ordering
-        $this->assertEquals(6, Service::whereNotNull('demo_url')->count());
+        // Our own live websites have a demo link: 4 online shops (fashion, electronics, beauty, furniture), 2 food ordering and 2 corporate & real estate
+        $this->assertEquals(8,Service::whereNotNull('demo_url')->count());
     }
 
     public function test_the_demo_data_has_work_to_review_and_a_resolved_revision(): void

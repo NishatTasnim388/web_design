@@ -39,7 +39,7 @@
                 @endforeach
             </div>
 
-            {{-- Call to action. There is no contact form: chat and tickets are out of scope. --}}
+            {{-- Call to action --}}
             <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ink via-brand-900 to-brand-800 p-6 text-white sm:p-8 lg:col-span-2">
                 <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-brand-400/20 blur-2xl"></div>
                 <span class="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><x-icon name="sparkles" /></span>
@@ -48,6 +48,36 @@
                 <a href="{{ route('customer.orders.create') }}" class="btn btn-white relative mt-8">Place an Order <x-icon name="arrow-right" class="h-4 w-4" /></a>
             </div>
 
+        </div>
+
+        {{-- Contact form: POST /contact (ContactController@store). The message is saved and the admin reads it in "Messages". --}}
+        <div id="message" class="card mt-6 p-6 sm:p-8">
+            <h2 class="font-display text-2xl font-bold text-gray-900">Send us a message</h2>
+            <p class="mt-1 text-sm text-gray-500">Write your question and we will reply by email or phone.</p>
+
+            @if (session('success'))
+                <div class="mt-5 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                    <x-icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0" />
+                    <p>{{ session('success') }}</p>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('contact.store') }}" class="mt-6">
+                @csrf
+                {{-- Hidden trap for spam robots: people never see it, so it must stay empty --}}
+                <div class="hidden" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <div class="grid gap-x-5 sm:grid-cols-2">
+                    <x-form-input label="Your name" name="name" placeholder="Rahim Uddin" />
+                    <x-form-input label="Email" name="email" type="email" placeholder="you@example.com" />
+                </div>
+                <x-form-input label="Phone (optional)" name="phone" placeholder="01712345678" />
+                <x-form-textarea label="Message" name="message" rows="5" />
+
+                <button type="submit" class="btn btn-primary">Send message <x-icon name="arrow-right" class="h-4 w-4" /></button>
+            </form>
         </div>
     </section>
 @endsection

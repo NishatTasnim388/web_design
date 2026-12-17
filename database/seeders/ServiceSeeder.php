@@ -33,6 +33,10 @@ class ServiceSeeder extends Seeder
             ['name' => 'Home Care Services Website', 'description' => 'A website for a home care company that explains its services and lets families get in touch.', 'demo_url' => null],
             ['name' => 'Venue & Wedding Hall Website', 'description' => 'A website for a convention hall or event venue with photos, capacity, packages for weddings and events, and an enquiry form.', 'demo_url' => null],
 
+            // Corporate and real estate
+            ['name' => 'Corporate Company Website', 'description' => 'A professional company website with services, products, process, quote request and contact pages, made for a garment buying house or any business.', 'demo_url' => 'https://corp1.zamanit.com.bd/', 'demo_name' => 'Loomline Sourcing', 'demo_image' => 'images/work/loomline-sourcing.jpg', 'demo_category' => 'Corporate & real estate'],
+            ['name' => 'Real Estate Website', 'description' => 'A property website with listings to buy or rent, search by area, type and budget, agents and a consultation form.', 'demo_url' => 'https://corp2.zamanit.com.bd/', 'demo_name' => 'Nivaas Realty', 'demo_image' => 'images/work/nivaas-realty.jpg', 'demo_category' => 'Corporate & real estate'],
+
             // Non-profit and education
             ['name' => 'Non-profit & Education Website', 'description' => 'A website for a foundation, school or non-profit with programs, news, events and an online donation appeal.', 'demo_url' => null],
 

@@ -18,6 +18,7 @@
             ['admin.orders.index', 'Orders', 'inbox'],
             ['admin.projects.index', 'Projects', 'briefcase'],
             ['admin.revisions.index', 'Revisions', 'clipboard'],
+            ['admin.messages.index', 'Messages', 'mail'],
             ['admin.portfolio.index', 'Portfolio', 'trophy'],
             ['admin.reports', 'Reports', 'chart'],
             ['admin.team.index', 'Team', 'user'],

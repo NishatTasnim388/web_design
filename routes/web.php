@@ -12,7 +12,9 @@ use App\Http\Controllers\Web\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Web\Admin\TaskController as AdminTaskController;
 use App\Http\Controllers\Web\Admin\TaskReviewController as AdminTaskReviewController;
 use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
+use App\Http\Controllers\Web\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Web\AttachmentController;
+use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Web\Customer\AssistantController as CustomerAssistantController;
@@ -39,6 +41,8 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/portfolio', [PageController::class, 'portfolio'])->name('portfolio');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+// The contact form: at most 5 messages per minute from one computer (stops spam)
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 // 2. Login and Register: only for visitors who are NOT logged in ("guest").
 //    A logged-in user who opens /login is sent to his or her own start page.
@@ -122,6 +126,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
 
         Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports');
+
+        // Messages from the Contact page
+        Route::get('/admin/messages', [AdminContactMessageController::class, 'index'])->name('admin.messages.index');
+        Route::post('/admin/messages/{message}/read', [AdminContactMessageController::class, 'toggle'])->name('admin.messages.toggle');
+        Route::delete('/admin/messages/{message}', [AdminContactMessageController::class, 'destroy'])->name('admin.messages.destroy');
 
         // Services and company details (the admin edits them; no need to change the code)
         Route::get('/admin/services', [AdminServiceController::class, 'index'])->name('admin.services.index');
