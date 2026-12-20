@@ -71,7 +71,7 @@
         {{-- 2. Add team member --}}
         <div class="card h-fit border-t-4 border-t-emerald-500 p-6">
             <h2 class="font-semibold text-gray-900">Add team member</h2>
-            <p class="mb-5 mt-1 text-sm text-gray-500">They log in on the normal Login page with this email and password.</p>
+            <p class="mb-5 mt-1 text-sm text-gray-500">They log in on the normal Login page with this email and password. Use "Generate" or type one, copy it and tell it to them. It is saved hidden (hashed), so it cannot be shown again later: to change it, set a new one on the member page.</p>
 
             <form method="POST" action="{{ route('admin.team.store') }}" novalidate>
                 @csrf
@@ -79,7 +79,7 @@
                 <x-form-input label="Email" name="email" type="email" placeholder="name@webdesign.test" />
                 <x-form-input label="Phone" name="phone" placeholder="01712345678" />
                 <x-form-input label="Skill (optional)" name="skill" placeholder="e.g. Frontend Developer" />
-                <x-form-input label="First password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                <x-form-input label="First password" name="password" type="password" generate autocomplete="new-password" placeholder="At least 8 characters" />
 
                 <button type="submit" class="btn btn-primary w-full"><x-icon name="plus" class="h-4 w-4" /> Add team member</button>
             </form>

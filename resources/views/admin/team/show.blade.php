@@ -90,7 +90,7 @@
                 <x-form-input label="Email" name="email" type="email" :value="$member->email" />
                 <x-form-input label="Phone" name="phone" :value="$member->phone" />
                 <x-form-input label="Skill (optional)" name="skill" :value="$member->skill" />
-                <x-form-input label="New password (leave empty to keep the old one)" name="password" type="password" autocomplete="new-password" />
+                <x-form-input label="New password (leave empty to keep the old one)" name="password" type="password" generate autocomplete="new-password" />
                 <button type="submit" class="btn btn-primary w-full">Save</button>
             </form>
 
