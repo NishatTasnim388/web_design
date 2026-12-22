@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -72,7 +73,22 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        // Deadline warning: work that is late or due in the next 3 days
+        $soon = now()->addDays(3)->toDateString();
+        $dueOrders = Order::with(['customer', 'service'])
+            ->whereIn('status', self::IN_PROGRESS)
+            ->whereDate('deadline', '<=', $soon)
+            ->orderBy('deadline')
+            ->get();
+        $dueTasks = Task::with(['assignee', 'project'])
+            ->where('status', '!=', Task::APPROVED)
+            ->whereDate('due_date', '<=', $soon)
+            ->orderBy('due_date')
+            ->get();
+
         return view('admin.dashboard', [
+            'dueOrders' => $dueOrders,
+            'dueTasks' => $dueTasks,
             'stats' => $stats,
             'latestOrders' => $latestOrders,
         ]);

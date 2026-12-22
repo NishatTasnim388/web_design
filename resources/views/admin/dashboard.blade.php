@@ -31,6 +31,28 @@
         <x-stat-card label="Received (BDT)" :value="number_format($stats['received'])" icon="banknotes" />
     </div>
 
+    {{-- Deadline warning: red = the date has passed, amber = due within 3 days --}}
+    @if ($dueOrders->isNotEmpty() || $dueTasks->isNotEmpty())
+        <div class="card mb-8 border-t-4 border-t-amber-400 p-5 sm:p-6">
+            <h2 class="flex items-center gap-2 font-semibold text-gray-900"><x-icon name="clock" class="h-5 w-5 text-amber-600" /> Deadline warning</h2>
+            <ul class="mt-3 max-h-72 divide-y divide-line overflow-y-auto text-sm">
+                @foreach ($dueOrders as $order)
+                    @php $late = $order->deadline->isPast() && ! $order->deadline->isToday(); @endphp
+                    <li><a href="{{ route('admin.orders.show', $order) }}" class="flex flex-wrap justify-between gap-2 py-2 hover:underline">
+                        <span>Order #{{ $order->id }} · {{ $order->service->name }} · {{ $order->customer->name }}</span>
+                        <span class="font-semibold {{ $late ? 'text-red-600' : 'text-amber-700' }}">{{ $late ? 'Late' : 'Due' }} {{ $order->deadline->format('d M Y') }}</span>
+                    </a></li>
+                @endforeach
+                @foreach ($dueTasks as $task)
+                    <li><a href="{{ route('admin.projects.show', $task->project_id) }}" class="flex flex-wrap justify-between gap-2 py-2 hover:underline">
+                        <span>Task: {{ $task->title }} · {{ $task->assignee->name }}</span>
+                        <span class="font-semibold {{ $task->isOverdue() ? 'text-red-600' : 'text-amber-700' }}">{{ $task->isOverdue() ? 'Late' : 'Due' }} {{ $task->due_date->format('d M Y') }}</span>
+                    </a></li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- 2. Latest orders --}}
     <div class="card overflow-hidden">
         <div class="card-header">

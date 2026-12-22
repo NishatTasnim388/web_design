@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\Admin\TaskController as AdminTaskController;
 use App\Http\Controllers\Web\Admin\TaskReviewController as AdminTaskReviewController;
 use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Web\Admin\ContactMessageController as AdminContactMessageController;
+use App\Http\Controllers\Web\Admin\TaskDraftController;
 use App\Http\Controllers\Web\AlertController;
 use App\Http\Controllers\Web\AttachmentController;
 use App\Http\Controllers\Web\ContactController;
@@ -88,6 +89,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/orders/{order}/messages', [OrderMessageController::class, 'store'])->middleware('throttle:30,1')->name('orders.messages.store');
 
     // Receipt of a paid payment (ReceiptController: the order's customer or the admin)
+    Route::get('/orders/{order}/invoice', [ReceiptController::class, 'invoice'])->name('orders.invoice');
     Route::get('/payments/{payment}/receipt', [ReceiptController::class, 'show'])->name('payments.receipt');
 
     // Customer area: only role "customer"
@@ -126,6 +128,10 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Admin area: only role "admin"
     Route::middleware('role:admin')->group(function () {
+        // Draft list of tasks for a project (template or AI)
+        Route::get('/admin/projects/{project}/suggest-tasks', [TaskDraftController::class, 'create'])->name('admin.tasks.suggest');
+        Route::post('/admin/projects/{project}/suggest-tasks', [TaskDraftController::class, 'store'])->name('admin.tasks.suggest.store');
+
         Route::get('/admin', [DashboardController::class, 'admin'])->name('admin.dashboard');
 
         Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');

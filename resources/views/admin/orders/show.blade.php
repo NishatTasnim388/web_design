@@ -8,6 +8,13 @@
 @section('title', 'Order #' . $order->id)
 
 @section('content')
+    {{-- Invoice: only when the order has a price --}}
+    @if ($order->price && ! in_array($order->status, ['Rejected', 'Cancelled']))
+        <div class="mb-3 flex justify-end">
+            <a href="{{ route('orders.invoice', $order) }}" target="_blank" class="btn btn-outline px-3 py-1.5 text-xs">Invoice (print / PDF)</a>
+        </div>
+    @endif
+
     <a href="{{ route('admin.orders.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-900">
         <x-icon name="arrow-left" class="h-4 w-4" /> All orders
     </a>

@@ -78,6 +78,7 @@ class ServiceController extends Controller
             'demo_url' => ['nullable', 'string', 'max:255', 'regex:#^https?://#i'],
             'demo_name' => ['nullable', 'string', 'max:100'],
             'demo_category' => ['nullable', 'string', 'max:50'],
+            'task_template' => ['nullable', 'string', 'max:5000'],
         ], [
             'demo_url.regex' => 'The demo link must start with http:// or https://',
         ]);
@@ -90,6 +91,7 @@ class ServiceController extends Controller
         $service->demo_url = $data['demo_url'] ?? null;
         $service->demo_name = $data['demo_name'] ?? null;
         $service->demo_category = $data['demo_category'] ?? null;
+        $service->task_template = $data['task_template'] ?? null;
         // a checkbox sends nothing when it is not ticked
         $service->is_active = request()->boolean('is_active');
     }

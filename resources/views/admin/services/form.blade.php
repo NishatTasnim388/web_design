@@ -25,6 +25,9 @@
                 <x-form-input label="Category" name="demo_category" :value="$service->demo_category" placeholder="e.g. Online shops" />
             </div>
 
+            <x-form-textarea label="Task list (used by Suggest tasks)" name="task_template" rows="7" hint="One task on each line: Title | What to do. Leave it empty for the standard list."
+                             :value="app(\App\Services\TaskSuggestionService::class)->templateText($service)" />
+
             <label class="mb-6 flex items-center gap-2 text-sm text-gray-700">
                 <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $service->is_active)) class="h-4 w-4 rounded border-gray-300">
                 Show this service on the website and in the order form
