@@ -67,7 +67,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect($user->homePath())->with('success', 'Welcome! Your account has been created.');
+        // intended(): a visitor who clicked a service card first goes straight to that order form.
+        return redirect()->intended($user->homePath())->with('success', 'Welcome! Your account has been created.');
     }
 
     public function logout(Request $request): RedirectResponse
