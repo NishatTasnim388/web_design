@@ -61,8 +61,9 @@
             </div>
         @endforeach
 
-        <div class="flex flex-wrap gap-3">
-            <button type="submit" name="action" value="add" class="btn btn-primary">Add selected tasks</button>
+        {{-- Stays at the bottom of the screen while scrolling, so the buttons are always in reach. The number counts the ticked tasks. --}}
+        <div class="sticky bottom-16 z-10 -mx-2 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
+            <button type="submit" name="action" value="add" class="btn btn-primary">Add <span data-ticked>{{ count(array_filter($rows, fn ($r) => ! empty($r['selected']))) }}</span> selected tasks</button>
             <button type="submit" name="action" value="save" class="btn btn-outline">Save draft</button>
             <a href="{{ route('admin.projects.show', $project) }}" class="btn btn-outline">Cancel</a>
         </div>

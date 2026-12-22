@@ -55,6 +55,10 @@ class TaskController extends Controller
             ->where(function ($query) use ($task) {
                 $query->where('status', 'active')->orWhere('id', $task->assigned_to);
             })
+            // open_tasks_count: tasks not approved yet, so the admin sees who is free
+            ->withCount(['assignedTasks as open_tasks_count' => function ($query) {
+                $query->where('status', '!=', \App\Models\Task::APPROVED);
+            }])
             ->orderBy('name')
             ->get();
 

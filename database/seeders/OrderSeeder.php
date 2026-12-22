@@ -24,6 +24,7 @@ class OrderSeeder extends Seeder
         //   service       = the service name (from ServiceSeeder)
         //   price         = null until the admin sends an offer
         //   deadline_days = days from today (a minus number means a date in the past)
+        //   ago           = the order was placed this many days ago
         //   portfolio     = null, or the portfolio item shown on the public website
         $orders = [
             // 1. Completed orders: real websites delivered to customers (shown on the Portfolio page).
@@ -35,7 +36,8 @@ class OrderSeeder extends Seeder
                 'was' => 'Sample order: Green Leaf Restaurant',
                 'budget_idea' => '20,000 BDT',
                 'price' => 20000,
-                'deadline_days' => -10,
+                'deadline_days' => -115,
+                'ago' => 150, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::COMPLETED,
                 'portfolio' => [
                     'title' => 'Green Basket',
@@ -45,13 +47,14 @@ class OrderSeeder extends Seeder
                 ],
             ],
             [
-                'customer' => 'customer@webdesign.test',
+                'customer' => 'nusrat@demo.test',
                 'service' => 'Event & Awards Website',
                 'requirements' => 'A website for the Dhallywood Film & Music Award with voting categories, past winners and event details.',
                 'was' => 'Sample order: Daily Fashion Shop',
                 'budget_idea' => '25,000 BDT',
                 'price' => 25000,
-                'deadline_days' => -11,
+                'deadline_days' => -90,
+                'ago' => 125, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::COMPLETED,
                 'portfolio' => [
                     'title' => 'Dhallywood Awards',
@@ -61,13 +64,14 @@ class OrderSeeder extends Seeder
                 ],
             ],
             [
-                'customer' => 'customer@webdesign.test',
+                'customer' => 'tanvir@demo.test',
                 'service' => 'Home Care Services Website',
                 'requirements' => 'A website for our home care company that explains our services and lets families contact us.',
                 'was' => 'Sample order: Photographer Portfolio',
                 'budget_idea' => '30,000 BDT',
                 'price' => 30000,
-                'deadline_days' => -12,
+                'deadline_days' => -62,
+                'ago' => 100, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::COMPLETED,
                 'portfolio' => [
                     'title' => 'SARACARE',
@@ -83,7 +87,8 @@ class OrderSeeder extends Seeder
                 'was' => 'A website for our school with notice board, class routine, teacher list and admission form.',
                 'budget_idea' => '35,000 BDT',
                 'price' => 35000,
-                'deadline_days' => -20,
+                'deadline_days' => -45,
+                'ago' => 80, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::COMPLETED,
                 'portfolio' => [
                     'title' => 'Royal Convention Hall',
@@ -99,7 +104,49 @@ class OrderSeeder extends Seeder
                 'was' => 'Redesign our old clinic website. Add doctor list, visiting hours and an appointment request form.',
                 'budget_idea' => '30,000 BDT',
                 'price' => 28000,
-                'deadline_days' => -5,
+                'deadline_days' => -20,
+                'ago' => 55, // placed this many days ago (so the Reports page shows several months)
+                'status' => Order::COMPLETED,
+            ],
+            // Older delivered orders (no portfolio picture): they count as delivered projects and have reviews.
+            [
+                'customer' => 'karim@demo.test',
+                'service' => 'Corporate Company Website',
+                'requirements' => 'A company website for our garment accessories factory with products, certificates and a quote request form.',
+                'budget_idea' => '30,000 BDT',
+                'price' => 32000,
+                'deadline_days' => -150,
+                'ago' => 190,
+                'status' => Order::COMPLETED,
+            ],
+            [
+                'customer' => 'farhana@demo.test',
+                'service' => 'Fashion & Clothing Store',
+                'requirements' => 'An online shop for our boutique: sarees, three-pieces and kurtis with size options and cash on delivery.',
+                'budget_idea' => '40,000 BDT',
+                'price' => 38000,
+                'deadline_days' => -175,
+                'ago' => 220,
+                'status' => Order::COMPLETED,
+            ],
+            [
+                'customer' => 'rahim@demo.test',
+                'service' => 'Restaurant Food Ordering',
+                'requirements' => 'A food ordering website for our biryani house with the menu, online order and bKash payment.',
+                'budget_idea' => '25,000 BDT',
+                'price' => 26000,
+                'deadline_days' => -205,
+                'ago' => 245,
+                'status' => Order::COMPLETED,
+            ],
+            [
+                'customer' => 'customer@webdesign.test',
+                'service' => 'Portfolio Website',
+                'requirements' => 'A personal portfolio website to show my photography work, with a gallery and a booking form.',
+                'budget_idea' => '12,000 BDT',
+                'price' => 12000,
+                'deadline_days' => -240,
+                'ago' => 270,
                 'status' => Order::COMPLETED,
             ],
 
@@ -111,6 +158,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '8,000 BDT',
                 'price' => null,
                 'deadline_days' => null,
+                'ago' => 2, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::PENDING,
             ],
             [
@@ -120,6 +168,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '50,000 BDT',
                 'price' => null,
                 'deadline_days' => null,
+                'ago' => 1, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::PENDING,
             ],
 
@@ -131,6 +180,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '15,000 BDT',
                 'price' => 15000,
                 'deadline_days' => 14,
+                'ago' => 6, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::OFFERED,
             ],
             [
@@ -140,6 +190,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '20,000 - 25,000 BDT',
                 'price' => 22000,
                 'deadline_days' => 21,
+                'ago' => 4, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::OFFERED,
             ],
 
@@ -151,6 +202,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '12,000 BDT',
                 'price' => 12000,
                 'deadline_days' => 10,
+                'ago' => 9, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::ACCEPTED,
             ],
 
@@ -162,6 +214,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '45,000 BDT',
                 'price' => 45000,
                 'deadline_days' => 30,
+                'ago' => 20, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::ADVANCE_PAID,
             ],
             [
@@ -171,8 +224,9 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '25,000 BDT',
                 'price' => 26000,
                 'deadline_days' => 7,
+                'ago' => 30, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::PREVIEW_SENT,
-                'preview_link' => 'https://example.com/preview/it-firm',
+                'preview_link' => 'https://corp1.zamanit.com.bd/',
             ],
             [
                 'customer' => 'tanvir@demo.test',
@@ -181,8 +235,9 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '18,000 BDT',
                 'price' => 18000,
                 'deadline_days' => 3,
+                'ago' => 38, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::FULLY_PAID,
-                'preview_link' => 'https://example.com/preview/engineer-blog',
+                'preview_link' => 'https://zamanit.com.bd/',
             ],
 
             // 6. Closed without work
@@ -193,6 +248,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '5,000 BDT',
                 'price' => null,
                 'deadline_days' => null,
+                'ago' => 45, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::REJECTED,
                 'rejection_reason' => 'We cannot copy another website or its articles. Please send your own content and we will be happy to help.',
             ],
@@ -203,6 +259,7 @@ class OrderSeeder extends Seeder
                 'budget_idea' => '20,000 BDT',
                 'price' => 30000,
                 'deadline_days' => 20,
+                'ago' => 65, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::CANCELLED, // the customer declined the offer
             ],
         ];
@@ -239,7 +296,7 @@ class OrderSeeder extends Seeder
                 ->update(['requirements' => $data['requirements']]);
         }
 
-        return Order::updateOrCreate(
+        $order = Order::updateOrCreate(
             [
                 'customer_id' => $customer->id,
                 'requirements' => $data['requirements'],
@@ -252,10 +309,21 @@ class OrderSeeder extends Seeder
                 'status' => $data['status'],
                 'rejection_reason' => $data['rejection_reason'] ?? null,
                 'preview_link' => $data['preview_link'] ?? null,
-                'delivery_link' => $isCompleted ? 'https://example.com/delivery/'.$service->id : null,
+                // The delivered website: the live link of its portfolio item, else the live demo of its service
+                'delivery_link' => $isCompleted ? ($data['portfolio']['live_link'] ?? $service->demo_url) : null,
                 'portfolio_permission' => $isCompleted,
             ]
         );
+
+        // The date the order was placed (saveQuietly: no "updated now" stamp)
+        $placed = now()->subDays($data['ago'])->setTime(11, 0);
+        $order->timestamps = false;
+        $order->created_at = $placed;
+        $order->updated_at = $placed;
+        $order->saveQuietly();
+        $order->timestamps = true;
+
+        return $order;
     }
 
     /** Adds the paid advance (30%) and final (70%) payments that fit the order's status. */
@@ -267,25 +335,30 @@ class OrderSeeder extends Seeder
         $fullyPaidStatuses = [Order::FULLY_PAID, Order::COMPLETED];
 
         if (in_array($order->status, $advancePaidStatuses)) {
-            $this->savePayment($order, Payment::TYPE_ADVANCE, $order->advanceAmount());
+            // The advance is paid two days after the order
+            $this->savePayment($order, Payment::TYPE_ADVANCE, $order->advanceAmount(), $order->created_at->copy()->addDays(2));
         }
 
         if (in_array($order->status, $fullyPaidStatuses)) {
-            $this->savePayment($order, Payment::TYPE_FINAL, $order->finalAmount());
+            // The rest is paid a day before the deadline (or yesterday, if the deadline is still ahead)
+            $paidAt = $order->deadline && $order->deadline->isPast() ? $order->deadline->copy()->subDay()->setTime(15, 0) : now()->subDay();
+            $this->savePayment($order, Payment::TYPE_FINAL, $order->finalAmount(), $paidAt);
         }
     }
 
-    private function savePayment(Order $order, string $type, float $amount): void
+    private function savePayment(Order $order, string $type, float $amount, $paidAt): void
     {
-        // A fixed transaction id (e.g. DEMO-4-advance) so running the seeder again does not add a copy.
+        // A fixed transaction id in the same form as a real one (WDC-<order>-<10 letters>),
+        // made from the order and type, so running the seeder again does not add a copy.
+        $code = strtoupper(substr(md5($order->id.'-'.$type), 0, 10));
         Payment::updateOrCreate(
-            ['transaction_id' => 'DEMO-'.$order->id.'-'.$type],
+            ['transaction_id' => 'WDC-'.$order->id.'-'.$code],
             [
                 'order_id' => $order->id,
                 'type' => $type,
                 'amount' => $amount,
                 'status' => Payment::PAID,
-                'paid_at' => now(),
+                'paid_at' => $paidAt,
             ]
         );
     }

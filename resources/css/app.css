@@ -6,6 +6,10 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 @source '../../app/Models/*.php';
+@source '../../app/Support/*.php';
+
+/* "short:" = a short screen (a laptop at 100% zoom), e.g. short:py-2 makes the sidebar menu tighter there. */
+@custom-variant short (@media (max-height: 760px));
 
 /*
 | Design settings (the "theme"). Change a colour or the font here and the whole website changes.
@@ -112,4 +116,14 @@
 
 html {
     scroll-behavior: smooth;
+}
+
+/* A card inside a Portfolio slider (x-slider-row): 1 card on a phone (a bit of the next one shows),
+   2 on a tablet, 3 on a computer. The gap between cards is 1.25rem. */
+@utility slide {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    width: 85%;
+    @media (width >= 40rem) { width: calc((100% - 1.25rem) / 2); }
+    @media (width >= 64rem) { width: calc((100% - 2.5rem) / 3); }
 }

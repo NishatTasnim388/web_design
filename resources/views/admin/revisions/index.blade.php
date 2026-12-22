@@ -1,18 +1,45 @@
 {{--
-    Revisions center: GET /admin/revisions
+    Customer feedback (was "Revisions center"): GET /admin/revisions
     Admin\RevisionController@index gives $revisions, $members (active team members), $counts and $show (the filter).
     Every request shows its type, the customer's words, the screenshots, the tasks made for it and who has them.
     Under a request that is not resolved the admin can add a task for a team member, or close it.
 --}}
 @extends('layouts.dashboard')
 
-@section('title', 'Revisions')
+@section('title', 'Customer feedback')
 
 @section('content')
     <div class="mb-6">
-        <h1 class="page-title flex items-center gap-3"><x-page-icon name="clipboard" color="amber" /> <span class="min-w-0">Revisions center</span></h1>
-        <p class="page-subtitle">Bugs, design changes and comments from customers. Give each one to a team member.</p>
+        <h1 class="page-title flex items-center gap-3"><x-page-icon name="clipboard" color="amber" /> <span class="min-w-0">Customer feedback</span></h1>
+        <p class="page-subtitle">Everything customers tell us in one place: answers to the work we showed them, and their change requests and bug reports.</p>
     </div>
+
+    {{-- 1. Answers to the work we showed (work updates): changes to send to the team member, replies to answer --}}
+    <section class="mb-10">
+        <div class="mb-3 flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-xl font-bold text-gray-900">Answers to the work we showed</h2>
+            @if ($workFeedback->isNotEmpty())
+                <span class="rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $workFeedback->count() }}</span>
+            @endif
+        </div>
+        @forelse ($workFeedback as $update)
+            <div class="mb-4">
+                <p class="mb-1.5 text-sm text-gray-500">
+                    <a href="{{ route('admin.projects.show', $update->task->project_id) }}#task-{{ $update->task_id }}" class="font-semibold text-brand-600 hover:text-brand-700">{{ $update->task->project->title }}</a>
+                    · Order #{{ $update->task->project->order_id }}
+                    · {{ $update->needsForwarding() ? 'asked for changes' : 'wrote a reply' }}
+                </p>
+                <x-work-update :update="$update" />
+            </div>
+        @empty
+            <div class="card flex items-center gap-3 p-5 text-sm text-gray-500">
+                <x-icon name="check-circle" class="h-5 w-5 text-green-500" /> Nothing to answer. When a customer asks for changes or replies to work we showed, it comes here.
+            </div>
+        @endforelse
+    </section>
+
+    {{-- 2. Change requests and bug reports (after the preview, or "Report a problem" on the order page) --}}
+    <h2 class="mb-3 font-display text-xl font-bold text-gray-900">Change requests and bug reports</h2>
 
     {{-- Filter --}}
     <div class="mb-5 flex flex-wrap gap-2">

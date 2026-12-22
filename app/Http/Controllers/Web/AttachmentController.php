@@ -26,12 +26,15 @@ class AttachmentController extends Controller
             abort(404);
         }
 
-        // 1b. A file the admin attached to a task is for the admin and the team member of that task only.
-        //     The customer (and another team member of the project) gets 404.
+        // 1b. A file of a task (a brief, handed-in work, a reply picture) is for the admin and the team
+        //     member of that task. The customer may open it only when the admin showed it in a work update
+        //     (never an admin-only file). Anyone else gets 404.
         if ($attachment->task_id) {
             $user = $request->user();
             $task = $attachment->task;
-            if (! $user->isAdmin() && (! $task || $task->assigned_to != $user->id)) {
+            $isMember = $task && $task->assigned_to == $user->id;
+            $customerMay = $user->isCustomer() && $attachment->isSharedWithCustomer();
+            if (! $user->isAdmin() && ! $isMember && ! $customerMay) {
                 abort(404);
             }
         }

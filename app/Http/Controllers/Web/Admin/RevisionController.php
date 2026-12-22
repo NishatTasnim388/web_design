@@ -25,6 +25,8 @@ class RevisionController extends Controller
     /** All requests with order, screenshots and tasks. Open ones first. Also the active team members for "Assign to". */
     public function index(Request $request): View
     {
+        $request->user()->markSeen('feedback'); // the red number in the menu goes back to 0
+
         $all = RevisionRequest::with(['order.customer', 'order.service', 'order.project.tasks', 'attachments', 'tasks.assignee'])
             ->orderByRaw("CASE WHEN status = 'Open' THEN 0 ELSE 1 END") // open requests first
             ->orderBy('id', 'desc')
@@ -62,6 +64,8 @@ class RevisionController extends Controller
             ->get();
 
         return view('admin.revisions.index', [
+            // Answers to work we showed (changes to send, customer replies to answer)
+            'workFeedback' => \App\Models\WorkUpdate::needingAttention(),
             'revisions' => $revisions,
             'members' => $members,
             'counts' => $counts,

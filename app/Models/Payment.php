@@ -95,9 +95,13 @@ class Payment extends Model
 
                 // Business rule 8.2: work begins only after a successful 30% advance.
                 $order = $payment->order;
+                $project = null;
                 if ($payment->type == self::TYPE_ADVANCE && $order->status == Order::ACCEPTED) {
                     $order->status = Order::ADVANCE_PAID;
                     $order->save();
+
+                    // The project starts by itself, so the admin can go straight to adding tasks
+                    $project = $order->startProject();
                 }
 
                 // Business rule 8.2: delivery only after the full payment (the 70% after the preview).
@@ -107,8 +111,13 @@ class Payment extends Model
                 }
 
                 // Notifications (inside the if: only the first time)
-                Alert::sendToAdmins(number_format($payment->amount).' BDT paid for order #'.$order->id.'.', route('admin.orders.show', $order, false));
-                Alert::send($order->customer_id, 'We received your payment of '.number_format($payment->amount).' BDT.', route('customer.orders.show', $order, false));
+                if ($project) {
+                    Alert::sendToAdmins(number_format($payment->amount).' BDT advance paid for order #'.$order->id.'. The project is ready: add the tasks.', route('admin.projects.show', $project, false));
+                    Alert::send($order->customer_id, 'We received your payment of '.number_format($payment->amount).' BDT. Work on your website has started.', route('customer.orders.show', $order, false));
+                } else {
+                    Alert::sendToAdmins(number_format($payment->amount).' BDT paid for order #'.$order->id.'.', route('admin.orders.show', $order, false));
+                    Alert::send($order->customer_id, 'We received your payment of '.number_format($payment->amount).' BDT.', route('customer.orders.show', $order, false));
+                }
             }
 
             DB::commit();

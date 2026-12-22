@@ -76,7 +76,7 @@
             <form method="POST" action="{{ route('admin.team.store') }}" novalidate>
                 @csrf
                 <x-form-input label="Full name" name="name" placeholder="e.g. Arif Hossain" />
-                <x-form-input label="Email" name="email" type="email" placeholder="name@webdesign.test" />
+                <x-form-input label="Email" name="email" type="email" placeholder="name@webdesignco.com.bd" />
                 <x-form-input label="Phone" name="phone" placeholder="01712345678" />
                 <x-form-input label="Skill (optional)" name="skill" placeholder="e.g. Frontend Developer" />
                 <x-form-input label="First password" name="password" type="password" generate autocomplete="new-password" placeholder="At least 8 characters" />

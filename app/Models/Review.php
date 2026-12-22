@@ -28,6 +28,9 @@ class Review extends Model
     /** The first name only, for the public website: "Rahim Uddin" -> "Rahim". */
     public function publicName(): string
     {
-        return explode(' ', trim($this->author->name))[0];
+        // "Imran Chowdhury" -> "Imran C." (the full family name is not shown in public)
+        $words = explode(' ', trim($this->author->name));
+
+        return $words[0].(isset($words[1]) ? ' '.mb_substr($words[1], 0, 1).'.' : '');
     }
 }

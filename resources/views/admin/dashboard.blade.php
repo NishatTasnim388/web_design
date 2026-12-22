@@ -23,6 +23,9 @@
         </div>
     </div>
 
+    {{-- To-do list: new orders, cash to confirm, tasks to add or review, previews and deliveries to send --}}
+    <x-next-steps :steps="$nextSteps" empty="All done. New orders and handed-in work will show here." />
+
     {{-- 1. Numbers --}}
     <div class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <x-stat-card label="New orders to review" :value="$stats['pending']" icon="inbox" color="amber" />

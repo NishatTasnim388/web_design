@@ -2,7 +2,7 @@
     A number card on a dashboard, e.g. "New orders: 3". The whole card is softly coloured.
     Use:  <x-stat-card label="New orders" :value="3" icon="inbox" color="amber" />
     color: brand, amber, sky, green
-    On a phone the icon sits above the text (2 small cards per row); from "sm" screens up it sits beside it.
+    The icon always sits beside the text.
 --}}
 @props(['label', 'value', 'icon', 'color' => 'brand'])
 
@@ -17,8 +17,8 @@
     $c = $colors[$color];
 @endphp
 
-<div class="flex flex-col gap-3 rounded-2xl border bg-gradient-to-br p-4 shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5 {{ $c[0] }}">
-    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md sm:h-12 sm:w-12 {{ $c[1] }}">
+<div class="flex items-center gap-3 rounded-2xl border bg-gradient-to-br p-4 shadow-sm sm:gap-4 sm:p-5 {{ $c[0] }}">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md sm:h-12 sm:w-12 {{ $c[1] }}">
         <x-icon :name="$icon" class="h-5 w-5 sm:h-6 sm:w-6" />
     </span>
     <div class="min-w-0">

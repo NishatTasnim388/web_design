@@ -85,10 +85,16 @@
                             <li class="rounded-xl border border-line p-4 text-sm">
                                 <p class="text-xs text-gray-400">{{ $submission->submitted_at->format('d M Y, H:i') }}</p>
                                 <p class="mt-1 whitespace-pre-line text-gray-700">{{ $submission->note }}</p>
-                                <a href="{{ $submission->work_link }}" target="_blank" rel="noopener noreferrer"
-                                   class="mt-2 inline-flex items-center gap-1 break-all font-semibold text-brand-600 hover:text-brand-700">
-                                    {{ $submission->work_link }} <x-icon name="external" class="h-4 w-4" />
-                                </a>
+                                @if ($submission->private_note)
+                                    <p class="mt-2 rounded-lg bg-gray-100 p-2.5 text-xs text-gray-700"><x-icon name="lock" class="inline h-3.5 w-3.5" /> <strong>Only for the admin:</strong> {{ $submission->private_note }}</p>
+                                @endif
+                                @if ($submission->work_link)
+                                    <a href="{{ $submission->work_link }}" target="_blank" rel="noopener noreferrer"
+                                       class="mt-2 inline-flex items-center gap-1 break-all font-semibold text-brand-600 hover:text-brand-700">
+                                        {{ $submission->work_link }} <x-icon name="external" class="h-4 w-4" />
+                                    </a>
+                                @endif
+                                <x-work-files :files="$submission->files" />
                                 <p class="mt-2 text-xs font-semibold {{ $submission->review_result == 'Approved' ? 'text-green-600' : ($submission->review_result ? 'text-amber-600' : 'text-purple-600') }}">
                                     @if ($submission->review_result)
                                         {{ $submission->review_result }} by {{ $submission->reviewer->name }}, {{ $submission->reviewed_at->format('d M Y') }}
@@ -99,6 +105,16 @@
                             </li>
                         @endforeach
                     </ul>
+                </div>
+            @endif
+
+            {{-- The work of this task the admin showed to the customer: the customer's answer and the replies --}}
+            @if ($workUpdates->isNotEmpty())
+                <div id="work-updates" class="space-y-4">
+                    <h2 class="font-semibold text-gray-900">Shown to the customer</h2>
+                    @foreach ($workUpdates as $update)
+                        <x-work-update :update="$update" />
+                    @endforeach
                 </div>
             @endif
 
@@ -128,8 +144,19 @@
             <h2 class="font-semibold text-gray-900">My progress</h2>
             <x-progress-bar :value="$task->progress" class="mt-3" />
 
+            {{-- Not started yet: one click to start (In Progress, 5%) instead of the form below --}}
+            @if ($task->status == \App\Models\Task::TO_DO)
+                <form method="POST" action="{{ route('team.tasks.progress', $task) }}" class="mt-5">
+                    @csrf
+                    <input type="hidden" name="status" value="{{ \App\Models\Task::IN_PROGRESS }}">
+                    <input type="hidden" name="progress" value="5">
+                    <button type="submit" class="btn btn-primary w-full"><x-icon name="clock" class="h-4 w-4" /> Start working</button>
+                </form>
+                <p class="mt-2 text-center text-xs text-gray-400">or set the status yourself:</p>
+            @endif
+
             @if ($task->memberCanUpdate())
-                <form method="POST" action="{{ route('team.tasks.progress', $task) }}" class="mt-6" novalidate>
+                <form method="POST" action="{{ route('team.tasks.progress', $task) }}" class="{{ $task->status == \App\Models\Task::TO_DO ? 'mt-3' : 'mt-6' }}" novalidate>
                     @csrf
 
                     <div class="mb-5">
@@ -168,11 +195,34 @@
             <div class="card border-t-4 border-t-purple-500 p-6">
                 <h2 class="font-semibold text-gray-900">Submit for review</h2>
                 <p class="mb-5 mt-1 text-sm text-gray-500">When the work is finished, send it to the admin.</p>
-                <form method="POST" action="{{ route('team.tasks.submit', $task) }}" novalidate
+                {{-- enctype="multipart/form-data": needed to send files --}}
+                <form method="POST" action="{{ route('team.tasks.submit', $task) }}" enctype="multipart/form-data" novalidate
                       onsubmit="return confirm('Submit this task for review?')">
                     @csrf
                     <x-form-textarea label="Short note" name="note" rows="3" hint="What did you do? Anything the admin should check?" />
-                    <x-form-input label="Link to the work" name="work_link" type="url" placeholder="https://drive.google.com/..." />
+                    <x-form-input label="Link to the work (optional if you attach files)" name="work_link" type="url" placeholder="https://drive.google.com/..." />
+
+                    {{-- Files the admin may show to the customer (e.g. pictures of the design) --}}
+                    <div class="mb-5">
+                        <label for="work_attachments" class="form-label">Work files</label>
+                        <p class="-mt-0.5 mb-2 text-xs text-gray-500">Pictures, PDF or Word. The admin may show these to the customer.</p>
+                        <input id="work_attachments" type="file" name="attachments[]" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" class="block w-full text-sm text-gray-600">
+                        @if ($errors->has('attachments') || $errors->has('attachments.*'))
+                            <p class="form-error">{{ $errors->first('attachments') ?: $errors->first('attachments.*') }}</p>
+                        @endif
+                    </div>
+
+                    {{-- Only for the admin: never shown to the customer --}}
+                    <div class="mb-5 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <p class="flex items-center gap-1.5 text-sm font-semibold text-gray-900"><x-icon name="lock" class="h-4 w-4" /> Only for the admin</p>
+                        <p class="mb-3 mt-0.5 text-xs text-gray-500">The customer never sees these, e.g. source files, passwords, problems you found.</p>
+                        <x-form-textarea label="Note for the admin (optional)" name="private_note" rows="2" />
+                        <label for="private_attachments" class="form-label">Files for the admin (optional)</label>
+                        <input id="private_attachments" type="file" name="private_attachments[]" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" class="block w-full text-sm text-gray-600">
+                        @if ($errors->has('private_attachments') || $errors->has('private_attachments.*'))
+                            <p class="form-error">{{ $errors->first('private_attachments') ?: $errors->first('private_attachments.*') }}</p>
+                        @endif
+                    </div>
                     <button type="submit" class="btn btn-primary w-full"><x-icon name="check-circle" class="h-4 w-4" /> Submit work</button>
                 </form>
             </div>

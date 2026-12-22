@@ -14,7 +14,7 @@ class TaskSubmission extends Model
     public $timestamps = false; // only submitted_at is stored
 
     protected $fillable = [
-        'task_id', 'submitted_by', 'note', 'work_link', 'submitted_at',
+        'task_id', 'submitted_by', 'note', 'private_note', 'work_link', 'submitted_at',
         'reviewed_by', 'reviewed_at', 'review_result',
     ];
 
@@ -49,5 +49,11 @@ class TaskSubmission extends Model
     public function isWaitingForReview(): bool
     {
         return $this->review_result === null;
+    }
+
+    /** The files handed in with this submission (shared ones and admin-only ones). */
+    public function files(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(OrderAttachment::class);
     }
 }

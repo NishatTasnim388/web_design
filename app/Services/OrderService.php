@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Alert;
 use App\Models\Order;
 use App\Models\OrderAttachment;
+use App\Models\Task;
+use App\Models\TaskSubmission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -60,6 +62,26 @@ class OrderService
             $attachment->mime_type = $file->getMimeType(); // what the file really is (read from its content)
             $attachment->size = $file->getSize();
             $attachment->save();
+        }
+    }
+
+    /**
+     * Files a team member hands in with a submission. $adminOnly = true: the customer can never open them.
+     */
+    public function attachWorkFiles(Order $order, User $uploader, array $files, Task $task, TaskSubmission $submission, bool $adminOnly): void
+    {
+        foreach ($files as $file) {
+            OrderAttachment::create([
+                'order_id' => $order->id,
+                'task_id' => $task->id,
+                'task_submission_id' => $submission->id,
+                'admin_only' => $adminOnly,
+                'uploaded_by' => $uploader->id,
+                'original_name' => $file->getClientOriginalName(),
+                'path' => $file->store('order-attachments/'.$order->id, 'local'),
+                'mime_type' => $file->getMimeType(),
+                'size' => $file->getSize(),
+            ]);
         }
     }
 

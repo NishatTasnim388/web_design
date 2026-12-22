@@ -8,6 +8,7 @@ use App\Http\Requests\Team\SubmitTaskRequest;
 use App\Http\Requests\Team\UpdateTaskProgressRequest;
 use App\Models\Task;
 use App\Models\TaskSubmission;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -65,7 +66,9 @@ class TaskController extends Controller
         return view('team.tasks.show', [
             'isNew' => $isNew,
             'task' => $task,
-            'submissions' => $task->submissions()->with('reviewer')->orderBy('id', 'desc')->get(),
+            'submissions' => $task->submissions()->with(['reviewer', 'files'])->orderBy('id', 'desc')->get(),
+            // The work of this task the admin showed to the customer, with the answers and replies
+            'workUpdates' => $task->workUpdates()->with(['files', 'comments.author', 'comments.files'])->get(),
             'project' => $task->project,
             'order' => $task->project->order,
             'change' => $task->revisionRequest()->with('attachments')->first(), // the customer's request this task is for (or null)
@@ -99,7 +102,7 @@ class TaskController extends Controller
      * The member hands in the finished work (plan Day 31, requirement 6.7):
      * a short note and a link to the work. The task becomes "Submitted" and waits for the admin's review.
      */
-    public function submit(SubmitTaskRequest $request, Task $task): RedirectResponse
+    public function submit(SubmitTaskRequest $request, Task $task, OrderService $orders): RedirectResponse
     {
         $this->checkMine($request, $task);
 
@@ -108,14 +111,20 @@ class TaskController extends Controller
             return back()->with('error', 'This task is '.$task->status.', so it cannot be submitted now.');
         }
 
-        // 1. Save the submission: who, when, the note and the link.
+        // 1. Save the submission: who, when, the note, the admin-only note and the link.
         $submission = new TaskSubmission();
         $submission->task_id = $task->id;
         $submission->submitted_by = $request->user()->id;
         $submission->note = $request->note;
+        $submission->private_note = $request->private_note;
         $submission->work_link = $request->work_link;
         $submission->submitted_at = now();
         $submission->save();
+
+        // 1b. The files: the ones the admin may show to the customer, and the admin-only ones
+        $order = $task->project->order;
+        $orders->attachWorkFiles($order, $request->user(), $request->file('attachments', []), $task, $submission, false);
+        $orders->attachWorkFiles($order, $request->user(), $request->file('private_attachments', []), $task, $submission, true);
 
         // 2. The task now waits for the admin: Submitted, 100% done, old correction note cleared.
         $task->status = Task::SUBMITTED;

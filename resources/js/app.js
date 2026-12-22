@@ -217,6 +217,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+// Suggested tasks: keep the number on the "Add N selected tasks" button in step with the ticked boxes.
+document.addEventListener('DOMContentLoaded', function () {
+    const counter = document.querySelector('[data-ticked]');
+    const boxes = document.querySelectorAll('input[name$="[selected]"]');
+
+    boxes.forEach(function (box) {
+        box.addEventListener('change', function () {
+            counter.textContent = document.querySelectorAll('input[name$="[selected]"]:checked').length;
+        });
+    });
+});
+
 // Admin review page: while the admin types the price, show the customer's 30% and 70% payments.
 document.addEventListener('DOMContentLoaded', function () {
     const priceInput = document.getElementById('price');
@@ -321,4 +333,32 @@ document.addEventListener('DOMContentLoaded', function () {
             search();
         });
     }
+});
+
+// Portfolio sliders: a row of cards that moves left and right.
+// A slider is a [data-slider] box with a track ([data-slider-track]) and two buttons
+// ([data-slide="prev"] and [data-slide="next"]). A button moves the track by one screen of cards;
+// on a phone the visitor can also swipe. A button is faded when there is nothing more on its side.
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-slider]').forEach(function (slider) {
+        const track = slider.querySelector('[data-slider-track]');
+        const prev = slider.querySelector('[data-slide="prev"]');
+        const next = slider.querySelector('[data-slide="next"]');
+        if (!track || !prev || !next) return;
+
+        function updateButtons() {
+            const atStart = track.scrollLeft <= 4;
+            const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+            prev.disabled = atStart;
+            next.disabled = atEnd;
+            // When every card fits on the screen there is nothing to slide: hide both buttons
+            slider.querySelector('[data-slide-buttons]')?.classList.toggle('invisible', atStart && atEnd);
+        }
+
+        prev.addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }); });
+        next.addEventListener('click', function () { track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }); });
+        track.addEventListener('scroll', updateButtons, { passive: true });
+        window.addEventListener('resize', updateButtons);
+        updateButtons();
+    });
 });

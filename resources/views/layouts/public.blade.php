@@ -14,6 +14,7 @@
         'home' => 'Home',
         'services' => 'Services',
         'portfolio' => 'Portfolio',
+        'about' => 'About',
         'contact' => 'Contact',
     ];
 @endphp
@@ -100,6 +101,13 @@
             </div>
         </div>
     </footer>
+
+    {{-- WhatsApp chat button, at the bottom right of every public page --}}
+    <a href="https://wa.me/{{ config('company.whatsapp') }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"
+       class="group fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#25D366] p-3.5 text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#1ebe5b] sm:px-5">
+        <x-whatsapp-icon class="h-6 w-6" />
+        <span class="hidden text-sm font-semibold sm:inline">Chat with us</span>
+    </a>
 
 </body>
 </html>
