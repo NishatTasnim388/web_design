@@ -11,7 +11,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Demo orders: at least one order in every status, so every page has something to show.
- * Paid orders also get their payment rows, and 5 completed orders get a portfolio item.
+ * Paid orders also get their payment rows, and 4 completed orders get a portfolio item.
  *
  * Run UserSeeder and ServiceSeeder first (DatabaseSeeder does this).
  */
@@ -101,12 +101,6 @@ class OrderSeeder extends Seeder
                 'price' => 28000,
                 'deadline_days' => -5,
                 'status' => Order::COMPLETED,
-                'portfolio' => [
-                    'title' => 'Al-Qur\'an Foundation USA',
-                    'description' => 'Non-profit website for Qur\'an teaching, community programs and a fundraising campaign.',
-                    'image' => 'images/work/alquran-foundation.png',
-                    'live_link' => 'https://alquranfoundationusa.com/',
-                ],
             ],
 
             // 2. Waiting for the admin (Pending)
