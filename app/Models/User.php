@@ -41,7 +41,23 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'seen_pages' => 'array',
         ];
+    }
+
+    /** When this user last opened a page ('tasks', 'feedback', 'work'), or null if never. */
+    public function seenAt(string $page): ?\Illuminate\Support\Carbon
+    {
+        $time = $this->seen_pages[$page] ?? null;
+
+        return $time ? \Illuminate\Support\Carbon::parse($time) : null;
+    }
+
+    /** Remember that the user opened this page now (the red number in the menu starts again from 0). */
+    public function markSeen(string $page): void
+    {
+        $this->seen_pages = [$page => now()->toDateTimeString()] + ($this->seen_pages ?? []);
+        $this->saveQuietly();
     }
 
     public function isAdmin(): bool

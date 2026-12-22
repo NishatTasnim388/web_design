@@ -16,19 +16,20 @@
         ];
     @endphp
 
-    <section class="mx-auto max-w-7xl px-4 py-10 sm:py-16">
+    <section class="mx-auto max-w-7xl px-4 py-8 sm:py-12">
         <div class="grid gap-6 lg:grid-cols-5">
 
             {{-- Company details --}}
             <div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-3">
                 @foreach ($details as $detail)
-                    {{-- Phone: icon on the left, text on the right. Bigger screens: icon above the text. --}}
-                    <div class="card flex items-start gap-4 p-4 sm:block sm:p-6">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg {{ $detail[4] }}">
+                    @php $tone = \App\Support\Tones::get([0, 4, 1, 3][$loop->index % 4]); @endphp
+                    {{-- Icon on the left, text on the right --}}
+                    <div class="flex items-start gap-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl {{ $tone['solid'] }}">
                             <x-icon :name="$detail[0]" />
                         </span>
                         <div class="min-w-0">
-                            <p class="text-sm text-gray-500 sm:mt-4">{{ $detail[1] }}</p>
+                            <p class="text-sm text-gray-500">{{ $detail[1] }}</p>
                         @if ($detail[3])
                             <a href="{{ $detail[3] }}" class="mt-1 block break-words font-semibold text-gray-900 hover:text-brand-600">{{ $detail[2] }}</a>
                         @else
@@ -40,12 +41,14 @@
             </div>
 
             {{-- Call to action --}}
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ink via-brand-900 to-brand-800 p-6 text-white sm:p-8 lg:col-span-2">
-                <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-brand-400/20 blur-2xl"></div>
-                <span class="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/15"><x-icon name="sparkles" /></span>
-                <h2 class="font-display relative mt-6 text-2xl font-bold">Ready to start?</h2>
+            <div class="relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8 lg:col-span-2">
+                <h2 class="font-display relative text-2xl font-bold">Ready to start?</h2>
                 <p class="relative mt-3 leading-relaxed text-brand-100">Create a free account and tell us about the website you need. We reply with a price and a deadline.</p>
-                <a href="{{ route('customer.orders.create') }}" class="btn btn-white relative mt-8">Place an Order <x-icon name="arrow-right" class="h-4 w-4" /></a>
+                <div class="relative mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('customer.orders.create') }}" class="btn btn-white">Place an Order <x-icon name="arrow-right" class="h-4 w-4" /></a>
+                    {{-- wa.me opens a WhatsApp chat with our number (config/company.php) --}}
+                    <a href="https://wa.me/{{ config('company.whatsapp') }}" target="_blank" rel="noopener noreferrer" class="btn bg-[#25D366] text-white hover:bg-[#1ebe5b]"><x-whatsapp-icon class="h-5 w-5" /> Chat on WhatsApp</a>
+                </div>
             </div>
 
         </div>

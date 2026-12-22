@@ -129,6 +129,27 @@
                 @endif
             </div>
 
+            {{-- 3a. Work to check: finished parts the admin showed, with "Looks good" / "Changes needed" and replies --}}
+            @if ($workUpdates->isNotEmpty())
+                @php $waiting = $workUpdates->where('status', 'Waiting')->count(); @endphp
+                <section id="work-updates" class="scroll-mt-24 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="font-display text-xl font-bold text-gray-900">Work to check</h2>
+                        @if ($waiting > 0)
+                            <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">{{ $waiting }} waiting for your answer</span>
+                        @endif
+                    </div>
+                    @foreach ($workUpdates as $update)
+                        <x-work-update :update="$update" />
+                    @endforeach
+                </section>
+            @endif
+
+            {{-- 3b. The work on the website: every part (task) and how far it is. Only while the work goes on. --}}
+            @if ($order->project && ! in_array($order->status, ['Completed', 'Rejected', 'Cancelled']))
+                <x-work-progress :project="$order->project" :tasks="$tasks" />
+            @endif
+
             {{-- 4. Requirements --}}
             <div class="card p-6">
                 <h2 class="font-semibold text-gray-900">Your requirements</h2>

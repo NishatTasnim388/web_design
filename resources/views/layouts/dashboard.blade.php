@@ -12,12 +12,15 @@
             ['customer.dashboard', 'Dashboard', 'home'],
             ['customer.orders.create', 'Place Order', 'plus'],
             ['customer.orders.index', 'My Orders', 'clipboard'],
+            ['customer.projects.index', 'My Projects', 'briefcase'],
+            ['customer.work.index', 'Work to check', 'globe'],
         ],
         'admin' => [
             ['admin.dashboard', 'Dashboard', 'chart'],
             ['admin.orders.index', 'Orders', 'inbox'],
             ['admin.projects.index', 'Projects', 'briefcase'],
-            ['admin.revisions.index', 'Revisions', 'clipboard'],
+            ['admin.tasks.index', 'Tasks', 'tasks'],
+            ['admin.revisions.index', 'Customer feedback', 'clipboard'],
             ['admin.messages.index', 'Messages', 'mail'],
             ['admin.portfolio.index', 'Portfolio', 'trophy'],
             ['admin.reports', 'Reports', 'chart'],
@@ -29,6 +32,9 @@
             ['team.dashboard', 'My Tasks', 'tasks'],
         ],
     ];
+    // Red numbers: only what is new since the page was last opened (App\Support\MenuBadges)
+    $badges = \App\Support\MenuBadges::for($user);
+
     $menu = [];
     foreach ($menus[$user->role] as $item) {
         // Is this the page we are on? "My Orders" / "Orders" also stay highlighted on an order's detail page.
@@ -48,7 +54,8 @@
         if ($item[0] == 'team.dashboard' && request()->routeIs('team.tasks.show')) {
             $active = true;
         }
-        $item[3] = $active; // [route name, text, icon, active?]
+        $item[3] = $active; // [route name, text, icon, active?, red number]
+        $item[4] = $badges[$item[0]] ?? 0;
         $menu[] = $item;
     }
 
@@ -57,7 +64,7 @@
 
     $roleNames = ['customer' => 'Customer', 'admin' => 'Admin', 'team_member' => 'Team Member'];
 
-    // Two letters for the round avatar, e.g. "Sample Customer" -> "SC"
+    // Two letters for the round avatar, e.g. "Imran Chowdhury" -> "IC"
     $words = explode(' ', $user->name);
     $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
 @endphp
@@ -77,22 +84,25 @@
             </button>
         </div>
 
-        <nav class="flex-1 space-y-1 p-4">
+        {{-- min-h-0 + overflow-y-auto: on a short laptop screen the menu scrolls inside the sidebar instead of being cut off --}}
+        <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto p-4 [scrollbar-color:rgba(255,255,255,0.25)_transparent] [scrollbar-width:thin] short:space-y-0.5 short:py-3">
             <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-blue-200/70">Menu</p>
             @foreach ($menu as $item)
                 @if ($item[3])
-                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-brand-800 shadow-sm">
-                        <x-icon :name="$item[2]" class="h-5 w-5 text-brand-600" /> {{ $item[1] }}
+                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 short:py-2 text-sm font-semibold text-brand-800 shadow-sm">
+                        <x-icon :name="$item[2]" class="h-5 w-5 text-brand-600" /> <span class="flex-1">{{ $item[1] }}</span>
+                        @if ($item[4] > 0)<span class="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">{{ $item[4] }}</span>@endif
                     </a>
                 @else
-                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
-                        <x-icon :name="$item[2]" class="h-5 w-5 text-blue-200" /> {{ $item[1] }}
+                    <a href="{{ route($item[0]) }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 short:py-2 text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
+                        <x-icon :name="$item[2]" class="h-5 w-5 text-blue-200" /> <span class="flex-1">{{ $item[1] }}</span>
+                        @if ($item[4] > 0)<span class="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">{{ $item[4] }}</span>@endif
                     </a>
                 @endif
             @endforeach
         </nav>
 
-        <div class="border-t border-white/10 p-4">
+        <div class="shrink-0 border-t border-white/10 p-4 short:p-2">
             <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-blue-100 hover:bg-white/10 hover:text-white">
                 <x-icon name="globe" class="h-5 w-5 text-blue-200" /> View website
             </a>
@@ -187,8 +197,9 @@
             @foreach ($bottomMenu as $item)
                 <a href="{{ route($item[0]) }}"
                    class="flex flex-col items-center gap-1 py-2.5 text-xs {{ $item[3] ? 'font-semibold text-brand-700' : 'font-medium text-gray-500' }}">
-                    <span class="flex h-8 w-12 items-center justify-center rounded-full {{ $item[3] ? 'bg-brand-50' : '' }}">
+                    <span class="relative flex h-8 w-12 items-center justify-center rounded-full {{ $item[3] ? 'bg-brand-50' : '' }}">
                         <x-icon :name="$item[2]" class="h-5 w-5" />
+                        @if ($item[4] > 0)<span class="absolute -right-0.5 -top-1 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{{ $item[4] }}</span>@endif
                     </span>
                     {{ $item[1] }}
                 </a>

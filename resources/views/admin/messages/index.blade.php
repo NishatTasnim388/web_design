@@ -1,6 +1,6 @@
 {{--
     Messages from the Contact page: GET /admin/messages (Admin\ContactMessageController@index)
-    $messages = all messages, unread first. "Mark read" and "Delete" are small forms (POST / DELETE).
+    $messages = all messages, unread first. "Reply" opens an email; "Delete" is a small DELETE form. Opening the page marks the messages as read.
 --}}
 @extends('layouts.dashboard')
 
@@ -31,10 +31,7 @@
                     </p>
                 </div>
                 <div class="flex gap-2">
-                    <form method="POST" action="{{ route('admin.messages.toggle', $message) }}">
-                        @csrf
-                        <button type="submit" class="btn btn-outline">{{ $message->is_read ? 'Mark as new' : 'Mark as read' }}</button>
-                    </form>
+                    <a href="mailto:{{ $message->email }}?subject={{ rawurlencode('Re: your message to '.config('company.name')) }}" class="btn btn-primary"><x-icon name="mail" class="h-4 w-4" /> Reply</a>
                     <form method="POST" action="{{ route('admin.messages.destroy', $message) }}" onsubmit="return confirm('Delete this message?')">
                         @csrf
                         @method('DELETE')

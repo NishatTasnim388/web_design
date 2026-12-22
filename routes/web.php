@@ -28,6 +28,11 @@ use App\Http\Controllers\Web\Customer\PreviewController as CustomerPreviewContro
 use App\Http\Controllers\Web\Customer\ReviewController as CustomerReviewController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\OrderMessageController;
+use App\Http\Controllers\Web\WorkUpdateCommentController;
+use App\Http\Controllers\Web\Customer\WorkUpdateController as CustomerWorkUpdateController;
+use App\Http\Controllers\Web\Admin\WorkUpdateController as AdminWorkUpdateController;
+use App\Http\Controllers\Web\Admin\TaskListController as AdminTaskListController;
+use App\Http\Controllers\Web\Customer\WorkController as CustomerWorkController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\ReceiptController;
 use App\Http\Controllers\Web\PasswordResetController;
@@ -44,6 +49,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/portfolio', [PageController::class, 'portfolio'])->name('portfolio');
+Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 // The contact form: at most 5 messages per minute from one computer (stops spam)
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
@@ -88,6 +94,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Messages inside an order (OrderMessageController checks who may write)
     Route::post('/orders/{order}/messages', [OrderMessageController::class, 'store'])->middleware('throttle:30,1')->name('orders.messages.store');
 
+    // Replies below a work update (WorkUpdateCommentController checks who may write)
+    Route::post('/work-updates/{workUpdate}/comments', [WorkUpdateCommentController::class, 'store'])->middleware('throttle:30,1')->name('work-updates.comments.store');
+
     // Receipt of a paid payment (ReceiptController: the order's customer or the admin)
     Route::get('/orders/{order}/invoice', [ReceiptController::class, 'invoice'])->name('orders.invoice');
     Route::get('/payments/{payment}/receipt', [ReceiptController::class, 'show'])->name('payments.receipt');
@@ -101,6 +110,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/customer/assistant', [CustomerAssistantController::class, 'show'])->name('customer.assistant');
         Route::post('/customer/assistant', [CustomerAssistantController::class, 'send'])->name('customer.assistant.send');
         Route::post('/customer/assistant/use', [CustomerAssistantController::class, 'use'])->name('customer.assistant.use');
+
+        // Work to check (from every order) and My Projects (progress of every running website)
+        Route::get('/customer/work', [CustomerWorkController::class, 'checks'])->name('customer.work.index');
+        Route::get('/customer/projects', [CustomerWorkController::class, 'projects'])->name('customer.projects.index');
 
         Route::get('/customer/orders', [CustomerOrderController::class, 'index'])->name('customer.orders.index');
         Route::get('/customer/orders/new', [CustomerOrderController::class, 'create'])->name('customer.orders.create');
@@ -124,6 +137,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/customer/orders/{order}/changes', [CustomerChangeRequestController::class, 'store'])->name('customer.orders.changes.store');
         // Rate the delivered website (once)
         Route::post('/customer/orders/{order}/review', [CustomerReviewController::class, 'store'])->name('customer.orders.review');
+        // Answer a piece of work the admin showed: "Looks good" or "Changes needed"
+        Route::post('/customer/work-updates/{workUpdate}/answer', [CustomerWorkUpdateController::class, 'answer'])->name('customer.work-updates.answer');
     });
 
     // Admin area: only role "admin"
@@ -174,6 +189,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/admin/orders/{order}/project', [AdminProjectController::class, 'store'])->name('admin.projects.store');
         Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
         Route::post('/admin/projects/{project}/tasks', [AdminTaskController::class, 'store'])->name('admin.tasks.store');
+        // All tasks of all projects in one place, with "New task" (choose the project in the form)
+        Route::get('/admin/tasks', [AdminTaskListController::class, 'index'])->name('admin.tasks.index');
+        Route::post('/admin/tasks', [AdminTaskListController::class, 'store'])->name('admin.tasks.store-any');
         Route::get('/admin/tasks/{task}/edit', [AdminTaskController::class, 'edit'])->name('admin.tasks.edit');
         Route::put('/admin/tasks/{task}', [AdminTaskController::class, 'update'])->name('admin.tasks.update');
         Route::delete('/admin/tasks/{task}', [AdminTaskController::class, 'destroy'])->name('admin.tasks.destroy');
@@ -182,6 +200,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         // Internal review of submitted work (plan Day 32)
         Route::post('/admin/tasks/{task}/approve', [AdminTaskReviewController::class, 'approve'])->name('admin.tasks.approve');
         Route::post('/admin/tasks/{task}/corrections', [AdminTaskReviewController::class, 'requestCorrections'])->name('admin.tasks.corrections');
+
+        // Show finished work of a task to the customer, and send the customer's changes to the team member
+        Route::post('/admin/tasks/{task}/share', [AdminWorkUpdateController::class, 'store'])->name('admin.tasks.share');
+        Route::post('/admin/work-updates/{workUpdate}/forward', [AdminWorkUpdateController::class, 'forward'])->name('admin.work-updates.forward');
 
         // Send the preview to the customer (Day 33), customer revisions and correction tasks (Day 34)
         Route::post('/admin/projects/{project}/send-preview', [AdminPreviewController::class, 'send'])->name('admin.projects.send-preview');

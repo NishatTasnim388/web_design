@@ -17,6 +17,7 @@ class ServicePageTest extends TestCase
             'name' => 'Online Grocery Shop',
             'description' => 'A grocery shop with daily deals.',
             'demo_url' => 'https://ecom2.zamanit.com.bd/',
+            'demo_name' => 'Green Basket',
             'is_active' => true,
         ]);
         Service::create(['name' => 'Landing Page', 'description' => 'A single page.', 'is_active' => true]);
@@ -26,7 +27,12 @@ class ServicePageTest extends TestCase
             ->assertSee('Online Grocery Shop')
             ->assertSee('Landing Page')
             ->assertSee('https://ecom2.zamanit.com.bd/')
-            ->assertSee('View live demo');
+            ->assertSee('See an example: Green Basket')
+            // "What you get" points of each service, and the services are put in groups
+            ->assertSee('What you get')
+            ->assertSee('Daily deals and stock status')
+            ->assertSee('One page made to convert')
+            ->assertSee('Online shops');
     }
 
     public function test_the_live_websites_are_featured_on_the_home_and_portfolio_pages(): void
@@ -47,7 +53,7 @@ class ServicePageTest extends TestCase
                 ->assertSee('Green Basket')
                 ->assertSee('images/work/green-basket.jpg')
                 ->assertSee('https://ecom2.zamanit.com.bd/')
-                ->assertSee('Visit live site');
+                ->assertSee('Visit site');
         }
     }
 

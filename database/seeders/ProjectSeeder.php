@@ -9,6 +9,8 @@ use App\Models\RevisionRequest;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use App\Models\User;
+use App\Models\WorkUpdate;
+use App\Models\WorkUpdateComment;
 use Illuminate\Database\Seeder;
 
 /**
@@ -71,7 +73,8 @@ class ProjectSeeder extends Seeder
                     [
                         'description' => $task[1],
                         'assigned_to' => $task[2]->id,
-                        'due_date' => $project->start_date->copy()->addDays($task[3])->toDateString(),
+                        // Running work: due dates from today, so nothing is late yet. Finished work: from the start date.
+                        'due_date' => ($justStarted ? now() : $project->start_date->copy())->addDays($task[3])->toDateString(),
                         'status' => $task[4],
                         'progress' => $task[5],
                     ]
@@ -81,6 +84,7 @@ class ProjectSeeder extends Seeder
             }
 
             $this->saveRevision($order);
+            $this->saveWorkUpdate($order, $project, $admin);
         }
     }
 
@@ -109,7 +113,7 @@ class ProjectSeeder extends Seeder
         $approved = $task->status == Task::APPROVED;
 
         TaskSubmission::updateOrCreate(
-            ['task_id' => $task->id, 'work_link' => 'https://example.com/work/'.$task->id],
+            ['task_id' => $task->id, 'work_link' => $this->workLink($task)],
             [
                 'submitted_by' => $task->assigned_to,
                 'note' => 'The work is ready, please check it.',
@@ -119,6 +123,63 @@ class ProjectSeeder extends Seeder
                 'review_result' => $approved ? 'Approved' : null,
             ]
         );
+    }
+
+    /** The link a team member sends with the work: the order's preview or live site, else our company site. */
+    private function workLink(Task $task): string
+    {
+        $order = $task->project->order;
+
+        return $order->preview_link ?: ($order->delivery_link ?: 'https://zamanit.com.bd/');
+    }
+
+    /**
+     * The design shown to the customer for checking (with a short conversation):
+     *   running work (Advance Paid)  waiting for the customer's answer
+     *   preview sent                 the customer said "Looks good"
+     */
+    private function saveWorkUpdate(Order $order, Project $project, ?User $admin): void
+    {
+        if (! $admin || ! in_array($order->status, [Order::ADVANCE_PAID, Order::PREVIEW_SENT])) {
+            return;
+        }
+
+        $design = $project->tasks()->where('title', 'Design the main pages')->first();
+        $waiting = $order->status == Order::ADVANCE_PAID;
+        $shownAt = $waiting ? now()->subHours(20) : now()->subDays(12);
+
+        $update = WorkUpdate::updateOrCreate(
+            ['task_id' => $design->id],
+            [
+                'shared_by' => $admin->id,
+                'message' => 'The design of the home, product and contact pages is ready. Please open it and tell us what you think: colours, fonts, layout. If something should change, tell us where.',
+                'link' => $order->service->demo_url ?: 'https://ecom1.zamanit.com.bd/',
+                'status' => $waiting ? WorkUpdate::WAITING : WorkUpdate::LOOKS_GOOD,
+                'answer' => $waiting ? null : 'Looks great, the colours match our brand.',
+                'answered_at' => $waiting ? null : $shownAt->copy()->addDay(),
+            ]
+        );
+        $update->timestamps = false;
+        $update->created_at = $shownAt;
+        $update->updated_at = $shownAt;
+        $update->saveQuietly();
+
+        // [who, text, hours after it was shown]
+        $comments = $waiting
+            ? [[$order->customer_id, 'Thank you! Can the product cards show the price a bit bigger?', 3],
+               [$design->assigned_to, 'Yes, we can make the price bigger and bold. We will do it with your other changes.', 5]]
+            : [[$order->customer_id, 'Can we use our dark blue for the menu?', 2],
+               [$design->assigned_to, 'Done, the menu is dark blue now. Please refresh the link.', 6],
+               [$order->customer_id, 'Perfect, thank you. Can you also add our Facebook page link in the footer?', 8]];
+
+        $update->comments()->delete();
+        foreach ($comments as [$userId, $body, $hours]) {
+            $comment = WorkUpdateComment::create(['work_update_id' => $update->id, 'user_id' => $userId, 'body' => $body]);
+            $comment->timestamps = false;
+            $comment->created_at = $shownAt->copy()->addHours($hours);
+            $comment->updated_at = $comment->created_at;
+            $comment->saveQuietly();
+        }
     }
 
     /** An order with a preview sent has already had one revision, now resolved (the second preview is out). */

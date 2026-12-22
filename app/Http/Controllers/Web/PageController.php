@@ -26,13 +26,16 @@ class PageController extends Controller
         $portfolio = $this->portfolioItems(3); // customer projects, shown when there is no live website
         $reviews = $this->publicReviews();     // reviews the customers allowed on the website
 
-        // The 4 steps in "How it works": [title, text]
+        // The 4 steps in "How it works": [title, text, icon]
         $steps = [
-            ['Place an order', 'Tell us what website you need.'],
-            ['Get an offer', 'We send you a price and a deadline.'],
-            ['Pay 30% advance', 'Our team starts working on your website.'],
-            ['Review and receive', 'Approve the preview, pay the rest and get your website.'],
+            ['Place an order', 'Tell us what website you need.', 'clipboard'],
+            ['Get an offer', 'We send you a price and a deadline.', 'mail'],
+            ['Pay 30% advance', 'Our team starts working on your website.', 'banknotes'],
+            ['Review and receive', 'Approve the preview, pay the rest and get your website.', 'trophy'],
         ];
+
+        // The numbers under the hero, all counted from the database: [number, label]
+        $facts = $this->facts();
 
         // view('pages.home', [...]) opens resources/views/pages/home.blade.php
         // and gives it these variables: $services, $featured, $portfolio, $steps.
@@ -42,6 +45,9 @@ class PageController extends Controller
             'portfolio' => $portfolio,
             'steps' => $steps,
             'reviews' => $reviews,
+            // The average stars and the number of all reviews, e.g. [4.8, 9]
+            'rating' => [round((float) Review::avg('rating'), 1), Review::count()],
+            'facts' => $facts,
         ]);
     }
 
@@ -60,6 +66,21 @@ class PageController extends Controller
         ]);
     }
 
+    /** About us: who we are, our numbers and our team (the team members and the admin from the users table). */
+    public function about(): View
+    {
+        $team = \App\Models\User::whereIn('role', [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_TEAM_MEMBER])
+            ->where('status', 'active')
+            ->orderByRaw("role = ? desc", [\App\Models\User::ROLE_ADMIN]) // the admin (project lead) first
+            ->orderBy('id')
+            ->get();
+
+        return view('pages.about', [
+            'team' => $team,
+            'facts' => $this->facts(),
+        ]);
+    }
+
     public function contact(): View
     {
         // The details come from config/company.php, so the page needs no data from here.
@@ -69,6 +90,17 @@ class PageController extends Controller
     // ---------------------------------------------------------------------
     // Helper methods (used only inside this controller)
     // ---------------------------------------------------------------------
+
+    /** The numbers under the home hero and on the About page, all counted from the database: [number, label] */
+    private function facts(): array
+    {
+        return [
+            [$this->liveWebsites()->count(), 'live websites we built'],
+            [\App\Models\Order::where('status', \App\Models\Order::COMPLETED)->count(), 'projects delivered to customers'],
+            [$this->activeServices()->count(), 'kinds of websites'],
+            [\App\Models\Order::ADVANCE_PERCENT.'%', 'advance to start the work'],
+        ];
+    }
 
     /** Services the admin has not hidden, oldest first. */
     private function activeServices()

@@ -322,6 +322,27 @@ class Order extends Model
     }
 
     /**
+     * Start the project for this order (one per order, only after the 30% advance).
+     * Called by itself when the advance is paid (Payment::markAsPaid), and by the
+     * "Start project" button for an older order that has none yet.
+     * Gives back the new project, or null when the order may not get one.
+     */
+    public function startProject(): ?Project
+    {
+        if (! $this->canStartProject()) {
+            return null;
+        }
+
+        $project = new Project();
+        $project->order_id = $this->id;
+        $project->title = $this->service->name.' for '.$this->customer->name;
+        $project->start_date = now()->toDateString();
+        $project->save();
+
+        return $project;
+    }
+
+    /**
      * Who may see this order's details and files?
      *   admin        every order
      *   customer     only his or her own orders

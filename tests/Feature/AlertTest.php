@@ -54,6 +54,20 @@ class AlertTest extends TestCase
         $this->assertFalse(Alert::first()->is_read);
     }
 
+    public function test_opening_the_page_of_a_notification_marks_it_read(): void
+    {
+        [$admin, $customer, $service] = $this->people();
+        $order = Order::create(['customer_id' => $customer->id, 'service_id' => $service->id, 'requirements' => 'A website.', 'status' => Order::OFFERED, 'price' => 20000]);
+        Alert::send($customer->id, 'Your order has a price offer.', route('customer.orders.show', $order).'#offer');
+        Alert::send($customer->id, 'Something about another page.', route('customer.orders.index'));
+
+        $this->actingAs($customer)->get('/customer')->assertSee('2 new notification');
+
+        // Open the order (not the notification list): only its notification is read
+        $this->actingAs($customer)->get('/customer/orders/'.$order->id)->assertSee('1 new notification');
+        $this->assertEquals(['Something about another page.'], Alert::where('is_read', false)->pluck('message')->all());
+    }
+
     private function people(): array
     {
         return [

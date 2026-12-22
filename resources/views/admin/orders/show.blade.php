@@ -45,6 +45,26 @@
         <x-order-progress :order="$order" />
     </div>
 
+    {{-- The next step for this order, with a button that jumps to the right form (App\Support\NextSteps::forOrder) --}}
+    @php $next = \App\Support\NextSteps::forOrder($order); @endphp
+    @if ($next)
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5 {{ $next['waiting'] ? 'border-line bg-soft' : 'border-amber-300 bg-amber-50' }}">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $next['waiting'] ? 'bg-white text-gray-400' : 'bg-amber-400 text-white' }}"><x-icon :name="$next['icon']" class="h-5 w-5" /></span>
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wide {{ $next['waiting'] ? 'text-gray-400' : 'text-amber-700' }}">Next step</p>
+                    <p class="font-semibold text-gray-900">{{ $next['text'] }}</p>
+                    @if ($next['detail'])
+                        <p class="text-sm text-gray-600">{{ $next['detail'] }}</p>
+                    @endif
+                </div>
+            </div>
+            @if ($next['button'])
+                <a href="{{ $next['link'] }}" class="btn {{ $next['waiting'] ? 'btn-outline' : 'btn-primary' }}">{{ $next['button'] }} <x-icon name="arrow-right" class="h-4 w-4" /></a>
+            @endif
+        </div>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-3">
 
         {{-- 1. Order details --}}
@@ -110,7 +130,7 @@
             </dl>
 
             {{-- Project (plan Day 28): open it, or start it once the 30% advance is paid --}}
-            <div class="mt-6 border-t border-line pt-6">
+            <div id="project" class="mt-6 scroll-mt-24 border-t border-line pt-6">
                 <p class="text-xs font-medium uppercase tracking-wide text-gray-400">Project</p>
                 @if ($order->project)
                     <a href="{{ route('admin.projects.show', $order->project) }}" class="btn btn-outline mt-3 w-full">
@@ -132,7 +152,7 @@
     {{-- Cash payments: the customer says "I pay by hand". The admin confirms when the money is received. --}}
     @php $cashWaiting = $order->payments()->where('method', 'cash')->where('status', 'Pending')->orderBy('id')->get()->filter(fn ($p) => $p->isStillNeeded()); @endphp
     @foreach ($cashWaiting as $payment)
-        <div class="card mt-6 border-l-4 border-l-amber-500 p-5 sm:p-6">
+        <div id="cash" class="card mt-6 scroll-mt-24 border-l-4 border-l-amber-500 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <p class="font-semibold text-gray-900">Cash payment waiting for you</p>
@@ -184,7 +204,7 @@
 
     {{-- Delivery (plan Day 35): the form appears only when the 70% is paid; a delivered order shows its link --}}
     @if ($order->canBeDelivered())
-        <div class="card mt-6 border-t-4 border-t-green-500 p-6">
+        <div id="deliver" class="card mt-6 scroll-mt-24 border-t-4 border-t-green-500 p-6">
             <h2 class="font-semibold text-gray-900">Deliver the website</h2>
             <p class="mb-5 mt-1 text-sm text-gray-500">The full payment is received. Add the link to the final website or the project files.</p>
             <form method="POST" action="{{ route('admin.orders.deliver', $order) }}" novalidate class="grid items-start gap-x-4 sm:grid-cols-[1fr_auto]">
@@ -213,7 +233,7 @@
 
     {{-- 3. The review forms: only while the order is Pending (same rule as the controller) --}}
     @if ($order->status == 'Pending')
-        <h2 class="mb-4 mt-10 text-lg font-semibold text-gray-900">Review this order</h2>
+        <h2 id="review" class="mb-4 mt-10 scroll-mt-24 text-lg font-semibold text-gray-900">Review this order</h2>
         <div class="grid gap-6 lg:grid-cols-2">
 
             {{-- Approve: price + deadline --}}

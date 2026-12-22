@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Task;
+use App\Support\NextSteps;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -53,6 +54,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('customer.dashboard', [
+            'nextSteps' => NextSteps::forCustomer($request->user()),
             'activeOrders' => $activeOrders,
             'stats' => $stats,
             'latestOrders' => $latestOrders,
@@ -87,6 +89,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', [
+            'nextSteps' => NextSteps::forAdmin(),
             'dueOrders' => $dueOrders,
             'dueTasks' => $dueTasks,
             'stats' => $stats,

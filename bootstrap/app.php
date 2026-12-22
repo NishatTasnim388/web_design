@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // The company details the admin changed (phone, address, ...)
         $middleware->append(\App\Http\Middleware\LoadCompanySettings::class);
+        // Opening the page a notification points to marks that notification as read (web pages only)
+        $middleware->web(append: [\App\Http\Middleware\MarkAlertsSeen::class]);
 
         // Short name "role" for our role middleware.
         $middleware->alias([

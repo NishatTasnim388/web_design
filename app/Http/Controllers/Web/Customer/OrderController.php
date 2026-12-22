@@ -121,6 +121,13 @@ class OrderController extends Controller
         return view('customer.orders.show', [
             'order' => $order,
             'payments' => $order->payments()->orderBy('id')->get(),
+            // The work on the website (only the task titles and their status are shown to the customer)
+            'tasks' => $order->project ? $order->project->tasks()->orderBy('due_date')->orderBy('id')->get() : collect(),
+            // The work the admin showed for checking, newest first (only the files the admin chose)
+            'workUpdates' => $order->project
+                ? \App\Models\WorkUpdate::whereIn('task_id', $order->project->tasks()->select('id'))
+                    ->with(['task', 'files', 'comments.author', 'comments.files'])->orderByDesc('id')->get()
+                : collect(),
             // The customer's bug reports and change requests with their screenshots, newest first
             'changeRequests' => $order->revisionRequests()->with(['attachments', 'tasks.assignee'])->orderBy('id', 'desc')->get(),
         ]);

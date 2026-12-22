@@ -31,6 +31,18 @@ class Task extends Model
         self::APPROVED => 'bg-green-100 text-green-800',
     ];
 
+    /**
+     * The status in the customer's words, with its colour. The customer does not need
+     * our inside steps: a task sent back for corrections is simply still "In progress".
+     */
+    public const CUSTOMER_STATUSES = [
+        self::TO_DO => ['Not started', 'bg-gray-100 text-gray-700'],
+        self::IN_PROGRESS => ['In progress', 'bg-sky-100 text-sky-800'],
+        self::SUBMITTED => ['Being checked', 'bg-purple-100 text-purple-800'],
+        self::CORRECTION_NEEDED => ['In progress', 'bg-sky-100 text-sky-800'],
+        self::APPROVED => ['Done', 'bg-green-100 text-green-800'],
+    ];
+
     protected $fillable = [
         'project_id', 'assigned_to', 'title', 'description', 'due_date',
         'status', 'progress', 'correction_note', 'revision_request_id', 'has_news', 'news_text',
@@ -52,6 +64,12 @@ class Task extends Model
         $this->news_text = $this->has_news ? $this->news_text."\n".$text : $text;
         $this->has_news = true;
         $this->save();
+    }
+
+    /** [label, colour classes] of this task's status for the customer. */
+    public function customerStatus(): array
+    {
+        return self::CUSTOMER_STATUSES[$this->status];
     }
 
     /** Colour classes for this task's status label. */
@@ -104,9 +122,16 @@ class Task extends Model
     }
 
     /** The files (PDF, Word, pictures) the admin attached to this task. Only the admin and the team member see them. */
+    /** The brief files the admin gave with the task (not the files handed in, not reply pictures). */
     public function attachments(): HasMany
     {
-        return $this->hasMany(OrderAttachment::class);
+        return $this->hasMany(OrderAttachment::class)->whereNull('task_submission_id')->whereNull('work_update_comment_id');
+    }
+
+    /** The work of this task shown to the customer, newest first. */
+    public function workUpdates(): HasMany
+    {
+        return $this->hasMany(WorkUpdate::class)->orderByDesc('id');
     }
 
     public function assignee(): BelongsTo

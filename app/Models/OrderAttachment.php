@@ -24,7 +24,15 @@ class OrderAttachment extends Model
     /** The files of one task: at most 5, same types and size as the order files. */
     public const TASK_MAX_FILES = 5;
 
-    protected $fillable = ['order_id', 'revision_request_id', 'task_id', 'uploaded_by', 'original_name', 'path', 'mime_type', 'size'];
+    protected $fillable = [
+        'order_id', 'revision_request_id', 'task_id', 'task_submission_id', 'work_update_comment_id', 'admin_only',
+        'uploaded_by', 'original_name', 'path', 'mime_type', 'size',
+    ];
+
+    protected function casts(): array
+    {
+        return ['admin_only' => 'boolean'];
+    }
 
     public function order(): BelongsTo
     {
@@ -34,6 +42,29 @@ class OrderAttachment extends Model
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
+    }
+
+    /** The work updates this file was shown in. */
+    public function workUpdates(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(WorkUpdate::class, 'work_update_files');
+    }
+
+    /**
+     * May the customer of the order open this file of a task?
+     * Only a file the admin showed in a work update (never an admin-only one),
+     * or a picture added to a reply below a work update.
+     */
+    public function isSharedWithCustomer(): bool
+    {
+        if ($this->admin_only) {
+            return false;
+        }
+        if ($this->work_update_comment_id) {
+            return true;
+        }
+
+        return $this->workUpdates()->exists();
     }
 
     public function uploader(): BelongsTo

@@ -64,7 +64,7 @@
                             class="form-field {{ $errors->has('assigned_to') ? 'border-red-400 bg-red-50/40' : 'border-gray-300' }}">
                         @foreach ($members as $member)
                             <option value="{{ $member->id }}" @selected(old('assigned_to', $task->assigned_to) == $member->id)>
-                                {{ $member->name }}{{ $member->isActive() ? '' : ' (deactivated)' }}
+                                {{ $member->name }}{{ $member->skill ? ' · ' . $member->skill : '' }} · {{ $member->open_tasks_count }} open {{ $member->open_tasks_count == 1 ? 'task' : 'tasks' }}{{ $member->isActive() ? '' : ' (deactivated)' }}
                             </option>
                         @endforeach
                     </select>

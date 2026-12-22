@@ -18,6 +18,11 @@
         </div>
     </div>
 
+    {{-- What the customer should do now: answer an offer, pay, check work. Only when there is something. --}}
+    @if ($nextSteps->isNotEmpty())
+        <x-next-steps :steps="$nextSteps" title="Waiting for you" />
+    @endif
+
     {{-- 2. Numbers --}}
     <div class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <x-stat-card label="All orders" :value="$stats['total']" icon="clipboard" />

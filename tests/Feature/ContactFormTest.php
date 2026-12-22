@@ -56,7 +56,13 @@ class ContactFormTest extends TestCase
         $this->actingAs($customer)->get('/admin/messages')->assertRedirect();
 
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $this->actingAs($admin)->get('/admin/messages')->assertOk()->assertSee('Rahim Uddin')->assertSee('I need a website for my shop.');
+        $this->actingAs($admin)->get('/admin')->assertSee('Messages</span>', false)
+            ->assertSeeInOrder(['Messages</span>', '>1<'], false); // red number in the menu
+        $this->actingAs($admin)->get('/admin/messages')->assertOk()->assertSee('Rahim Uddin')->assertSee('I need a website for my shop.')->assertSee('New');
+
+        // Seen once: no longer new, no number in the menu
+        $this->assertEquals(0, ContactMessage::where('is_read', false)->count());
+        $this->actingAs($admin)->get('/admin/messages')->assertDontSee('>New<', false);
     }
 
     public function test_the_admin_can_mark_read_and_delete(): void
