@@ -18,7 +18,7 @@
         {{ $category }}
         <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">{{ $services->count() }}</span>
     </h3>
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-6 sm:grid-cols-2"> {{-- two cards in a row, so the screenshots are big and clear --}}
         @foreach ($services as $service)
             <x-work-card :service="$service" :accent="$number" />
             @php $number++; @endphp
