@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Customer;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\RequestRevisionRequest;
 use App\Models\Order;
@@ -50,6 +51,8 @@ class PreviewController extends Controller
         $order->portfolio_permission = $request->boolean('portfolio_permission');
         $order->save();
 
+        Alert::sendToAdmins($request->user()->name.' approved the preview of order #'.$order->id.'.', route('admin.orders.show', $order, false));
+
         return redirect()->route('customer.orders.show', $order)
             ->with('success', 'Thank you! The preview is approved. Please pay the remaining 70% now.');
     }
@@ -72,6 +75,8 @@ class PreviewController extends Controller
         // The work goes back to development; the admin makes correction tasks from the comments.
         $order->status = Order::ADVANCE_PAID;
         $order->save();
+
+        Alert::sendToAdmins($request->user()->name.' asked for changes on order #'.$order->id.'.', route('admin.revisions.index', [], false));
 
         return redirect()->route('customer.orders.show', $order)
             ->with('success', 'We received your comments. Our team will work on the changes and send a new preview.');

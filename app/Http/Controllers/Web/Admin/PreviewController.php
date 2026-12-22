@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SendPreviewRequest;
 use App\Models\Order;
@@ -33,6 +34,8 @@ class PreviewController extends Controller
 
         // The customer's earlier revision comments have been worked on.
         $order->revisionRequests()->where('status', 'Open')->update(['status' => 'Resolved']);
+
+        Alert::send($order->customer_id, 'The preview of order #'.$order->id.' is ready. Please check it.', route('customer.orders.show', $order, false));
 
         return back()->with('success', 'The preview was sent to '.$order->customer->name.'.');
     }

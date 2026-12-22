@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Team;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Team\SubmitTaskRequest;
 use App\Http\Requests\Team\UpdateTaskProgressRequest;
@@ -121,6 +122,8 @@ class TaskController extends Controller
         $task->progress = 100;
         $task->correction_note = null;
         $task->save();
+
+        Alert::sendToAdmins($request->user()->name.' submitted the task "'.$task->title.'".', route('admin.projects.show', $task->project_id, false));
 
         return redirect()->route('team.tasks.show', $task)
             ->with('success', 'Your work was submitted. The admin will review it.');

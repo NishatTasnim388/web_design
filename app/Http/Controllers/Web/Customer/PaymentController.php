@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Customer;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
@@ -110,6 +111,10 @@ class PaymentController extends Controller
 
         if ($method == Payment::METHOD_DEMO) {
             return redirect()->route('customer.payments.demo', $payment);
+        }
+
+        if ($method == Payment::METHOD_CASH) {
+            Alert::sendToAdmins('Cash payment of order #'.$order->id.' is waiting for your confirmation.', route('admin.orders.show', $order, false));
         }
 
         return back()->with('success', 'Thank you! Please give '.number_format($payment->amount).' BDT to our office. We will confirm it here as soon as we receive it.');

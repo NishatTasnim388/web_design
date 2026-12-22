@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,8 @@ class ContactController extends Controller
         ContactMessage::create($data);
 
         // Redirect back to the page (not a plain view) so a refresh does not send the message again.
+        Alert::sendToAdmins('New message from the contact form.', route('admin.messages.index', [], false));
+
         return redirect()->route('contact')->with('success', 'Thank you! We got your message and will reply soon.');
     }
 }

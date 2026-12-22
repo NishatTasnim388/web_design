@@ -15,6 +15,7 @@ use App\Http\Controllers\Web\Admin\TaskController as AdminTaskController;
 use App\Http\Controllers\Web\Admin\TaskReviewController as AdminTaskReviewController;
 use App\Http\Controllers\Web\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Web\Admin\ContactMessageController as AdminContactMessageController;
+use App\Http\Controllers\Web\AlertController;
 use App\Http\Controllers\Web\AttachmentController;
 use App\Http\Controllers\Web\ContactController;
 use App\Http\Controllers\Web\AuthController;
@@ -72,6 +73,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // My profile (every role): own name, phone and password
+    // Notifications of the admin and the customer
+    Route::get('/notifications', [AlertController::class, 'index'])->name('notifications');
+
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');

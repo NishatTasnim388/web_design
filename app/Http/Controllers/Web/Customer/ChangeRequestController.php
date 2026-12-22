@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Customer;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\StoreChangeRequestRequest;
 use App\Models\Order;
@@ -42,6 +43,8 @@ class ChangeRequestController extends Controller
         $revision->save();
 
         $orders->attachFiles($order, $request->user(), $request->file('screenshots', []), $revision->id);
+
+        Alert::sendToAdmins($request->user()->name.' sent a change request for order #'.$order->id.'.', route('admin.revisions.index', [], false));
 
         return redirect()->route('customer.orders.show', $order)
             ->with('success', 'We received your request. The admin will give it to a team member. You can follow its status below.');

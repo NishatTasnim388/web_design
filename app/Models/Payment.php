@@ -105,6 +105,10 @@ class Payment extends Model
                     $order->status = Order::FULLY_PAID;
                     $order->save();
                 }
+
+                // Notifications (inside the if: only the first time)
+                Alert::sendToAdmins(number_format($payment->amount).' BDT paid for order #'.$order->id.'.', route('admin.orders.show', $order, false));
+                Alert::send($order->customer_id, 'We received your payment of '.number_format($payment->amount).' BDT.', route('customer.orders.show', $order, false));
             }
 
             DB::commit();

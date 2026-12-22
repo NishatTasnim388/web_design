@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DeliverOrderRequest;
 use App\Models\Order;
@@ -27,6 +28,8 @@ class DeliveryController extends Controller
         $order->delivery_link = $request->delivery_link;
         $order->status = Order::COMPLETED;
         $order->save();
+
+        Alert::send($order->customer_id, 'Your website (order #'.$order->id.') is delivered.', route('customer.orders.show', $order, false));
 
         return back()->with('success', 'Delivered. '.$order->customer->name.' can now open the final website.');
     }

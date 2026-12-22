@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Customer;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\StoreOrderRequest;
 use App\Models\AiConversation;
@@ -137,6 +138,8 @@ class OrderController extends Controller
         $order->status = Order::ACCEPTED;
         $order->save();
 
+        Alert::sendToAdmins($request->user()->name.' accepted the offer of order #'.$order->id.'.', route('admin.orders.show', $order, false));
+
         return back()->with('success', 'Offer accepted. The next step is the 30% advance payment.');
     }
 
@@ -151,6 +154,8 @@ class OrderController extends Controller
 
         $order->status = Order::CANCELLED;
         $order->save();
+
+        Alert::sendToAdmins($request->user()->name.' declined the offer of order #'.$order->id.'.', route('admin.orders.show', $order, false));
 
         return back()->with('success', 'You declined the offer. The order is cancelled.');
     }

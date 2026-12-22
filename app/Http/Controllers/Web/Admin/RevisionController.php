@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TaskRequest;
 use App\Models\RevisionRequest;
@@ -99,6 +100,8 @@ class RevisionController extends Controller
     {
         $revisionRequest->status = 'Resolved';
         $revisionRequest->save();
+
+        Alert::send($revisionRequest->order->customer_id, 'Your change request for order #'.$revisionRequest->order_id.' is resolved.', route('customer.orders.show', $revisionRequest->order_id, false));
 
         return back()->with('success', 'The request was marked as resolved.');
     }

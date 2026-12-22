@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Alert;
 use App\Models\Order;
 use App\Models\OrderAttachment;
 use App\Models\User;
@@ -36,6 +37,8 @@ class OrderService
         // Price and deadline stay empty: only the admin sets them (business rule 8.1).
 
         $this->attachFiles($order, $customer, $files);
+
+        Alert::sendToAdmins('New order #'.$order->id.' from '.$customer->name.'.', route('admin.orders.show', $order, false));
 
         return $order;
     }

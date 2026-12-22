@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ApproveOrderRequest;
 use App\Http\Requests\Admin\RejectOrderRequest;
@@ -84,6 +85,8 @@ class OrderController extends Controller
         $order->status = Order::OFFERED;
         $order->save();
 
+        Alert::send($order->customer_id, 'Your order #'.$order->id.' has a price offer. Please accept or decline it.', route('customer.orders.show', $order, false));
+
         return back()->with('success', 'Offer sent. The customer can now accept the price and deadline.');
     }
 
@@ -97,6 +100,8 @@ class OrderController extends Controller
         $order->rejection_reason = $request->rejection_reason;
         $order->status = Order::REJECTED;
         $order->save();
+
+        Alert::send($order->customer_id, 'Your order #'.$order->id.' was rejected. Open it to see the reason.', route('customer.orders.show', $order, false));
 
         return back()->with('success', 'Order rejected. The customer will see the reason.');
     }

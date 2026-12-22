@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Models\Alert;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderMessage;
@@ -35,6 +36,13 @@ class OrderMessageController extends Controller
         $message->user_id = $request->user()->id; // always the logged-in user
         $message->body = $request->body;
         $message->save();
+
+        // Tell the other side
+        if ($request->user()->id == $order->customer_id) {
+            Alert::sendToAdmins($request->user()->name.' sent a message on order #'.$order->id.'.', route('admin.orders.show', $order, false));
+        } else {
+            Alert::send($order->customer_id, 'New message on your order #'.$order->id.'.', route('customer.orders.show', $order, false));
+        }
 
         return back()->with('success', 'Your message was sent.');
     }

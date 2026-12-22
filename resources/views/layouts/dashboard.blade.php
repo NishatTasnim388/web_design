@@ -116,6 +116,16 @@
             <div class="hidden md:block"></div>
 
             <div class="flex items-center gap-3">
+                {{-- Admin and customer: bell with the number of unread notifications --}}
+                @unless ($user->isTeamMember())
+                    @php $unread = \App\Models\Alert::where('user_id', $user->id)->where('is_read', false)->count(); @endphp
+                    <a href="{{ route('notifications') }}" class="relative rounded-lg p-2 text-gray-600 hover:bg-gray-100" title="{{ $unread }} new notification(s)" aria-label="{{ $unread }} new notification(s)">
+                        <x-icon name="bell" class="h-6 w-6" />
+                        @if ($unread > 0)
+                            <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{{ $unread }}</span>
+                        @endif
+                    </a>
+                @endunless
                 {{-- Team member: a bell with the number of tasks that have news --}}
                 @if ($user->isTeamMember())
                     @php $newsCount = \App\Models\Task::where('assigned_to', $user->id)->where('has_news', true)->count(); @endphp
