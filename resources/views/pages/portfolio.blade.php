@@ -34,7 +34,7 @@
                 <p class="mt-3 text-gray-500">No projects to show yet.</p>
             </div>
         @else
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2">
                 @foreach ($portfolio as $item)
                     <x-portfolio-card :item="$item" :accent="$loop->index" />
                 @endforeach
