@@ -11,26 +11,26 @@
         <div class="pointer-events-none absolute -top-40 right-0 h-[28rem] w-[28rem] rounded-full bg-brand-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -left-32 top-40 h-72 w-72 rounded-full bg-brand-300/20 blur-3xl"></div>
 
-        <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-14 pt-10 sm:py-20 md:py-28 lg:grid-cols-2">
+        <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-14 pt-10 sm:py-16 lg:grid-cols-2 lg:py-12">
             <div>
                 <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-medium text-blue-50 backdrop-blur">
                     <x-icon name="sparkles" class="h-4 w-4" /> Web design studio in Bangladesh
                 </span>
-                <h1 class="font-display mt-5 text-[2.1rem] font-bold leading-[1.15] tracking-tight text-white sm:mt-6 sm:text-5xl md:text-6xl">
+                <h1 class="font-display mt-5 text-[2.1rem] font-bold leading-[1.15] tracking-tight text-white sm:mt-6 sm:text-5xl lg:mt-4">
                     Your business deserves a
                     <span class="text-gold-400">great website</span>
                 </h1>
-                <p class="mt-5 max-w-xl text-base leading-relaxed text-blue-100 sm:mt-6 sm:text-lg">
+                <p class="mt-5 max-w-xl text-base leading-relaxed text-blue-100 sm:mt-6 sm:text-lg lg:mt-4">
                     {{ config('company.tagline') }} Tell us what you need, get a clear price and deadline, and follow your project step by step.
                 </p>
-                <div class="mt-8 grid grid-cols-2 gap-3 sm:mt-9 sm:flex">
+                <div class="mt-8 grid grid-cols-2 gap-3 sm:flex lg:mt-6">
                     <a href="{{ route('customer.orders.create') }}" class="btn btn-white btn-lg whitespace-nowrap px-3 text-sm sm:px-6 sm:text-base">
                         Place an Order <x-icon name="arrow-right" class="h-4 w-4" />
                     </a>
                     <a href="{{ route('portfolio') }}" class="btn btn-lg whitespace-nowrap border border-white/40 px-3 text-sm text-white hover:bg-white/10 sm:px-6 sm:text-base">See our work</a>
                 </div>
 
-                <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-blue-100 sm:mt-10">
+                <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-blue-100 lg:mt-6">
                     <li class="flex items-center gap-2"><x-icon name="check-circle" class="h-5 w-5 text-gold-400" /> Only 30% to start</li>
                     <li class="flex items-center gap-2"><x-icon name="check-circle" class="h-5 w-5 text-gold-400" /> Track every step</li>
                     <li class="flex items-center gap-2"><x-icon name="check-circle" class="h-5 w-5 text-gold-400" /> Secure payment</li>

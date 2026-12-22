@@ -2,7 +2,8 @@
     One service as a card (navy icon, thin gold strip on top).
     Use:  <x-service-card :service="$service" :accent="$loop->index" />
     accent is kept so a different colour can be added to the list below later (the list has one style now).
-    "Order this service" opens the Place Order page with this service chosen.
+    The whole card is clickable: after:absolute after:inset-0 stretches the "Order this service" link over the card.
+    "View live demo" stays above it (relative z-10), so it still opens the demo.
 --}}
 @props(['service', 'accent' => 0])
 
@@ -48,13 +49,13 @@
     <p class="mb-5 mt-2 flex-1 text-sm leading-relaxed text-gray-500 sm:mb-6 sm:text-base">{{ $service->description }}</p>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <a href="{{ route('customer.orders.create', ['service' => $service->id]) }}"
-           class="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline {{ $color[2] }}">
+           class="inline-flex items-center gap-1.5 text-sm font-semibold hover:underline after:absolute after:inset-0 {{ $color[2] }}">
             Order this service <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-1" />
         </a>
         {{-- A live example website we built for this kind of service (opens in a new tab) --}}
         @if ($service->demo_url)
             <a href="{{ $service->demo_url }}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900">
+               class="relative z-10 inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900">
                 View live demo <x-icon name="external" class="h-4 w-4" />
             </a>
         @endif
