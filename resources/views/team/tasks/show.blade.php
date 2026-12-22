@@ -106,8 +106,12 @@
             <x-order-messages :order="$order" />
         </div>
 
-        {{-- 3. Update progress. On a phone it comes first (order-first): it is what the member does here. --}}
-        <div class="card order-first h-fit border-t-4 border-t-emerald-500 p-6 lg:order-none">
+        {{-- Right column: progress and submit stay together, so there is no gap between them.
+             On a phone it comes first (order-first): it is what the member does here. --}}
+        <div class="order-first min-w-0 space-y-6 lg:order-none">
+
+        {{-- 3. Update progress --}}
+        <div class="card border-t-4 border-t-emerald-500 p-6">
             <h2 class="font-semibold text-gray-900">My progress</h2>
             <x-progress-bar :value="$task->progress" class="mt-3" />
 
@@ -148,7 +152,7 @@
 
         {{-- 4. Hand in the finished work (plan Day 31): a short note and the link to the work --}}
         @if ($task->memberCanUpdate())
-            <div class="card order-first h-fit border-t-4 border-t-purple-500 p-6 lg:order-none lg:col-start-3">
+            <div class="card border-t-4 border-t-purple-500 p-6">
                 <h2 class="font-semibold text-gray-900">Submit for review</h2>
                 <p class="mb-5 mt-1 text-sm text-gray-500">When the work is finished, send it to the admin.</p>
                 <form method="POST" action="{{ route('team.tasks.submit', $task) }}" novalidate
@@ -160,5 +164,6 @@
                 </form>
             </div>
         @endif
+        </div>
     </div>
 @endsection
