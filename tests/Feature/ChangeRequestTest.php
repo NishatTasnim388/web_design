@@ -178,6 +178,7 @@ class ChangeRequestTest extends TestCase
 
         $task = Task::first();
         $this->assertEquals($revision->id, $task->revision_request_id);
+        $this->assertTrue($task->has_news); // the member gets a notification
         $this->assertEquals($member->id, $task->assigned_to);
         $this->assertEquals('Assigned', $revision->fresh()->load('tasks')->statusLabel());
     }

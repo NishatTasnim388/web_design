@@ -91,6 +91,7 @@ class RevisionController extends Controller
         $task->status = Task::TO_DO; // the work is back in development
         $task->progress = 0;
         $task->save();
+        $task->tellMember('The admin gave you this task.');
 
         return back()->with('success', 'Task added and given to '.$task->assignee->name.'.');
     }
