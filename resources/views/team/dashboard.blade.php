@@ -19,6 +19,14 @@
         <x-stat-card label="Approved" :value="$stats['approved']" icon="check-circle" color="green" />
     </div>
 
+    {{-- Notification: tasks with something new from the admin --}}
+    @php $newCount = $tasks->where('has_news', true)->count(); @endphp
+    @if ($newCount > 0)
+        <div class="mb-6 flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-100 p-4 text-sm font-semibold text-amber-900">
+            <x-icon name="info" class="h-5 w-5" /> The admin added something new in {{ $newCount }} {{ $newCount == 1 ? 'task' : 'tasks' }}. Open the highlighted task.
+        </div>
+    @endif
+
     @if ($tasks->isEmpty())
         <div class="card px-6 py-16 text-center">
             <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
@@ -31,11 +39,15 @@
         <div class="grid gap-4 lg:grid-cols-2">
             @foreach ($tasks as $task)
                 <a href="{{ route('team.tasks.show', $task) }}"
-                   class="card group block min-w-0 p-5 transition hover:shadow-lg hover:shadow-brand-600/10 {{ $task->statusAccent() }}">
+                   class="card group block min-w-0 p-5 transition hover:shadow-lg hover:shadow-brand-600/10 {{ $task->statusAccent() }} {{ $task->has_news ? 'ring-4 ring-amber-300' : '' }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="truncate text-xs font-medium text-gray-400">{{ $task->project->title }}</p>
-                            <h2 class="mt-1 font-semibold text-gray-900">{{ $task->title }}</h2>
+                            <h2 class="mt-1 font-semibold text-gray-900">{{ $task->title }}
+                                @if ($task->has_news)
+                                    <span class="ml-1 rounded-full bg-red-600 px-2 py-0.5 align-middle text-[11px] font-bold text-white">NEW</span>
+                                @endif
+                            </h2>
                         </div>
                         <x-task-status :task="$task" />
                     </div>

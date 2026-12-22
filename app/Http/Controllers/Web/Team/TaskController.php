@@ -29,6 +29,7 @@ class TaskController extends Controller
         // where('assigned_to', me): the filtered query is the main protection here.
         $tasks = Task::with(['project.order.service'])
             ->where('assigned_to', $request->user()->id)
+            ->orderByDesc('has_news') // tasks with news first
             ->orderByRaw("CASE WHEN status = 'Approved' THEN 1 ELSE 0 END") // finished tasks last
             ->orderBy('due_date')
             ->get();
@@ -53,7 +54,15 @@ class TaskController extends Controller
     {
         $this->checkMine($request, $task);
 
+        // The member opens the task, so the notification is read. $isNew highlights it this one time.
+        $isNew = $task->has_news;
+        if ($isNew) {
+            $task->has_news = false;
+            $task->save();
+        }
+
         return view('team.tasks.show', [
+            'isNew' => $isNew,
             'task' => $task,
             'submissions' => $task->submissions()->with('reviewer')->orderBy('id', 'desc')->get(),
             'project' => $task->project,

@@ -187,9 +187,29 @@
                                 <button type="submit" class="btn px-3 py-1.5 text-xs text-red-600 hover:bg-red-50">Delete</button>
                             </form>
                         @else
-                            <span class="text-xs text-gray-400">Approved tasks cannot be changed.</span>
+                            <span class="text-xs text-gray-400">Approved: use "Add more work" to open it again.</span>
                         @endif
                     </div>
+
+                    {{-- More work for this task, also when it is finished. The member gets a notification. --}}
+                    @php $workErrors = $errors->getBag('work'.$task->id); @endphp
+                    <details class="mt-4 border-t border-line pt-3" @if ($workErrors->any()) open @endif>
+                        <summary class="btn btn-outline inline-flex cursor-pointer px-3 py-1.5 text-xs">+ Add more work</summary>
+                        <form method="POST" action="{{ route('admin.tasks.add-work', $task) }}" enctype="multipart/form-data" class="mt-3" novalidate>
+                            @csrf
+                            <label for="work_note_{{ $task->id }}" class="form-label">What should {{ $task->assignee->name }} add or change?</label>
+                            <textarea id="work_note_{{ $task->id }}" name="note" rows="3" class="form-field {{ $workErrors->any() ? 'border-red-400' : 'border-gray-300' }}"></textarea>
+                            <label for="work_files_{{ $task->id }}" class="form-label mt-3">Files (optional)</label>
+                            <input id="work_files_{{ $task->id }}" type="file" name="attachments[]" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" class="block w-full text-sm text-gray-600">
+                            @if ($workErrors->any())
+                                <p class="form-error">{{ $workErrors->first() }}</p>
+                            @endif
+                            @if (in_array($task->status, ['Submitted', 'Approved']))
+                                <p class="mt-2 text-xs text-amber-700">This task is {{ strtolower($task->status) }}. It opens again as In Progress.</p>
+                            @endif
+                            <button type="submit" class="btn btn-primary mt-3 px-4 py-2 text-sm">Send to {{ $task->assignee->name }}</button>
+                        </form>
+                    </details>
                 </div>
             @empty
                 <div class="card px-6 py-14 text-center">

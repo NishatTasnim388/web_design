@@ -54,6 +54,7 @@ class TaskReviewController extends Controller
         $task->correction_note = $request->correction_note;
         $task->save();
 
+        $task->tellMember('The admin asked for corrections.');
         $this->saveReview($request, $submission, Task::CORRECTION_NEEDED);
 
         return back()->with('success', 'Task "'.$task->title.'" was sent back to '.$task->assignee->name.' for corrections.');

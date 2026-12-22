@@ -167,6 +167,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/tasks/{task}/edit', [AdminTaskController::class, 'edit'])->name('admin.tasks.edit');
         Route::put('/admin/tasks/{task}', [AdminTaskController::class, 'update'])->name('admin.tasks.update');
         Route::delete('/admin/tasks/{task}', [AdminTaskController::class, 'destroy'])->name('admin.tasks.destroy');
+        Route::post('/admin/tasks/{task}/add-work', [AdminTaskController::class, 'addWork'])->name('admin.tasks.add-work');
 
         // Internal review of submitted work (plan Day 32)
         Route::post('/admin/tasks/{task}/approve', [AdminTaskReviewController::class, 'approve'])->name('admin.tasks.approve');

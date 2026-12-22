@@ -33,7 +33,7 @@ class Task extends Model
 
     protected $fillable = [
         'project_id', 'assigned_to', 'title', 'description', 'due_date',
-        'status', 'progress', 'correction_note', 'revision_request_id',
+        'status', 'progress', 'correction_note', 'revision_request_id', 'has_news', 'news_text',
     ];
 
     /** due_date is a date, progress a whole number (0 to 100). */
@@ -42,7 +42,16 @@ class Task extends Model
         return [
             'due_date' => 'date',
             'progress' => 'integer',
+            'has_news' => 'boolean',
         ];
+    }
+
+    /** Notify the team member: remember what is new. News the member has not opened yet is kept. */
+    public function tellMember(string $text): void
+    {
+        $this->news_text = $this->has_news ? $this->news_text."\n".$text : $text;
+        $this->has_news = true;
+        $this->save();
     }
 
     /** Colour classes for this task's status label. */

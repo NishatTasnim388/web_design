@@ -10,6 +10,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -21,6 +22,7 @@ use Illuminate\View\View;
  *   edit()     GET    /admin/tasks/{id}/edit       the edit form
  *   update()   PUT    /admin/tasks/{id}            save changes (also give it to another member)
  *   destroy()  DELETE /admin/tasks/{id}            remove a task
+ *   addWork()  POST   /admin/tasks/{id}/add-work   add more work, also to a finished task
  */
 class TaskController extends Controller
 {
@@ -39,6 +41,7 @@ class TaskController extends Controller
 
         // Files for the team member (PDF brief, design, pictures)
         $orders->attachFiles($project->order, $request->user(), $request->file('attachments', []), null, $task->id);
+        $task->tellMember('The admin gave you this task.');
 
         return redirect()->route('admin.projects.show', $project)
             ->with('success', 'Task added and given to '.$task->assignee->name.'.');
@@ -86,6 +89,22 @@ class TaskController extends Controller
         $task->description = $request->description ?? '';
         $task->due_date = $request->due_date;
         $task->assigned_to = $request->assigned_to;
+
+        // What is different? (before save(), isDirty() still knows the old values)
+        $changed = [];
+        foreach (['title' => 'title', 'description' => 'description', 'due_date' => 'due date'] as $column => $word) {
+            if ($task->isDirty($column)) {
+                $changed[] = $word;
+            }
+        }
+        if (count($newFiles) > 0) {
+            $changed[] = 'new file(s)';
+        }
+        if ($task->isDirty('assigned_to')) {
+            $changed = ['this task was given to you'];
+            $task->has_news = false; // the old member's unread news is not for the new one
+            $task->news_text = null;
+        }
         $task->save();
 
         // Only files of THIS task can be removed here (the id comes from the browser, so it is checked)
@@ -95,8 +114,52 @@ class TaskController extends Controller
         }
         $orders->attachFiles($task->project->order, $request->user(), $newFiles, null, $task->id);
 
+        if ($changed) {
+            $task->tellMember('The admin changed: '.implode(', ', $changed).'.');
+        }
+
         return redirect()->route('admin.projects.show', $task->project_id)
             ->with('success', 'Task "'.$task->title.'" was updated.');
+    }
+
+    /**
+     * Add more work to any task, also a Submitted or Approved one. The team member gets a notification.
+     * A finished task opens again (In Progress), so the member can work and submit it once more.
+     */
+    public function addWork(Request $request, Task $task, OrderService $orders): RedirectResponse
+    {
+        // Each task on the page has its own form, so each form has its own error box ("work12", "work13"...)
+        $data = $request->validateWithBag('work'.$task->id, [
+            'note' => ['required_without:attachments', 'nullable', 'string', 'max:2000'],
+            'attachments' => ['nullable', 'array', 'max:'.OrderAttachment::TASK_MAX_FILES],
+            'attachments.*' => ['file', 'mimes:'.implode(',', OrderAttachment::EXTENSIONS), 'max:'.OrderAttachment::MAX_SIZE_KB],
+        ], [
+            'note.required_without' => 'Please write what to add, or attach a file.',
+        ]);
+
+        $files = $request->file('attachments', []);
+        if ($task->attachments()->count() + count($files) > OrderAttachment::TASK_MAX_FILES) {
+            return back()->with('error', 'A task can have at most '.OrderAttachment::TASK_MAX_FILES.' files.');
+        }
+
+        if ($task->status == Task::SUBMITTED) {
+            // The work that waited for review is not complete any more
+            $task->submissions()->whereNull('review_result')->update([
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+                'review_result' => Task::CORRECTION_NEEDED,
+            ]);
+        }
+        if (in_array($task->status, [Task::SUBMITTED, Task::APPROVED])) {
+            $task->status = Task::IN_PROGRESS;
+            $task->save();
+        }
+
+        $orders->attachFiles($task->project->order, $request->user(), $files, null, $task->id);
+        $task->tellMember('New from the admin: '.($data['note'] ?? 'new file(s) added.'));
+
+        return redirect()->route('admin.projects.show', $task->project_id)
+            ->with('success', 'Added to "'.$task->title.'". '.$task->assignee->name.' will see a notification.');
     }
 
     /** Delete a task and its submissions. An Approved task is kept as a record. */

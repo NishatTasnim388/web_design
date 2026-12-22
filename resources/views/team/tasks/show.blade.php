@@ -20,6 +20,19 @@
         <x-task-status :task="$task" />
     </div>
 
+    {{-- What the admin added or changed. Coloured strongly the first time the member sees it. --}}
+    @if ($task->news_text)
+        <div class="mb-6 rounded-2xl border p-4 text-sm {{ $isNew ? 'border-amber-400 bg-amber-100 text-amber-900 ring-4 ring-amber-200' : 'border-amber-200 bg-amber-50 text-amber-900' }}">
+            <p class="flex items-center gap-2 font-semibold">
+                <x-icon name="info" class="h-5 w-5" /> Update from the admin
+                @if ($isNew)
+                    <span class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">NEW</span>
+                @endif
+            </p>
+            <p class="mt-2 whitespace-pre-line">{{ $task->news_text }}</p>
+        </div>
+    @endif
+
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
 

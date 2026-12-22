@@ -116,6 +116,16 @@
             <div class="hidden md:block"></div>
 
             <div class="flex items-center gap-3">
+                {{-- Team member: a bell with the number of tasks that have news --}}
+                @if ($user->isTeamMember())
+                    @php $newsCount = \App\Models\Task::where('assigned_to', $user->id)->where('has_news', true)->count(); @endphp
+                    <a href="{{ route('team.dashboard') }}" class="relative rounded-lg p-2 text-gray-600 hover:bg-gray-100" title="{{ $newsCount }} new notification(s)" aria-label="{{ $newsCount }} new notification(s)">
+                        <x-icon name="bell" class="h-6 w-6" />
+                        @if ($newsCount > 0)
+                            <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">{{ $newsCount }}</span>
+                        @endif
+                    </a>
+                @endif
                 <a href="{{ route('profile.show') }}" title="My profile" class="flex items-center gap-3 rounded-lg hover:opacity-80">
                     <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{{ $initials }}</span>
                     <div class="hidden leading-tight sm:block">
