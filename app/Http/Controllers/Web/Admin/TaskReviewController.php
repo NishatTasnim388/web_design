@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RequestCorrectionsRequest;
+use App\Models\Alert;
+use App\Models\Order;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +38,12 @@ class TaskReviewController extends Controller
         // The last task of a customer's change request is approved: the request is resolved
         if ($task->revisionRequest) {
             $task->revisionRequest->resolveIfAllTasksApproved();
+        }
+
+        // The task was opened again after the preview was sent. Now all is finished, so the customer can answer the preview.
+        $order = $task->project->order;
+        if ($order->status == Order::PREVIEW_SENT && ! $order->hasUnfinishedTasks()) {
+            Alert::send($order->customer_id, 'The work on the preview of order #'.$order->id.' is finished. Please check it again.', route('customer.orders.show', $order, false));
         }
 
         return back()->with('success', 'Task "'.$task->title.'" was approved.');

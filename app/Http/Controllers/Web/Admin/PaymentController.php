@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\BkashService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -15,10 +16,15 @@ use Illuminate\Http\Request;
  */
 class PaymentController extends Controller
 {
-    public function confirmCash(Request $request, Payment $payment): RedirectResponse
+    public function confirmCash(Request $request, Payment $payment, BkashService $bkash): RedirectResponse
     {
         if ($payment->method != Payment::METHOD_CASH || $payment->status != Payment::PENDING) {
             return back()->with('error', 'This payment is not waiting for a cash confirmation.');
+        }
+
+        // Did the customer also try bKash for this step, and we never heard the result? Ask bKash before taking cash.
+        if ($bkash->settleUnconfirmed($payment->order, $payment->type) == 'unknown') {
+            return back()->with('error', 'This customer also has a bKash payment that is still being checked. Please try again in a few minutes.');
         }
 
         // The order must still wait for exactly this payment (30% when Accepted, 70% when Preview Approved).

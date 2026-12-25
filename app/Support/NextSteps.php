@@ -45,7 +45,7 @@ class NextSteps
             if ($project->tasks_count == 0) {
                 $steps->push(self::step('Add tasks to '.$project->title, 'Order #'.$project->order_id.' · the advance is paid, the work can start',
                     route('admin.projects.show', $project).'#add-task', 'Add tasks', 'tasks'));
-            } elseif ($project->allTasksApproved()) {
+            } elseif ($project->canSendPreview()) {
                 $steps->push(self::step('Send the preview of '.$project->title, 'Every task is approved',
                     route('admin.projects.show', $project).'#send-preview', 'Send preview', 'globe'));
             }
@@ -64,6 +64,12 @@ class NextSteps
         }
 
         foreach (Order::with('customer')->where('status', Order::FULLY_PAID)->orderBy('id')->get() as $order) {
+            if ($order->hasUnfinishedTasks()) {
+                $steps->push(self::step('Finish the open tasks of order #'.$order->id, 'Everything is paid; deliver after every task is approved',
+                    route('admin.projects.show', $order->project), 'Open', 'tasks'));
+
+                continue;
+            }
             $steps->push(self::step('Deliver the website of order #'.$order->id, $order->customer->name.' has paid everything',
                 route('admin.orders.show', $order).'#deliver', 'Deliver', 'check-circle'));
         }
@@ -78,6 +84,10 @@ class NextSteps
             ->whereIn('status', Order::CUSTOMER_ACTION_STATUSES)->orderBy('id')->get();
 
         foreach ($orders as $order) {
+            if ($order->status == Order::PREVIEW_SENT && $order->hasUnfinishedTasks()) {
+                continue; // the team opened a task again: the customer waits until it is finished
+            }
+
             $link = route('customer.orders.show', $order);
             $name = $order->service->name.' · order #'.$order->id;
             $cashWaiting = $order->payments->where('method', Payment::METHOD_CASH)->where('status', Payment::PENDING)->isNotEmpty();
@@ -123,12 +133,17 @@ class NextSteps
             Order::ADVANCE_PAID => match (true) {
                 ! $project => self::step('Start the project', 'The advance is paid.', '#project', 'Go to project', 'briefcase'),
                 ! $project->tasks()->exists() => self::step('Add tasks to the project', 'Split the work and give each part to a team member.', route('admin.projects.show', $project).'#add-task', 'Add tasks', 'tasks'),
+                $project->order->hasUnassignedRequests() => self::step('Give the customer\'s request to a team member', 'The customer asked for a change that nobody works on yet.', route('admin.revisions.index'), 'See the request', 'clipboard'),
                 $project->allTasksApproved() => self::step('Send the preview to the customer', 'Every task is approved.', route('admin.projects.show', $project).'#send-preview', 'Send preview', 'globe'),
                 default => ['waiting' => true] + self::step('The team is working', $project->tasks()->where('status', Task::APPROVED)->count().' of '.$project->tasks()->count().' tasks done.', route('admin.projects.show', $project), 'Open project', 'briefcase'),
             },
-            Order::PREVIEW_SENT => self::waiting('Waiting for the customer to check the preview.'),
+            Order::PREVIEW_SENT => $order->hasUnfinishedTasks()
+                ? self::step('Finish the open tasks', 'The customer can approve the preview after every task is approved.', route('admin.projects.show', $project), 'Open project', 'briefcase')
+                : self::waiting('Waiting for the customer to check the preview.'),
             Order::PREVIEW_APPROVED => self::waiting('Waiting for the customer to pay the remaining 70%.'),
-            Order::FULLY_PAID => self::step('Deliver the website', 'Everything is paid.', '#deliver', 'Deliver', 'check-circle'),
+            Order::FULLY_PAID => $order->hasUnfinishedTasks()
+                ? self::step('Finish the open tasks', 'Everything is paid. Approve every task, then deliver the website.', route('admin.projects.show', $project), 'Open project', 'briefcase')
+                : self::step('Deliver the website', 'Everything is paid.', '#deliver', 'Deliver', 'check-circle'),
             default => null,
         };
     }

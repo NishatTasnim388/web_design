@@ -18,7 +18,7 @@ class SettingController extends Controller
 {
     public function edit(): View
     {
-        // config('company.*') already holds the saved values (see AppServiceProvider)
+        // config('company.*') already holds the saved values (see the LoadCompanySettings middleware)
         return view('admin.settings', ['fields' => Setting::FIELDS]);
     }
 

@@ -17,10 +17,10 @@
     @endphp
 
     <section class="mx-auto max-w-7xl px-4 py-8 sm:py-12">
-        <div class="grid gap-6 lg:grid-cols-5">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
 
             {{-- Company details --}}
-            <div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-3">
                 @foreach ($details as $detail)
                     @php $tone = \App\Support\Tones::get([0, 4, 1, 3][$loop->index % 4]); @endphp
                     {{-- Icon on the left, text on the right --}}

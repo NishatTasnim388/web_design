@@ -30,12 +30,12 @@
         <nav class="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
             <x-logo />
 
-            {{-- "Menu" button: only on small screens (md:hidden). app.js shows or hides the links. --}}
-            <button id="menu-button" type="button" class="rounded-lg p-2 text-gray-700 hover:bg-gray-100 md:hidden" aria-label="Open menu">
+            {{-- "Menu" button: only on small screens (lg:hidden). app.js shows or hides the links. --}}
+            <button id="menu-button" type="button" class="rounded-lg p-2 text-gray-700 hover:bg-gray-100 lg:hidden" aria-label="Open menu">
                 <x-icon name="menu" class="h-6 w-6" />
             </button>
 
-            <div id="menu-links" class="absolute left-0 top-16 hidden w-full flex-col border-b md:flex-row border-line bg-white p-4 shadow-lg md:static md:flex md:w-auto md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+            <div id="menu-links" class="absolute left-0 top-16 hidden w-full flex-col border-b lg:flex-row border-line bg-white p-4 shadow-lg lg:static lg:flex lg:w-auto lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
                 @foreach ($links as $routeName => $label)
                     {{-- request()->routeIs(...) is true on the page we are on, so that link is highlighted --}}
                     @if (request()->routeIs($routeName))
@@ -45,7 +45,7 @@
                     @endif
                 @endforeach
 
-                <div class="mt-3 flex flex-col gap-2 border-t border-line pt-3 md:ml-3 md:mt-0 md:flex-row md:items-center md:border-0 md:pt-0">
+                <div class="mt-3 flex flex-col gap-2 border-t border-line pt-3 lg:ml-3 lg:mt-0 lg:flex-row lg:items-center lg:border-0 lg:pt-0">
                     {{-- @auth = someone is logged in; @guest = a visitor --}}
                     @auth
                         <a href="{{ url(auth()->user()->homePath()) }}" class="btn btn-primary">
@@ -68,7 +68,7 @@
 
     {{-- 3. Footer --}}
     <footer class="bg-ink text-sm text-gray-400">
-        <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:py-14 md:grid-cols-4">
+        <div class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:py-14 lg:grid-cols-4">
             <div class="col-span-2">
                 <x-logo dark />
                 <p class="mt-4 max-w-sm leading-relaxed">{{ config('company.tagline') }} From the first idea to the final delivery, every step is tracked in one place.</p>

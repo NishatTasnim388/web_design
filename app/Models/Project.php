@@ -43,10 +43,19 @@ class Project extends Model
 
     /**
      * May the admin send the preview now? (plan Day 33)
-     * Only while the work is going on (Advance Paid) and when every task is approved.
+     * Only while the work is going on (Advance Paid), when every task is approved,
+     * and when every change the customer asked for was given to a team member (or closed by the admin).
      */
     public function canSendPreview(): bool
     {
-        return $this->order->status == Order::ADVANCE_PAID && $this->allTasksApproved();
+        return $this->order->status == Order::ADVANCE_PAID
+            && $this->allTasksApproved()
+            && ! $this->order->hasUnassignedRequests();
+    }
+
+    /** New tasks can be added only while the order is running (not after delivery). */
+    public function canGetTasks(): bool
+    {
+        return in_array($this->order->status, Order::PROJECT_STATUSES);
     }
 }

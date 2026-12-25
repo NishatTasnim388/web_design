@@ -29,6 +29,10 @@ class TaskController extends Controller
     /** Add a task (To Do, 0%) to a project and give it to an active team member. */
     public function store(TaskRequest $request, Project $project, OrderService $orders): RedirectResponse
     {
+        if (! $project->canGetTasks()) {
+            return back()->with('error', 'Tasks can be added only to a running project.');
+        }
+
         $task = new Task();
         $task->project_id = $project->id;
         $task->title = $request->title;
@@ -176,10 +180,10 @@ class TaskController extends Controller
 
         $projectId = $task->project_id;
         $title = $task->title;
-        foreach ($task->attachments as $file) {
-            Storage::disk('local')->delete($file->path); // the rows go with the task (cascade), the files on the disk we remove here
-        }
-        $task->delete(); // its submissions go with it (cascade)
+        // Every file of the task: the brief, the handed-in work and the pictures in replies
+        $paths = OrderAttachment::where('task_id', $task->id)->pluck('path')->all();
+        $task->delete(); // its submissions and the file rows go with it (cascade)
+        Storage::disk('local')->delete($paths); // the files on the disk we remove here
 
         return redirect()->route('admin.projects.show', $projectId)
             ->with('success', 'Task "'.$title.'" was deleted.');

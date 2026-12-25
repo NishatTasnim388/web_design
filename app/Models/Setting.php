@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * One company detail saved by the admin (key + value), e.g. phone = "+880 1711-482615".
- * AppServiceProvider copies these over config('company.*') on every request,
+ * The LoadCompanySettings middleware copies these over config('company.*') on every request,
  * so every page that shows config('company.phone') shows the new value without any change.
  */
 class Setting extends Model

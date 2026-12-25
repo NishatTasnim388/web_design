@@ -21,6 +21,10 @@ class DeliveryController extends Controller
     /** Deliver the finished website: Fully Paid -> Completed, and save the delivery link for the customer. */
     public function store(DeliverOrderRequest $request, Order $order): RedirectResponse
     {
+        if ($order->hasUnfinishedTasks()) {
+            return back()->with('error', 'Some tasks of this project are not approved yet. Finish them before the delivery.');
+        }
+
         if (! $order->canBeDelivered()) {
             return back()->with('error', 'The website can be delivered only after the full payment is received.');
         }

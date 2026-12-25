@@ -146,7 +146,7 @@
         <div class="mx-auto max-w-7xl px-4 py-10 sm:py-14">
             <x-section-title eyebrow="Reviews" title="What our customers say"
                 :subtitle="'Rated '.$rating[0].' out of 5 by '.$rating[1].' customers whose website we delivered.'" />
-            <div class="grid gap-5 md:grid-cols-3">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
                 @foreach ($reviews as $review)
                     <x-review-card :review="$review" :tone="[0, 4, 1][$loop->index % 3]" />
                 @endforeach

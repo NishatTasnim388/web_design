@@ -22,6 +22,10 @@ class TaskDraftController extends Controller
 {
     public function create(Request $request, Project $project, TaskSuggestionService $suggestions): View|RedirectResponse
     {
+        if (! $project->canGetTasks()) {
+            return $this->projectClosed($project);
+        }
+
         $members = User::where('role', User::ROLE_TEAM_MEMBER)->where('status', 'active')->orderBy('name')->get();
         if ($members->isEmpty()) {
             return redirect()->route('admin.projects.show', $project)->with('error', 'Add an active team member first.');
@@ -65,6 +69,10 @@ class TaskDraftController extends Controller
 
     public function store(Request $request, Project $project): RedirectResponse
     {
+        if (! $project->canGetTasks()) {
+            return $this->projectClosed($project);
+        }
+
         // "Save draft": keep the list for later, give nothing to anybody. Half-written rows are fine.
         if ($request->input('action') == 'save') {
             $this->saveDraft($project, (array) $request->input('tasks'));
@@ -109,6 +117,12 @@ class TaskDraftController extends Controller
         $this->saveDraft($project, array_diff_key((array) $request->input('tasks'), $chosen));
 
         return redirect()->route('admin.projects.show', $project)->with('success', count($chosen).' task(s) added.');
+    }
+
+    /** The website is delivered: no new tasks. */
+    private function projectClosed(Project $project): RedirectResponse
+    {
+        return redirect()->route('admin.projects.show', $project)->with('error', 'Tasks can be added only to a running project.');
     }
 
     /** Rows without a title are dropped; no row left means no draft. */

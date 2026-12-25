@@ -213,6 +213,8 @@
                 <button type="submit" class="btn btn-primary w-full sm:mt-7 sm:w-auto">Deliver to customer</button>
             </form>
         </div>
+    @elseif ($order->status == 'Fully Paid' && $order->hasUnfinishedTasks())
+        <p class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Everything is paid, but some tasks are not approved yet. <a href="{{ route('admin.projects.show', $order->project) }}" class="font-semibold underline">Finish them in the project</a>, then deliver the website here.</p>
     @elseif ($order->status == 'Completed' && $order->delivery_link)
         <div class="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
             Delivered: <a href="{{ $order->delivery_link }}" target="_blank" rel="noopener noreferrer" class="break-all font-semibold underline">{{ $order->delivery_link }}</a>

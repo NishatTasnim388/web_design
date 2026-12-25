@@ -23,6 +23,10 @@ class PreviewController extends Controller
     /** Send the preview link: Advance Paid -> Preview Sent (only when every task is Approved). Resolves open revisions. */
     public function send(SendPreviewRequest $request, Project $project): RedirectResponse
     {
+        if ($project->order->hasUnassignedRequests()) {
+            return back()->with('error', 'The customer asked for a change that nobody works on yet. Give it to a team member or mark it as resolved first (Customer feedback page).');
+        }
+
         if (! $project->canSendPreview()) {
             return back()->with('error', 'The preview can be sent only when every task is approved.');
         }
