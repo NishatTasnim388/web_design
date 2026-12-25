@@ -362,3 +362,21 @@ document.addEventListener('DOMContentLoaded', function () {
         updateButtons();
     });
 });
+
+// A double click must not send a form twice (two orders, two messages).
+// The first "submit" is remembered on the form, the next one is stopped.
+document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (event.defaultPrevented || form.method !== 'post') return; // e.g. "Cancel" in a confirm box
+    if (form.dataset.sent) {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.sent = '1';
+});
+// The browser's Back button can show the old page again: its forms may be sent again.
+window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-sent]').forEach(function (form) {
+        delete form.dataset.sent;
+    });
+});

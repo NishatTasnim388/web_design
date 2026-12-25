@@ -32,7 +32,10 @@ class TaskListController extends Controller
     {
         $request->user()->markSeen('tasks'); // the red number in the menu goes back to 0
 
-        $show = array_key_exists($request->query('show'), self::TABS) ? $request->query('show') : 'open';
+        $show = $request->query('show');
+        if (! is_string($show) || ! isset(self::TABS[$show])) {
+            $show = 'open'; // nothing chosen, or an unknown word in the address
+        }
         $memberId = (int) $request->query('member') ?: null;
         $projectId = (int) $request->query('project') ?: null;
 

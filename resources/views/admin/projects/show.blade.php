@@ -142,6 +142,9 @@
         <div id="add-task" class="card h-fit border-t-4 border-t-orange-400 p-6 {{ $hasTasks ? '' : 'order-first lg:order-none' }}">
             <h2 class="font-semibold text-gray-900">Add task</h2>
             <p class="mb-5 mt-1 text-sm text-gray-500">Each task goes to one team member.</p>
+            @if (! $project->canGetTasks())
+                <p class="rounded-lg bg-soft p-3 text-sm text-gray-600">This website is delivered, so no new task can be added here. For a bug or a change after delivery, use the <a href="{{ route('admin.revisions.index') }}" class="font-semibold underline">Customer feedback page</a>.</p>
+            @else
             <a href="{{ route('admin.tasks.suggest', $project) }}" class="btn btn-outline mb-5 w-full"><x-icon name="sparkles" class="h-4 w-4" /> {{ $project->task_draft ? 'Open draft list' : 'Suggest tasks' }}</a>
 
             @if ($members->isEmpty())
@@ -176,6 +179,7 @@
 
                     <button type="submit" class="btn btn-primary w-full"><x-icon name="plus" class="h-4 w-4" /> Add task</button>
                 </form>
+            @endif
             @endif
         </div>
     </div>

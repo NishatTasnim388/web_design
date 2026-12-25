@@ -33,6 +33,10 @@
         <div class="card border-t-4 border-t-green-500 p-6">
             <h2 class="font-semibold text-gray-900">I like it: approve</h2>
             <p class="mb-5 mt-1 text-sm text-gray-500">After you approve, you pay the remaining 70% ({{ number_format($order->finalAmount()) }} BDT) and we deliver the website.</p>
+            @if ($order->hasUnfinishedTasks())
+                {{-- The admin opened a task again after sending the preview --}}
+                <p class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Our team is still working on this website. You can approve it when the work is finished; we will tell you.</p>
+            @else
             <form method="POST" action="{{ route('customer.orders.approve-preview', $order) }}"
                   onsubmit="return confirm('Approve the preview? You will then pay the remaining 70%.')">
                 @csrf
@@ -42,6 +46,7 @@
                 </label>
                 <button type="submit" class="btn btn-primary w-full"><x-icon name="check" class="h-4 w-4" /> Approve the preview</button>
             </form>
+            @endif
         </div>
 
         {{-- 3. Request revisions --}}

@@ -273,7 +273,7 @@ class Order extends Model
         return $this->belongsTo(Service::class);
     }
 
-    /** The AI assistant chat linked to this order (the AI assistant is not built in the Blade version). */
+    /** The AI assistant chat linked to this order (empty when the customer did not use the assistant). */
     public function aiConversation(): HasOne
     {
         return $this->hasOne(AiConversation::class);
@@ -366,11 +366,12 @@ class Order extends Model
 
     /**
      * May the admin deliver the website? (plan Day 35, business rule: only after full payment)
-     * The order must be Fully Paid AND the 70% payment must really be Paid (verified by the payment gateway).
+     * The order must be Fully Paid AND the 70% payment must really be Paid (verified by the payment gateway),
+     * and no task may still be open.
      */
     public function canBeDelivered(): bool
     {
-        if ($this->status != self::FULLY_PAID) {
+        if ($this->status != self::FULLY_PAID || $this->hasUnfinishedTasks()) {
             return false;
         }
 
@@ -389,6 +390,18 @@ class Order extends Model
         return $this->status == self::COMPLETED
             && $this->portfolio_permission
             && ! $this->portfolioItem()->exists();
+    }
+
+    /** True while a task of this order is not approved yet (e.g. the admin opened it again after the preview). */
+    public function hasUnfinishedTasks(): bool
+    {
+        return $this->project && $this->project->tasks()->where('status', '!=', Task::APPROVED)->exists();
+    }
+
+    /** True when the customer asked for a change that nobody works on yet: still Open and no task made for it. */
+    public function hasUnassignedRequests(): bool
+    {
+        return $this->revisionRequests()->where('status', 'Open')->whereDoesntHave('tasks')->exists();
     }
 
     /** The project (one per order), made after the advance is paid. */

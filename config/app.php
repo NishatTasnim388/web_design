@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Asia/Dhaka', // Bangladesh time, so the pages show the local date and hour
 
     /*
     |--------------------------------------------------------------------------

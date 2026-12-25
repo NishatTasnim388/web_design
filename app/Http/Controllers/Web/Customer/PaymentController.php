@@ -58,21 +58,25 @@ class PaymentController extends Controller
             return back()->with('error', $error);
         }
 
+        // 3. An earlier bKash payment may have gone through without us hearing about it. Ask bKash first,
+        //    also when the customer now chooses cash: the same step must never be paid twice.
+        $state = $bkash->settleUnconfirmed($order, $type);
+        if ($state == 'paid') {
+            return back()->with('success', 'Your last bKash payment has been confirmed. You do not need to pay again.');
+        }
+        if ($state == 'unknown') {
+            return back()->with('error', 'We are still checking your last payment with bKash. Please try again in a few minutes.');
+        }
+
         $method = $request->input('method', Payment::METHOD_BKASH);
 
         if ($method == Payment::METHOD_CASH || $method == Payment::METHOD_DEMO) {
             return $this->payOffline($order, $type, $method);
         }
 
-        // 3. The bKash keys must be in the .env file.
+        // 4. The bKash keys must be in the .env file.
         if (! $bkash->isConfigured()) {
             return back()->with('error', 'Online payment is not set up yet. Please try again later.');
-        }
-
-        // 4. An earlier payment may have gone through without us hearing about it. Ask bKash first.
-        $message = $this->checkUnconfirmed($order, $type, $bkash);
-        if ($message) {
-            return back()->with($message[0], $message[1]);
         }
 
         // 5. Save a Pending payment with a unique transaction ID.
@@ -118,34 +122,6 @@ class PaymentController extends Controller
         }
 
         return back()->with('success', 'Thank you! Please give '.number_format($payment->amount).' BDT to our office. We will confirm it here as soon as we receive it.');
-    }
-
-    /**
-     * Payments where bKash did not answer when we took the money (see PaymentCallbackController).
-     * Returns null when the customer may pay now, or [flash key, message] when they must not.
-     */
-    private function checkUnconfirmed(Order $order, string $type, BkashService $bkash): ?array
-    {
-        $payments = $order->payments()->where('type', $type)->where('status', Payment::PENDING)
-            ->where('gateway_response->unconfirmed', true)->get();
-
-        foreach ($payments as $payment) {
-            try {
-                $answer = $bkash->queryPayment($payment->gateway_response['paymentId']);
-            } catch (RuntimeException $e) {
-                return ['error', 'We are still checking your last payment with bKash. Please try again in a few minutes.'];
-            }
-
-            if ($answer && $bkash->matches($answer, $payment)) {
-                $payment->markAsPaid($answer);
-
-                return ['success', 'Your last bKash payment has been confirmed. You do not need to pay again.'];
-            }
-
-            $payment->markAsFailed(['answer' => $answer]); // bKash says: no money was taken
-        }
-
-        return null;
     }
 
     /** Returns an error message, or null when this customer may make this payment now. */

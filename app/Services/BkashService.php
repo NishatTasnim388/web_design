@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
@@ -95,6 +96,36 @@ class BkashService
         }
 
         return $answer['transactionStatus'] == 'Completed' ? $answer : null;
+    }
+
+    /**
+     * Payments of this step where bKash did not answer when we took the money (see PaymentCallbackController):
+     * ask bKash again, so the customer never pays the same step twice (also not with cash).
+     *
+     * Returns null when nothing was paid, 'paid' when the money had arrived, 'unknown' when bKash still does not answer.
+     */
+    public function settleUnconfirmed(Order $order, string $type): ?string
+    {
+        $payments = $order->payments()->where('type', $type)->where('status', Payment::PENDING)
+            ->where('gateway_response->unconfirmed', true)->get();
+
+        foreach ($payments as $payment) {
+            try {
+                $answer = $this->queryPayment($payment->gateway_response['paymentId']);
+            } catch (RuntimeException $e) {
+                return 'unknown';
+            }
+
+            if ($answer && $this->matches($answer, $payment)) {
+                $payment->markAsPaid($answer);
+
+                return 'paid';
+            }
+
+            $payment->markAsFailed(['answer' => $answer]); // bKash says: no money was taken
+        }
+
+        return null;
     }
 
     /** True only if bKash's answer is for THIS payment: same transaction, same amount, in BDT. */

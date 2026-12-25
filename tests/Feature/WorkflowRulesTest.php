@@ -128,6 +128,13 @@ class WorkflowRulesTest extends TestCase
 
         // Round 1: the customer asks, the work is done, the second preview goes out
         $this->actingAs($customer)->post('/customer/orders/'.$order->id.'/request-revision', ['comments' => 'Make the logo bigger.']);
+        $this->actingAs($admin)->post('/admin/revisions/'.RevisionRequest::first()->id.'/task', [
+            'title' => 'Bigger logo', 'description' => 'Make the logo bigger.',
+            'due_date' => now()->addDays(3)->toDateString(), 'assigned_to' => $project->tasks()->first()->assigned_to,
+        ]);
+        $fix = Task::where('title', 'Bigger logo')->first();
+        $this->actingAs($fix->assignee)->post('/team/tasks/'.$fix->id.'/submit', ['note' => 'Logo is bigger.', 'work_link' => 'https://example.com/logo']);
+        $this->actingAs($admin)->post('/admin/tasks/'.$fix->id.'/approve');
         $this->actingAs($admin)->post('/admin/projects/'.$project->id.'/send-preview', ['preview_link' => 'https://preview.example.com/second']);
 
         // Round 2: the customer asks again

@@ -46,6 +46,11 @@ class PreviewController extends Controller
             return back()->with('error', 'This order is '.$order->status.', so the preview cannot be approved now.');
         }
 
+        // The admin opened a task again after sending the preview: the customer must see the finished work first.
+        if ($order->hasUnfinishedTasks()) {
+            return back()->with('error', 'Our team is still working on this website. You can approve the preview when the work is finished; we will tell you.');
+        }
+
         $order->status = Order::PREVIEW_APPROVED;
         // The checkbox: may we show this project in our portfolio? (unchecked = no)
         $order->portfolio_permission = $request->boolean('portfolio_permission');

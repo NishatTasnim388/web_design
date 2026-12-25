@@ -12,6 +12,7 @@ use App\Support\Search;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -65,7 +66,7 @@ class OrderController extends Controller
         ];
         $payment = $request->query('payment');
         $paymentMessage = null;
-        if (isset($messages[$payment])) {
+        if (is_string($payment) && isset($messages[$payment])) {
             $paymentMessage = $messages[$payment];
         }
 
@@ -93,7 +94,22 @@ class OrderController extends Controller
     /** Save a new order (requirement 6.3). StoreOrderRequest has already checked the form. */
     public function store(StoreOrderRequest $request, OrderService $orders): RedirectResponse
     {
-        $order = $orders->place($request->user(), $request->validated(), $request->file('attachments', []));
+        // A double click sends the form twice. The lock makes the second one wait, and then it finds the first order.
+        $customer = $request->user();
+        $data = $request->validated();
+        [$order, $isNew] = Cache::lock('place-order-'.$customer->id, 30)->block(15, function () use ($customer, $data, $orders, $request) {
+            $same = Order::where('customer_id', $customer->id)
+                ->where('service_id', $data['service_id'])
+                ->where('requirements', $data['requirements'] ?? '')
+                ->where('status', Order::PENDING)
+                ->where('created_at', '>=', now()->subSeconds(20))
+                ->first();
+
+            return $same ? [$same, false] : [$orders->place($customer, $data, $request->file('attachments', [])), true];
+        });
+        if (! $isNew) {
+            return redirect()->route('customer.orders.show', $order)->with('success', 'Your order has been placed. We will review it and send you a price and deadline.');
+        }
 
         // If the form was filled by the AI assistant, save the chat with the order (the admin can read it)
         $chatId = $request->input('ai_conversation_id');
