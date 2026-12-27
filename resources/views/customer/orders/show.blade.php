@@ -363,7 +363,7 @@
                 <x-info-item label="Your budget idea" :value="$order->budget_idea ?: '-'" />
                 @if ($order->price)
                     <x-info-item label="Price" :value="number_format($order->price) . ' BDT'" />
-                    <x-info-item label="Deadline" :value="$order->deadline->format('d M Y')" />
+                    <x-info-item label="Deadline" :value="$order->deadline?->format('d M Y') ?? 'Not set yet'" />
                 @else
                     <x-info-item label="Price" value="Not set yet" />
                     <x-info-item label="Deadline" value="Not set yet" />
