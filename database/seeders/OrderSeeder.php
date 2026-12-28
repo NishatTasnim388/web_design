@@ -11,7 +11,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Demo orders: at least one order in every status, so every page has something to show.
- * Paid orders also get their payment rows, and 4 completed orders get a portfolio item.
+ * Paid orders also get their payment rows, and 5 completed orders get a portfolio item.
  *
  * Run UserSeeder and ServiceSeeder first (DatabaseSeeder does this).
  */
@@ -107,6 +107,22 @@ class OrderSeeder extends Seeder
                 'deadline_days' => -20,
                 'ago' => 55, // placed this many days ago (so the Reports page shows several months)
                 'status' => Order::COMPLETED,
+            ],
+            [
+                'customer' => 'farhana@demo.test',
+                'service' => 'Land & Real Estate Website',
+                'requirements' => 'A property website for our real estate company to sell land, flats and villas in Dhaka, with search by area and budget.',
+                'budget_idea' => '40,000 BDT',
+                'price' => 40000,
+                'deadline_days' => -8,
+                'ago' => 45, // placed this many days ago (so the Reports page shows several months)
+                'status' => Order::COMPLETED,
+                'portfolio' => [
+                    'title' => 'Nabara Realty',
+                    'description' => 'Property website to buy and sell land, flats and villas in Dhaka, with map search and a home loan calculator.',
+                    'image' => 'images/work/nabara-realty.jpg',
+                    'live_link' => 'https://corp5.zamanit.com.bd/',
+                ],
             ],
             // Older delivered orders (no portfolio picture): they count as delivered projects and have reviews.
             [

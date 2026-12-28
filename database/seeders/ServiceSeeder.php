@@ -37,9 +37,11 @@ class ServiceSeeder extends Seeder
             // Corporate and real estate
             ['name' => 'Corporate Company Website', 'description' => 'A professional company website with services, products, process, quote request and contact pages, made for a garment buying house or any business.', 'demo_url' => 'https://corp1.zamanit.com.bd/', 'demo_name' => 'Loomline Sourcing', 'demo_image' => 'images/work/loomline-sourcing.jpg', 'demo_category' => 'Corporate & real estate'],
             ['name' => 'Real Estate Website', 'description' => 'A property website with listings to buy or rent, search by area, type and budget, agents and a consultation form.', 'demo_url' => 'https://corp2.zamanit.com.bd/', 'demo_name' => 'Nivaas Realty', 'demo_image' => 'images/work/nivaas-realty.jpg', 'demo_category' => 'Corporate & real estate'],
+            ['name' => 'Land & Real Estate Website', 'description' => 'A property website for buying and selling land, flats, villas and offices, with plot prices per katha, search by area, type and budget, a location map and a home loan calculator.', 'demo_url' => null],
 
             // Travel
             ['name' => 'Travel & Tour Agency Website', 'description' => 'A travel agency website with domestic and international tour packages, destinations, custom trip requests and saved tours.', 'demo_url' => 'https://corp3.zamanit.com.bd/', 'demo_name' => 'Travel World', 'demo_image' => 'images/work/travel-world.jpg', 'demo_category' => 'Travel & tourism'],
+            ['name' => 'Hajj & Umrah Travel Website', 'description' => 'A travel agency website for Hajj and Umrah with packages and prices, a cost calculator, visa and hotel information, guides and an enquiry form.', 'demo_url' => 'https://corp4.zamanit.com.bd/', 'demo_name' => 'Hajj & Umrah Travel Agency', 'demo_image' => 'images/work/hajj-umrah.jpg', 'demo_category' => 'Travel & tourism'],
 
             // Non-profit and education
             ['name' => 'Non-profit & Education Website', 'description' => 'A website for a foundation, school or non-profit with programs, news, events and an online donation appeal.', 'demo_url' => null],

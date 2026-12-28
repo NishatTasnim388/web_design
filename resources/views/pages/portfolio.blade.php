@@ -26,7 +26,7 @@
             'Online shops' => 'Shops for clothes, gadgets, skincare, furniture and CCTV, with cart and payment.',
             'Food ordering' => 'Order food online from one restaurant or from many.',
             'Corporate & real estate' => 'Company profiles and property listings that bring in enquiries.',
-            'Travel & tourism' => 'Tour packages and trip requests for a travel agency.',
+            'Travel & tourism' => 'Tour, Hajj and Umrah packages with trip requests for travel agencies.',
         ];
 
         // Colour of each row: blue, orange, purple, green, pink ... (App\Support\Tones)

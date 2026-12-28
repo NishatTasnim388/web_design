@@ -21,7 +21,6 @@
 
 CREATE DATABASE IF NOT EXISTS `webdesign_company_ms` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `webdesign_company_ms`;
-/*M!999999\- enable the sandbox mode */ 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -294,7 +293,7 @@ CREATE TABLE `orders` (
   CONSTRAINT `orders_customer_id_foreign` FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`),
   CONSTRAINT `orders_service_id_foreign` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`),
   CONSTRAINT `orders_price_positive` CHECK (`price` is null or `price` > 0)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `orders` WRITE;
@@ -318,7 +317,8 @@ INSERT INTO `orders` VALUES
 (16,10,14,'A company website for our garment accessories factory with products, certificates and a quote request form.',NULL,'30,000 BDT',32000.00,'2026-07-25','Completed',NULL,NULL,'https://corp1.zamanit.com.bd/',1,'2026-06-15 05:00:00','2026-06-15 05:00:00'),
 (17,11,3,'An online shop for our boutique: sarees, three-pieces and kurtis with size options and cash on delivery.',NULL,'40,000 BDT',38000.00,'2026-06-30','Completed',NULL,NULL,'https://ecom1.zamanit.com.bd/',1,'2026-05-16 05:00:00','2026-05-16 05:00:00'),
 (18,8,9,'A food ordering website for our biryani house with the menu, online order and bKash payment.',NULL,'25,000 BDT',26000.00,'2026-05-31','Completed',NULL,NULL,'https://ecom6.zamanit.com.bd/',1,'2026-04-21 05:00:00','2026-04-21 05:00:00'),
-(19,7,18,'A personal portfolio website to show my photography work, with a gallery and a booking form.',NULL,'12,000 BDT',12000.00,'2026-04-26','Completed',NULL,NULL,NULL,1,'2026-03-27 05:00:00','2026-03-27 05:00:00');
+(19,7,18,'A personal portfolio website to show my photography work, with a gallery and a booking form.',NULL,'12,000 BDT',12000.00,'2026-04-26','Completed',NULL,NULL,NULL,1,'2026-03-27 05:00:00','2026-03-27 05:00:00'),
+(20,11,21,'A property website for our real estate company to sell land, flats and villas in Dhaka, with search by area and budget.',NULL,'40,000 BDT',40000.00,'2026-12-20','Completed',NULL,NULL,'https://corp5.zamanit.com.bd/',1,'2026-11-13 05:00:00','2026-11-13 05:00:00');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `password_reset_tokens`;
@@ -356,7 +356,7 @@ CREATE TABLE `payments` (
   KEY `payments_order_id_foreign` (`order_id`),
   CONSTRAINT `payments_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`),
   CONSTRAINT `payments_amount_positive` CHECK (`amount` > 0)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `payments` WRITE;
@@ -383,7 +383,9 @@ INSERT INTO `payments` VALUES
 (19,18,'advance','bkash',7800.00,'Paid','WDC-18-8AD83E49F6',NULL,'2026-04-23 05:00:00','2026-12-22 14:38:21','2026-12-22 14:38:21'),
 (20,18,'final','bkash',18200.00,'Paid','WDC-18-C0CB78D796',NULL,'2026-05-30 09:00:00','2026-12-22 14:38:21','2026-12-22 14:38:21'),
 (21,19,'advance','bkash',3600.00,'Paid','WDC-19-B4BC8DD36B',NULL,'2026-03-29 05:00:00','2026-12-22 14:38:21','2026-12-22 14:38:21'),
-(22,19,'final','bkash',8400.00,'Paid','WDC-19-B7FEF1E514',NULL,'2026-04-25 09:00:00','2026-12-22 14:38:21','2026-12-22 14:38:21');
+(22,19,'final','bkash',8400.00,'Paid','WDC-19-B7FEF1E514',NULL,'2026-04-25 09:00:00','2026-12-22 14:38:21','2026-12-22 14:38:21'),
+(23,20,'advance','bkash',12000.00,'Paid','WDC-20-2F36CBE3DC',NULL,'2026-11-15 05:00:00','2026-12-28 12:00:31','2026-12-28 12:00:31'),
+(24,20,'final','bkash',28000.00,'Paid','WDC-20-A0415A8AAC',NULL,'2026-12-19 09:00:00','2026-12-28 12:00:31','2026-12-28 12:00:31');
 /*!40000 ALTER TABLE `payments` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `portfolio_items`;
@@ -400,7 +402,7 @@ CREATE TABLE `portfolio_items` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `portfolio_items_order_id_unique` (`order_id`),
   CONSTRAINT `portfolio_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `portfolio_items` WRITE;
@@ -409,7 +411,8 @@ INSERT INTO `portfolio_items` VALUES
 (1,1,'Green Basket','Online grocery shop with fresh food categories, daily deals and same-day delivery.','images/work/green-basket.jpg','https://ecom2.zamanit.com.bd/','2026-12-22 14:38:21'),
 (2,2,'Dhallywood Awards','Awards event website for Bangladeshi film and music, with public voting and past winners.','images/work/dhallywood-awards.png','https://dhallywoodawards.com/','2026-12-22 14:38:21'),
 (3,3,'SARACARE','Professional home care services website.','images/work/saracare.png','https://saracare.zamanit.com.bd/','2026-12-22 14:38:21'),
-(4,4,'Royal Convention Hall','Wedding and event venue website for a convention hall in Dhaka.','images/work/royal-convention-hall.png','https://royalconventionhall.com/','2026-12-22 14:38:21');
+(4,4,'Royal Convention Hall','Wedding and event venue website for a convention hall in Dhaka.','images/work/royal-convention-hall.png','https://royalconventionhall.com/','2026-12-22 14:38:21'),
+(5,20,'Nabara Realty','Property website to buy and sell land, flats and villas in Dhaka, with map search and a home loan calculator.','images/work/nabara-realty.jpg','https://corp5.zamanit.com.bd/','2026-12-28 12:00:31');
 /*!40000 ALTER TABLE `portfolio_items` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `projects`;
@@ -426,7 +429,7 @@ CREATE TABLE `projects` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `projects_order_id_unique` (`order_id`),
   CONSTRAINT `projects_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `projects` WRITE;
@@ -443,7 +446,8 @@ INSERT INTO `projects` VALUES
 (9,16,'Corporate Company Website for Karim Ahmed','2026-06-15','2026-12-22 14:38:21','2026-12-22 14:38:21',NULL),
 (10,17,'Fashion & Clothing Store for Farhana Akter','2026-05-16','2026-12-22 14:38:21','2026-12-22 14:38:21',NULL),
 (11,18,'Restaurant Food Ordering for Rahim Uddin','2026-04-21','2026-12-22 14:38:21','2026-12-22 14:38:21',NULL),
-(12,19,'Portfolio Website for Imran Chowdhury','2026-03-27','2026-12-22 14:38:21','2026-12-22 14:38:21',NULL);
+(12,19,'Portfolio Website for Imran Chowdhury','2026-03-27','2026-12-22 14:38:21','2026-12-22 14:38:21',NULL),
+(13,20,'Land & Real Estate Website for Farhana Akter','2026-11-13','2026-12-28 12:00:31','2026-12-28 12:00:31',NULL);
 /*!40000 ALTER TABLE `projects` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `reviews`;
@@ -520,7 +524,7 @@ CREATE TABLE `services` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `task_template` text DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `services` WRITE;
@@ -545,7 +549,9 @@ INSERT INTO `services` VALUES
 (17,'Non-profit & Education Website','A website for a foundation, school or non-profit with programs, news, events and an online donation appeal.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL),
 (18,'Portfolio Website','A personal site to show your work, CV and contact details.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL),
 (19,'Landing Page','A single page for a product, event or campaign.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL),
-(20,'Website Redesign','A new modern look and better speed for your existing website.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL);
+(20,'Website Redesign','A new modern look and better speed for your existing website.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL),
+(21,'Land & Real Estate Website','A property website for buying and selling land, flats, villas and offices, with plot prices per katha, search by area, type and budget, a location map and a home loan calculator.',NULL,NULL,NULL,NULL,1,'2026-12-28 17:50:00','2026-12-28 17:50:00',NULL),
+(22,'Hajj & Umrah Travel Website','A travel agency website for Hajj and Umrah with packages and prices, a cost calculator, visa and hotel information, guides and an enquiry form.','https://corp4.zamanit.com.bd/','Hajj & Umrah Travel Agency','images/work/hajj-umrah.jpg','Travel & tourism',1,'2026-12-28 18:00:00','2026-12-28 18:00:00',NULL);
 /*!40000 ALTER TABLE `services` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `settings`;
@@ -585,7 +591,7 @@ CREATE TABLE `task_submissions` (
   CONSTRAINT `task_submissions_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`),
   CONSTRAINT `task_submissions_submitted_by_foreign` FOREIGN KEY (`submitted_by`) REFERENCES `users` (`id`),
   CONSTRAINT `task_submissions_task_id_foreign` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `task_submissions` WRITE;
@@ -624,7 +630,10 @@ INSERT INTO `task_submissions` VALUES
 (31,33,3,'The work is ready, please check it.',NULL,'https://ecom6.zamanit.com.bd/','2026-12-20 14:38:21',1,'2026-12-21 14:38:21','Approved'),
 (32,34,4,'The work is ready, please check it.',NULL,'https://zamanit.com.bd/','2026-12-20 14:38:21',1,'2026-12-21 14:38:21','Approved'),
 (33,35,2,'The work is ready, please check it.',NULL,'https://zamanit.com.bd/','2026-12-20 14:38:21',1,'2026-12-21 14:38:21','Approved'),
-(34,36,3,'The work is ready, please check it.',NULL,'https://zamanit.com.bd/','2026-12-20 14:38:21',1,'2026-12-21 14:38:21','Approved');
+(34,36,3,'The work is ready, please check it.',NULL,'https://zamanit.com.bd/','2026-12-20 14:38:21',1,'2026-12-21 14:38:21','Approved'),
+(35,37,4,'The work is ready, please check it.',NULL,'https://corp5.zamanit.com.bd/','2026-12-26 12:00:31',1,'2026-12-27 12:00:31','Approved'),
+(36,38,2,'The work is ready, please check it.',NULL,'https://corp5.zamanit.com.bd/','2026-12-26 12:00:31',1,'2026-12-27 12:00:31','Approved'),
+(37,39,3,'The work is ready, please check it.',NULL,'https://corp5.zamanit.com.bd/','2026-12-26 12:00:31',1,'2026-12-27 12:00:31','Approved');
 /*!40000 ALTER TABLE `task_submissions` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `tasks`;
@@ -653,7 +662,7 @@ CREATE TABLE `tasks` (
   CONSTRAINT `tasks_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
   CONSTRAINT `tasks_revision_request_id_foreign` FOREIGN KEY (`revision_request_id`) REFERENCES `revision_requests` (`id`) ON DELETE SET NULL,
   CONSTRAINT `tasks_progress_range` CHECK (`progress` between 0 and 100)
-) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `tasks` WRITE;
@@ -694,7 +703,10 @@ INSERT INTO `tasks` VALUES
 (33,11,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-05-06','Approved',100,NULL,'2026-12-22 14:38:21','2026-12-22 14:38:21',NULL,0,NULL),
 (34,12,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-04-01','Approved',100,NULL,'2026-12-22 14:38:21','2026-12-22 14:38:21',NULL,0,NULL),
 (35,12,2,'Build the pages','Turn the approved design into responsive pages.','2026-04-08','Approved',100,NULL,'2026-12-22 14:38:21','2026-12-22 14:38:21',NULL,0,NULL),
-(36,12,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-04-11','Approved',100,NULL,'2026-12-22 14:38:21','2026-12-22 14:38:21',NULL,0,NULL);
+(36,12,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-04-11','Approved',100,NULL,'2026-12-22 14:38:21','2026-12-22 14:38:21',NULL,0,NULL),
+(37,13,4,'Design the main pages','Make the design for the home, product and contact pages in Figma.','2026-11-18','Approved',100,NULL,'2026-12-28 12:00:31','2026-12-28 12:00:31',NULL,0,NULL),
+(38,13,2,'Build the pages','Turn the approved design into responsive pages.','2026-11-25','Approved',100,NULL,'2026-12-28 12:00:31','2026-12-28 12:00:31',NULL,0,NULL),
+(39,13,3,'Set up the admin panel and database','Products, orders and the admin login.','2026-11-28','Approved',100,NULL,'2026-12-28 12:00:31','2026-12-28 12:00:31',NULL,0,NULL);
 /*!40000 ALTER TABLE `tasks` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `users`;
@@ -821,7 +833,6 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
-/*M!999999\- enable the sandbox mode */ 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
