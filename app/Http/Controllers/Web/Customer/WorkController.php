@@ -33,23 +33,25 @@ class WorkController extends Controller
 
     public function projects(Request $request): View
     {
+        $customer = $request->user();
+
         $orders = Order::with(['service', 'project.tasks'])
-            ->where('customer_id', $request->user()->id)
+            ->where('customer_id', $customer->id)
             ->whereHas('project')
             ->orderByDesc('id')
             ->get();
 
+        // How many shown pieces of work wait for the customer's answer, per order: [order id => number]
+        $waiting = [];
+        foreach (WorkUpdate::waitingFor($customer)->with('task.project')->get() as $update) {
+            $orderId = $update->task->project->order_id;
+            $waiting[$orderId] = ($waiting[$orderId] ?? 0) + 1;
+        }
+
         return view('customer.work.projects', [
             'running' => $orders->whereIn('status', Order::PROJECT_STATUSES),
             'delivered' => $orders->where('status', Order::COMPLETED),
-            // How many shown pieces of work wait for the customer's answer, per order
-            'waiting' => WorkUpdate::where('status', WorkUpdate::WAITING)
-                ->whereHas('task.project.order', function ($q) use ($request) {
-                    $q->where('customer_id', $request->user()->id);
-                })
-                ->with('task.project')
-                ->get()
-                ->countBy(fn ($u) => $u->task->project->order_id),
+            'waiting' => $waiting,
         ]);
     }
 }

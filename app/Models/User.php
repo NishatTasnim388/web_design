@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * One User class for all three roles (Party/Role pattern):
@@ -46,18 +48,39 @@ class User extends Authenticatable
     }
 
     /** When this user last opened a page ('tasks', 'feedback', 'work'), or null if never. */
-    public function seenAt(string $page): ?\Illuminate\Support\Carbon
+    public function seenAt(string $page): ?Carbon
     {
         $time = $this->seen_pages[$page] ?? null;
 
-        return $time ? \Illuminate\Support\Carbon::parse($time) : null;
+        return $time ? Carbon::parse($time) : null;
     }
 
     /** Remember that the user opened this page now (the red number in the menu starts again from 0). */
     public function markSeen(string $page): void
     {
-        $this->seen_pages = [$page => now()->toDateTimeString()] + ($this->seen_pages ?? []);
-        $this->saveQuietly();
+        $pages = $this->seen_pages ?? [];
+        $pages[$page] = now()->toDateTimeString();
+
+        $this->seen_pages = $pages;
+        $this->save();
+    }
+
+    /**
+     * The "Assign to" list: active team members, sorted by name. Each one has open_tasks_count
+     * (tasks not approved yet), so the admin sees who is free.
+     * $alsoId: one more member who is listed even when deactivated (the one who has the task now).
+     */
+    public static function teamForAssigning(?int $alsoId = null): Collection
+    {
+        return self::where('role', self::ROLE_TEAM_MEMBER)
+            ->where(function ($query) use ($alsoId) {
+                $query->where('status', 'active')->orWhere('id', $alsoId);
+            })
+            ->withCount(['assignedTasks as open_tasks_count' => function ($query) {
+                $query->where('status', '!=', Task::APPROVED);
+            }])
+            ->orderBy('name')
+            ->get();
     }
 
     public function isAdmin(): bool

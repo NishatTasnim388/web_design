@@ -10,6 +10,8 @@ use App\Models\Order;
 use App\Services\OrderService;
 use App\Support\Search;
 use App\Models\Service;
+use App\Models\User;
+use App\Models\WorkUpdate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -94,34 +96,22 @@ class OrderController extends Controller
     /** Save a new order (requirement 6.3). StoreOrderRequest has already checked the form. */
     public function store(StoreOrderRequest $request, OrderService $orders): RedirectResponse
     {
-        // A double click sends the form twice. The lock makes the second one wait, and then it finds the first order.
         $customer = $request->user();
         $data = $request->validated();
-        [$order, $isNew] = Cache::lock('place-order-'.$customer->id, 30)->block(15, function () use ($customer, $data, $orders, $request) {
-            $same = Order::where('customer_id', $customer->id)
-                ->where('service_id', $data['service_id'])
-                ->where('requirements', $data['requirements'] ?? '')
-                ->where('status', Order::PENDING)
-                ->where('created_at', '>=', now()->subSeconds(20))
-                ->first();
 
-            return $same ? [$same, false] : [$orders->place($customer, $data, $request->file('attachments', [])), true];
-        });
-        if (! $isNew) {
-            return redirect()->route('customer.orders.show', $order)->with('success', 'Your order has been placed. We will review it and send you a price and deadline.');
+        // A double click sends the form twice. The lock makes the second one wait (at most 15 seconds),
+        // and then it finds the order of the first one.
+        $lock = Cache::lock('place-order-'.$customer->id, 30);
+        $lock->block(15);
+        try {
+            $sameOrder = $this->sameOrderJustNow($customer, $data);
+            $order = $sameOrder ?? $orders->place($customer, $data, $request->file('attachments', []));
+        } finally {
+            $lock->release();
         }
 
-        // If the form was filled by the AI assistant, save the chat with the order (the admin can read it)
-        $chatId = $request->input('ai_conversation_id');
-        if ($chatId) {
-            $chat = AiConversation::where('id', $chatId)
-                ->where('customer_id', $request->user()->id)
-                ->whereNull('order_id')
-                ->first();
-            if ($chat) {
-                $chat->order_id = $order->id;
-                $chat->save();
-            }
+        if (! $sameOrder) {
+            $this->linkAiChat($request, $order);
         }
 
         return redirect()
@@ -134,16 +124,24 @@ class OrderController extends Controller
     {
         $this->checkOwner($request, $order);
 
+        $tasks = collect(); // both stay empty until the project starts
+        $workUpdates = collect();
+        if ($order->project) {
+            // The work on the website (only the task titles and their status are shown to the customer)
+            $tasks = $order->project->tasks()->orderBy('due_date')->orderBy('id')->get();
+
+            // The work the admin showed for checking, newest first (only the files the admin chose)
+            $workUpdates = WorkUpdate::whereIn('task_id', $tasks->pluck('id'))
+                ->with(['task', 'files', 'comments.author', 'comments.files'])
+                ->orderByDesc('id')
+                ->get();
+        }
+
         return view('customer.orders.show', [
             'order' => $order,
             'payments' => $order->payments()->orderBy('id')->get(),
-            // The work on the website (only the task titles and their status are shown to the customer)
-            'tasks' => $order->project ? $order->project->tasks()->orderBy('due_date')->orderBy('id')->get() : collect(),
-            // The work the admin showed for checking, newest first (only the files the admin chose)
-            'workUpdates' => $order->project
-                ? \App\Models\WorkUpdate::whereIn('task_id', $order->project->tasks()->select('id'))
-                    ->with(['task', 'files', 'comments.author', 'comments.files'])->orderByDesc('id')->get()
-                : collect(),
+            'tasks' => $tasks,
+            'workUpdates' => $workUpdates,
             // The customer's bug reports and change requests with their screenshots, newest first
             'changeRequests' => $order->revisionRequests()->with(['attachments', 'tasks.assignee'])->orderBy('id', 'desc')->get(),
         ]);
@@ -186,6 +184,35 @@ class OrderController extends Controller
     // ---------------------------------------------------------------------
     // Helper methods (used only inside this controller)
     // ---------------------------------------------------------------------
+
+    /** The same order placed in the last 20 seconds (a double click), or null. */
+    private function sameOrderJustNow(User $customer, array $data): ?Order
+    {
+        return Order::where('customer_id', $customer->id)
+            ->where('service_id', $data['service_id'])
+            ->where('requirements', $data['requirements'] ?? '')
+            ->where('status', Order::PENDING)
+            ->where('created_at', '>=', now()->subSeconds(20))
+            ->first();
+    }
+
+    /** If the form was filled by the AI assistant, save the chat with the order (the admin can read it). */
+    private function linkAiChat(Request $request, Order $order): void
+    {
+        $chatId = $request->input('ai_conversation_id');
+        if (! $chatId) {
+            return;
+        }
+
+        $chat = AiConversation::where('id', $chatId)
+            ->where('customer_id', $request->user()->id)
+            ->whereNull('order_id')
+            ->first();
+        if ($chat) {
+            $chat->order_id = $order->id;
+            $chat->save();
+        }
+    }
 
     /** Someone else's order: show "404 Not Found", so we do not even admit it exists. */
     private function checkOwner(Request $request, Order $order): void

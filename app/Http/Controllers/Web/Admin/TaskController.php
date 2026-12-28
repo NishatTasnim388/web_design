@@ -55,16 +55,7 @@ class TaskController extends Controller
     public function edit(Task $task): View
     {
         // Active members, plus the current one even if deactivated (so the form shows who has it now)
-        $members = User::where('role', User::ROLE_TEAM_MEMBER)
-            ->where(function ($query) use ($task) {
-                $query->where('status', 'active')->orWhere('id', $task->assigned_to);
-            })
-            // open_tasks_count: tasks not approved yet, so the admin sees who is free
-            ->withCount(['assignedTasks as open_tasks_count' => function ($query) {
-                $query->where('status', '!=', \App\Models\Task::APPROVED);
-            }])
-            ->orderBy('name')
-            ->get();
+        $members = User::teamForAssigning($task->assigned_to);
 
         return view('admin.tasks.edit', [
             'task' => $task,

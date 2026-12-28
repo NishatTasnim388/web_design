@@ -107,9 +107,11 @@ class PaymentController extends Controller
         }
 
         // The customer changes the mind (cash, then demo): the earlier waiting cash/demo payment of this step is closed.
-        $order->payments()->where('type', $type)->where('status', Payment::PENDING)
-            ->whereIn('method', [Payment::METHOD_CASH, Payment::METHOD_DEMO])->get()
-            ->each(fn (Payment $old) => $old->markAsFailed(['replaced' => true]));
+        $oldPayments = $order->payments()->where('type', $type)->where('status', Payment::PENDING)
+            ->whereIn('method', [Payment::METHOD_CASH, Payment::METHOD_DEMO])->get();
+        foreach ($oldPayments as $old) {
+            $old->markAsFailed(['replaced' => true]);
+        }
 
         $payment = $this->newPayment($order, $type, $method);
 

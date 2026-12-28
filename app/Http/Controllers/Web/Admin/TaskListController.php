@@ -8,8 +8,10 @@ use App\Models\Order;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -36,14 +38,10 @@ class TaskListController extends Controller
         if (! is_string($show) || ! isset(self::TABS[$show])) {
             $show = 'open'; // nothing chosen, or an unknown word in the address
         }
-        $memberId = (int) $request->query('member') ?: null;
-        $projectId = (int) $request->query('project') ?: null;
+        $memberId = $request->integer('member') ?: null;   // null = all members
+        $projectId = $request->integer('project') ?: null; // null = all projects
 
-        $query = Task::with([
-            'assignee', 'project.order.customer',
-            'submissions.submitter', 'submissions.reviewer', 'submissions.files',
-            'workUpdates.files', 'workUpdates.comments.author', 'workUpdates.comments.files',
-        ]);
+        $query = Task::with(Task::CARD_DATA)->with('project.order.customer');
 
         if ($show == 'review') {
             $query->where('status', Task::SUBMITTED);
@@ -78,23 +76,23 @@ class TaskListController extends Controller
             'projectId' => $projectId,
             'projects' => Project::with('order')->orderByDesc('id')->get(),
             'runningProjects' => $this->runningProjects(),
-            'members' => User::where('role', User::ROLE_TEAM_MEMBER)->where('status', 'active')
-                ->withCount(['assignedTasks as open_tasks_count' => function ($q) {
-                    $q->where('status', '!=', Task::APPROVED);
-                }])
-                ->orderBy('name')->get(),
+            'members' => User::teamForAssigning(),
         ]);
     }
 
     /** Add a task from the Tasks page: the admin chooses the project in the form. */
-    public function store(TaskRequest $request, TaskController $tasks, \App\Services\OrderService $orders): RedirectResponse
+    public function store(TaskRequest $request, TaskController $tasks, OrderService $orders): RedirectResponse
     {
-        $request->validate(
-            ['project_id' => ['required', 'integer', 'in:'.$this->runningProjects()->pluck('id')->implode(',')]],
-            ['project_id.required' => 'Please choose the project.', 'project_id.in' => 'Tasks can be added only to a running project.']
-        );
+        $request->validate([
+            'project_id' => ['required', 'integer', Rule::in($this->runningProjects()->pluck('id'))],
+        ], [
+            'project_id.required' => 'Please choose the project.',
+            'project_id.in' => 'Tasks can be added only to a running project.',
+        ]);
 
-        $tasks->store($request, Project::findOrFail($request->project_id), $orders);
+        // The project page already knows how to add a task, so its store() method does the work
+        $project = Project::findOrFail($request->project_id);
+        $tasks->store($request, $project, $orders);
 
         return redirect()->route('admin.tasks.index')
             ->with('success', 'Task "'.$request->title.'" was added.');

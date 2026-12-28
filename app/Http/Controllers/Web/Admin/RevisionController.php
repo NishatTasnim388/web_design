@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\TaskRequest;
 use App\Models\RevisionRequest;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WorkUpdate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -35,39 +36,32 @@ class RevisionController extends Controller
         // Counters for the filter buttons
         $counts = [
             'all' => $all->count(),
-            'open' => $all->filter(function ($r) {
-                return $r->statusLabel() == 'Open';
-            })->count(),
-            'assigned' => $all->filter(function ($r) {
-                return $r->statusLabel() == 'Assigned';
-            })->count(),
-            'resolved' => $all->filter(function ($r) {
-                return $r->statusLabel() == 'Resolved';
-            })->count(),
+            'open' => 0,
+            'assigned' => 0,
+            'resolved' => 0,
         ];
 
         // The filter: only the values we know; anything else shows all
         $show = $request->query('show');
-        if (in_array($show, ['open', 'assigned', 'resolved'])) {
-            $revisions = $all->filter(function ($r) use ($show) {
-                return strtolower($r->statusLabel()) == $show;
-            });
-        } else {
+        if (! in_array($show, ['open', 'assigned', 'resolved'])) {
             $show = 'all';
-            $revisions = $all;
         }
 
-        // For the "Assign to" list: only active team members
-        $members = User::where('role', User::ROLE_TEAM_MEMBER)
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get();
+        // One loop: count every label, and keep the requests that fit the filter
+        $revisions = collect();
+        foreach ($all as $revision) {
+            $label = strtolower($revision->statusLabel()); // open, assigned or resolved
+            $counts[$label]++;
+            if ($show == 'all' || $show == $label) {
+                $revisions->push($revision);
+            }
+        }
 
         return view('admin.revisions.index', [
             // Answers to work we showed (changes to send, customer replies to answer)
-            'workFeedback' => \App\Models\WorkUpdate::needingAttention(),
+            'workFeedback' => WorkUpdate::needingAttention(),
             'revisions' => $revisions,
-            'members' => $members,
+            'members' => User::teamForAssigning(),
             'counts' => $counts,
             'show' => $show,
         ]);

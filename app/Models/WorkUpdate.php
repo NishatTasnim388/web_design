@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * A piece of finished work the admin shows to the customer (e.g. the UI/UX design of the home page).
@@ -66,35 +69,62 @@ class WorkUpdate extends Model
         return self::STATUS_COLORS[$this->status];
     }
 
+    /** Work we showed to this customer that is not answered yet (a query: add ->get() or ->count()). */
+    public static function waitingFor(User $customer): Builder
+    {
+        return self::where('status', self::WAITING)
+            ->whereHas('task.project.order', function ($query) use ($customer) {
+                $query->where('customer_id', $customer->id);
+            });
+    }
+
     /**
      * Updates the admin should look at: changes not sent to the team member yet, or a customer
      * reply nobody of us has answered. Only for running orders. (Customer feedback page and its number.)
      */
-    public static function needingAttention(): \Illuminate\Support\Collection
+    public static function needingAttention(): Collection
     {
-        return self::with(['task.project.order.customer', 'task.assignee', 'files', 'comments.author', 'comments.files'])
+        $updates = self::with(['task.project.order.customer', 'task.assignee', 'files', 'comments.author', 'comments.files'])
             ->whereHas('task.project.order', function ($q) {
                 $q->whereNotIn('status', [Order::COMPLETED, Order::CANCELLED, Order::REJECTED]);
             })
             ->orderByDesc('id')
-            ->get()
-            ->filter(fn ($update) => $update->needsAdminAttention())
-            ->values();
+            ->get();
+
+        $list = [];
+        foreach ($updates as $update) {
+            if ($update->needsAdminAttention()) {
+                $list[] = $update;
+            }
+        }
+
+        return collect($list);
     }
 
     public function needsAdminAttention(): bool
     {
+        if ($this->needsForwarding()) {
+            return true;
+        }
+
+        // The last reply is from the customer, so nobody of us has answered it
         $last = $this->comments->last();
 
-        return $this->needsForwarding() || ($last && $last->author->isCustomer());
+        return $last && $last->author->isCustomer();
     }
 
     /** When the customer last did something here: answered, or wrote a reply. */
-    public function lastCustomerActivity(): ?\Illuminate\Support\Carbon
+    public function lastCustomerActivity(): ?Carbon
     {
-        $reply = $this->comments->filter(fn ($c) => $c->author->isCustomer())->max('created_at');
+        $time = $this->answered_at;
 
-        return collect([$this->answered_at, $reply])->filter()->max();
+        foreach ($this->comments as $comment) {
+            if ($comment->author->isCustomer() && $comment->created_at > $time) {
+                $time = $comment->created_at;
+            }
+        }
+
+        return $time;
     }
 
     /** The customer asked for changes and the admin has not sent them to the team member yet. */

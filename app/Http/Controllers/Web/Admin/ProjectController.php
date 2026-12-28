@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use App\Support\Search;
@@ -90,23 +91,13 @@ class ProjectController extends Controller
     /** One project: progress, tasks with their submissions to review, send preview, add task. */
     public function show(Project $project): View
     {
-        $tasks = $project->tasks()->with(['assignee', 'submissions.submitter', 'submissions.reviewer', 'submissions.files', 'workUpdates.files', 'workUpdates.comments.author', 'workUpdates.comments.files'])->orderBy('due_date')->orderBy('id')->get();
-
-        // For the "Assign to" list: only active team members
-        $members = User::where('role', User::ROLE_TEAM_MEMBER)
-            ->where('status', 'active')
-            // open_tasks_count: tasks not approved yet, so the admin sees who is free
-            ->withCount(['assignedTasks as open_tasks_count' => function ($query) {
-                $query->where('status', '!=', \App\Models\Task::APPROVED);
-            }])
-            ->orderBy('name')
-            ->get();
+        $tasks = $project->tasks()->with(Task::CARD_DATA)->orderBy('due_date')->orderBy('id')->get();
 
         return view('admin.projects.show', [
             'project' => $project,
             'order' => $project->order,
             'tasks' => $tasks,
-            'members' => $members,
+            'members' => User::teamForAssigning(),
         ]);
     }
 }

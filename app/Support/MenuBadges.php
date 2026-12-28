@@ -20,38 +20,75 @@ class MenuBadges
     public static function for(User $user): array
     {
         if ($user->isCustomer()) {
-            $seen = $user->seenAt('work');
-
-            return [
-                'customer.work.index' => WorkUpdate::where('status', WorkUpdate::WAITING)
-                    ->whereHas('task.project.order', fn ($q) => $q->where('customer_id', $user->id))
-                    ->when($seen, fn ($q) => $q->where('created_at', '>', $seen))
-                    ->count(),
-            ];
+            return ['customer.work.index' => self::newWork($user)];
         }
 
         if ($user->isAdmin()) {
-            $tasksSeen = $user->seenAt('tasks');
-            $feedbackSeen = $user->seenAt('feedback');
-
-            $handedIn = Task::where('status', Task::SUBMITTED)
-                ->when($tasksSeen, fn ($q) => $q->whereHas('submissions', fn ($s) => $s->where('submitted_at', '>', $tasksSeen)))
-                ->count();
-
-            $requests = RevisionRequest::where('status', 'Open')->whereDoesntHave('tasks')
-                ->when($feedbackSeen, fn ($q) => $q->where('created_at', '>', $feedbackSeen))
-                ->count();
-            $answers = WorkUpdate::needingAttention()
-                ->filter(fn ($update) => ! $feedbackSeen || $update->lastCustomerActivity()?->gt($feedbackSeen))
-                ->count();
-
             return [
-                'admin.tasks.index' => $handedIn,
-                'admin.revisions.index' => $requests + $answers,
+                'admin.tasks.index' => self::newHandedInTasks($user),
+                'admin.revisions.index' => self::newRequests($user) + self::newAnswers($user),
                 'admin.messages.index' => ContactMessage::where('is_read', false)->count(),
             ];
         }
 
         return [];
+    }
+
+    // In every method below: $seen = when the user last opened the page. Null = never, then everything is new.
+
+    /** Customer: finished work we showed, not answered yet. */
+    private static function newWork(User $user): int
+    {
+        $query = WorkUpdate::waitingFor($user);
+
+        $seen = $user->seenAt('work');
+        if ($seen) {
+            $query->where('created_at', '>', $seen);
+        }
+
+        return $query->count();
+    }
+
+    /** Admin: tasks the team handed in. */
+    private static function newHandedInTasks(User $user): int
+    {
+        $query = Task::where('status', Task::SUBMITTED);
+
+        $seen = $user->seenAt('tasks');
+        if ($seen) {
+            $query->whereHas('submissions', function ($submission) use ($seen) {
+                $submission->where('submitted_at', '>', $seen);
+            });
+        }
+
+        return $query->count();
+    }
+
+    /** Admin: change requests nobody works on yet. */
+    private static function newRequests(User $user): int
+    {
+        $query = RevisionRequest::where('status', 'Open')->whereDoesntHave('tasks');
+
+        $seen = $user->seenAt('feedback');
+        if ($seen) {
+            $query->where('created_at', '>', $seen);
+        }
+
+        return $query->count();
+    }
+
+    /** Admin: customer answers and replies to the work we showed. */
+    private static function newAnswers(User $user): int
+    {
+        $seen = $user->seenAt('feedback');
+        $number = 0;
+
+        foreach (WorkUpdate::needingAttention() as $update) {
+            if (! $seen || $update->lastCustomerActivity() > $seen) {
+                $number++;
+            }
+        }
+
+        return $number;
     }
 }

@@ -20,12 +20,13 @@ class MarkAlertsSeen
 
         if ($user && $request->isMethod('GET')) {
             $here = $this->pathOf($request->url());
-            $seen = Alert::where('user_id', $user->id)->where('is_read', false)->get(['id', 'link'])
-                ->filter(fn ($alert) => $this->pathOf($alert->link) == $here)
-                ->pluck('id');
+            $alerts = Alert::where('user_id', $user->id)->where('is_read', false)->get();
 
-            if ($seen->isNotEmpty()) {
-                Alert::whereIn('id', $seen)->update(['is_read' => true]);
+            foreach ($alerts as $alert) {
+                if ($this->pathOf($alert->link) == $here) {
+                    $alert->is_read = true;
+                    $alert->save();
+                }
             }
         }
 
@@ -35,6 +36,8 @@ class MarkAlertsSeen
     /** "http://localhost/Nishat/customer/orders/5#work-updates" -> "nishat/customer/orders/5" (no host, query or #part) */
     private function pathOf(string $link): string
     {
-        return strtolower(trim(parse_url(url($link), PHP_URL_PATH) ?? '', '/'));
+        $path = (string) parse_url(url($link), PHP_URL_PATH);
+
+        return strtolower(trim($path, '/'));
     }
 }

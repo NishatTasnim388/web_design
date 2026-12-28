@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\PortfolioItem;
 use App\Models\Review;
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\View\View;
 
 /**
@@ -15,6 +17,7 @@ use Illuminate\View\View;
  *   home()       GET /            Home page
  *   services()   GET /services    all services
  *   portfolio()  GET /portfolio   all finished projects
+ *   about()      GET /about       who we are, our team
  *   contact()    GET /contact     company details
  */
 class PageController extends Controller
@@ -53,8 +56,21 @@ class PageController extends Controller
 
     public function services(): View
     {
+        $services = $this->activeServices();
+
+        // The services under their group, in the order of Service::GROUPS. A group without a service is left out.
+        $groups = [];
+        foreach (Service::GROUPS as $group) {
+            foreach ($services as $service) {
+                if ($service->group() == $group) {
+                    $groups[$group][] = $service;
+                }
+            }
+        }
+
         return view('pages.services', [
-            'services' => $this->activeServices(),
+            'services' => $services,
+            'groups' => $groups,
         ]);
     }
 
@@ -69,9 +85,9 @@ class PageController extends Controller
     /** About us: who we are, our numbers and our team (the team members and the admin from the users table). */
     public function about(): View
     {
-        $team = \App\Models\User::whereIn('role', [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_TEAM_MEMBER])
+        $team = User::whereIn('role', [User::ROLE_ADMIN, User::ROLE_TEAM_MEMBER])
             ->where('status', 'active')
-            ->orderByRaw("role = ? desc", [\App\Models\User::ROLE_ADMIN]) // the admin (project lead) first
+            ->orderByRaw("role = ? desc", [User::ROLE_ADMIN]) // the admin (project lead) first
             ->orderBy('id')
             ->get();
 
@@ -96,9 +112,9 @@ class PageController extends Controller
     {
         return [
             [$this->liveWebsites()->count(), 'live websites we built'],
-            [\App\Models\Order::where('status', \App\Models\Order::COMPLETED)->count(), 'projects delivered to customers'],
+            [Order::where('status', Order::COMPLETED)->count(), 'projects delivered to customers'],
             [$this->activeServices()->count(), 'kinds of websites'],
-            [\App\Models\Order::ADVANCE_PERCENT.'%', 'advance to start the work'],
+            [Order::ADVANCE_PERCENT.'%', 'advance to start the work'],
         ];
     }
 

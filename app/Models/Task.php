@@ -43,6 +43,13 @@ class Task extends Model
         self::APPROVED => ['Done', 'bg-green-100 text-green-800'],
     ];
 
+    /** Everything the admin's task card shows. with(Task::CARD_DATA) loads it in one go, so the page stays fast. */
+    public const CARD_DATA = [
+        'assignee',
+        'submissions.submitter', 'submissions.reviewer', 'submissions.files',
+        'workUpdates.files', 'workUpdates.comments.author', 'workUpdates.comments.files',
+    ];
+
     protected $fillable = [
         'project_id', 'assigned_to', 'title', 'description', 'due_date',
         'status', 'progress', 'correction_note', 'revision_request_id', 'has_news', 'news_text',

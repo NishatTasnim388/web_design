@@ -1,5 +1,5 @@
 {{--
-    Services page: GET /services  (PageController@services gives $services)
+    Services page: GET /services  (PageController@services gives $services and $groups)
     The services are shown group by group (Service::group()), with a row of links to jump to a group.
 --}}
 @extends('layouts.public')
@@ -13,10 +13,6 @@
         subtitle="Pick the kind of website you need and place an order. We will review it and send you a price and a deadline." />
 
     @php
-        // ['Online shops' => [services...], ...] in the order of Service::GROUPS
-        $groups = $services->groupBy(fn ($service) => $service->group())
-            ->sortBy(fn ($list, $group) => array_search($group, \App\Models\Service::GROUPS));
-
         // What every website includes: [icon, title, text]
         $includes = [
             ['device', 'Works on every phone', 'Every page is made for phones, tablets and computers.'],
@@ -56,7 +52,7 @@
                 <div class="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
                     @foreach ($groups as $group => $list)
                         <a href="#{{ \Illuminate\Support\Str::slug($group) }}" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700">
-                            {{ $group }} <span class="rounded-full bg-gray-100 px-2 text-xs text-gray-500">{{ $list->count() }}</span>
+                            {{ $group }} <span class="rounded-full bg-gray-100 px-2 text-xs text-gray-500">{{ count($list) }}</span>
                         </a>
                     @endforeach
                 </div>

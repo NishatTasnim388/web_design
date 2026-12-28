@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\TaskSuggestionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -26,45 +27,36 @@ class TaskDraftController extends Controller
             return $this->projectClosed($project);
         }
 
-        $members = User::where('role', User::ROLE_TEAM_MEMBER)->where('status', 'active')->orderBy('name')->get();
+        $members = User::teamForAssigning();
         if ($members->isEmpty()) {
             return redirect()->route('admin.projects.show', $project)->with('error', 'Add an active team member first.');
         }
 
-        // What the admin just typed (after an error), or else the saved draft
-        $saved = $request->boolean('new') ? null : json_decode((string) $project->task_draft, true);
-        $rows = $request->old('tasks') ?: $saved;
-        $fromAi = (bool) $request->old('from_ai');
+        // The saved draft. "?new=1" in the address: forget it and make a new list.
+        $saved = null;
+        if ($project->task_draft && ! $request->boolean('new')) {
+            $saved = json_decode($project->task_draft, true);
+        }
 
+        // 1. What the admin just typed (after an error)   2. the saved draft   3. a new list
+        $rows = $request->old('tasks');
+        $fromAi = (bool) $request->old('from_ai');
+        if (! $rows) {
+            $rows = $saved;
+        }
         if (! $rows) {
             $answer = $suggestions->suggest($project->order);
             $fromAi = $answer['fromAi'];
-
-            // The member with the least unfinished work comes first
-            $byWork = $members->sortBy(fn ($member) => Task::where('assigned_to', $member->id)->where('status', '!=', Task::APPROVED)->count())->values();
-            $existing = $project->tasks()->pluck('title')->map(fn ($title) => strtolower($title))->all();
-
-            // Due dates are spread from today to the deadline of the order
-            $deadline = $project->order->deadline;
-            $days = $deadline && $deadline->isFuture() ? (int) ceil(now()->diffInDays($deadline)) : 14;
-
-            $rows = [];
-            foreach ($answer['tasks'] as $i => $task) {
-                $rows[] = [
-                    'selected' => in_array(strtolower($task['title']), $existing) ? null : 1, // not the same task twice
-                    'title' => $task['title'],
-                    'description' => $task['description'],
-                    'due_date' => now()->addDays(max(1, (int) ceil($days * ($i + 1) / count($answer['tasks']))))->format('Y-m-d'),
-                    'assigned_to' => $byWork[$i % $byWork->count()]->id,
-                ];
-            }
-            // Two empty rows for the admin's own tasks
-            for ($i = 0; $i < 2; $i++) {
-                $rows[] = ['selected' => null, 'title' => '', 'description' => '', 'due_date' => now()->addDays($days)->format('Y-m-d'), 'assigned_to' => $byWork[0]->id];
-            }
+            $rows = $this->makeRows($project, $answer['tasks'], $members);
         }
 
-        return view('admin.tasks.suggest', ['project' => $project, 'members' => $members, 'rows' => $rows, 'fromAi' => $fromAi, 'isSaved' => (bool) $saved]);
+        return view('admin.tasks.suggest', [
+            'project' => $project,
+            'members' => $members,
+            'rows' => $rows,
+            'fromAi' => $fromAi,
+            'isSaved' => (bool) $saved,
+        ]);
     }
 
     public function store(Request $request, Project $project): RedirectResponse
@@ -81,7 +73,15 @@ class TaskDraftController extends Controller
         }
 
         // Only the ticked rows are checked and saved
-        $chosen = array_filter((array) $request->input('tasks'), fn ($row) => ! empty($row['selected']));
+        $chosen = [];
+        $notChosen = [];
+        foreach ((array) $request->input('tasks') as $number => $row) {
+            if (! empty($row['selected'])) {
+                $chosen[$number] = $row;
+            } else {
+                $notChosen[$number] = $row;
+            }
+        }
         if (! $chosen) {
             return back()->withInput()->with('error', 'Please tick at least one task.');
         }
@@ -114,9 +114,57 @@ class TaskDraftController extends Controller
         }
 
         // The rows that were not ticked stay in the draft for later
-        $this->saveDraft($project, array_diff_key((array) $request->input('tasks'), $chosen));
+        $this->saveDraft($project, $notChosen);
 
         return redirect()->route('admin.projects.show', $project)->with('success', count($chosen).' task(s) added.');
+    }
+
+    /** A new draft list: every suggested task gets a due date and a team member, and at the end come two empty rows. */
+    private function makeRows(Project $project, array $tasks, Collection $members): array
+    {
+        // The member with the least unfinished work comes first
+        $byWork = $members->sortBy('open_tasks_count')->values();
+
+        // Titles the project already has, so the same task is not ticked twice
+        $existing = [];
+        foreach ($project->tasks as $task) {
+            $existing[] = strtolower($task->title);
+        }
+
+        // How many days are there for the work? Until the deadline, or 14 when there is none.
+        $deadline = $project->order->deadline;
+        $days = 14;
+        if ($deadline && $deadline->isFuture()) {
+            $days = (int) ceil(now()->diffInDays($deadline));
+        }
+
+        $rows = [];
+        $total = count($tasks);
+        foreach ($tasks as $i => $task) {
+            // The due dates are spread evenly: 4 tasks in 20 days = day 5, 10, 15 and 20
+            $dayNumber = max(1, (int) ceil($days * ($i + 1) / $total));
+
+            $rows[] = [
+                'selected' => in_array(strtolower($task['title']), $existing) ? null : 1,
+                'title' => $task['title'],
+                'description' => $task['description'],
+                'due_date' => now()->addDays($dayNumber)->format('Y-m-d'),
+                'assigned_to' => $byWork[$i % $byWork->count()]->id, // the members take turns
+            ];
+        }
+
+        // Two empty rows for the admin's own tasks
+        for ($i = 0; $i < 2; $i++) {
+            $rows[] = [
+                'selected' => null,
+                'title' => '',
+                'description' => '',
+                'due_date' => now()->addDays($days)->format('Y-m-d'),
+                'assigned_to' => $byWork[0]->id,
+            ];
+        }
+
+        return $rows;
     }
 
     /** The website is delivered: no new tasks. */
@@ -128,8 +176,14 @@ class TaskDraftController extends Controller
     /** Rows without a title are dropped; no row left means no draft. */
     private function saveDraft(Project $project, array $rows): void
     {
-        $rows = array_values(array_filter($rows, fn ($row) => filled($row['title'] ?? null)));
-        $project->task_draft = $rows ? json_encode($rows) : null;
+        $draft = [];
+        foreach ($rows as $row) {
+            if (filled($row['title'] ?? null)) {
+                $draft[] = $row;
+            }
+        }
+
+        $project->task_draft = $draft ? json_encode($draft) : null;
         $project->save();
     }
 }

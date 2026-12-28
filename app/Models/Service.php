@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Service extends Model
 {
@@ -22,19 +23,26 @@ class Service extends Model
     /** The groups on the Services page, in this order. */
     public const GROUPS = ['Online shops', 'Food & restaurants', 'Business & organisations', 'Events & venues', 'Other websites'];
 
+    /** Words in a service's name that tell its group. The first group with a fitting word is taken. */
+    private const GROUP_WORDS = [
+        'Food & restaurants' => ['food', 'restaurant'],
+        'Online shops' => ['shop', 'store', 'commerce'],
+        'Events & venues' => ['event', 'venue', 'wedding'],
+        'Business & organisations' => ['business', 'company', 'estate', 'travel', 'care', 'education'],
+    ];
+
     /** Which group of the Services page this service belongs to (found from words in its name). */
     public function group(): string
     {
         $name = strtolower($this->name);
 
-        return match (true) {
-            str_contains($name, 'food') || str_contains($name, 'restaurant') => 'Food & restaurants',
-            str_contains($name, 'shop') || str_contains($name, 'store') || str_contains($name, 'commerce') => 'Online shops',
-            str_contains($name, 'event') || str_contains($name, 'venue') || str_contains($name, 'wedding') => 'Events & venues',
-            str_contains($name, 'business') || str_contains($name, 'company') || str_contains($name, 'estate')
-                || str_contains($name, 'travel') || str_contains($name, 'care') || str_contains($name, 'education') => 'Business & organisations',
-            default => 'Other websites',
-        };
+        foreach (self::GROUP_WORDS as $group => $words) {
+            if (Str::contains($name, $words)) { // true when the name has at least one of the words
+                return $group;
+            }
+        }
+
+        return 'Other websites';
     }
 
     /** "What you get" on the Services page: 4 short points for each kind of website. */
