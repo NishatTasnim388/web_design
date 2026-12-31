@@ -23,7 +23,7 @@
 
         // One short line under each category heading
         $lines = [
-            'Online shops' => 'Shops for clothes, gadgets, skincare, furniture and CCTV, with cart and payment.',
+            'Online shops' => 'Shops for clothes, gadgets, skincare, furniture and CCTV, and marketplaces with many sellers.',
             'Food ordering' => 'Order food online from one restaurant or from many.',
             'Corporate & real estate' => 'Company profiles and property listings that bring in enquiries.',
             'Travel & tourism' => 'Tour, Hajj and Umrah packages with trip requests for travel agencies.',

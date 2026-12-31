@@ -69,6 +69,9 @@ class Service extends Model
         'Portfolio Website' => ['Your work with photos', 'CV and skills', 'Contact form', 'Links to your social media'],
         'Landing Page' => ['One page made to convert', 'Call-to-action buttons', 'Sign-up or enquiry form', 'Fast on mobile data'],
         'Website Redesign' => ['A fresh, modern design', 'Faster pages', 'Works on every phone', 'Your old content moved over'],
+        'Web Design Company Website' => ['Services and prices', 'Portfolio of your work', 'Website cost calculator', 'Free quote form and WhatsApp button'],
+        'Multi-vendor E-commerce Website' => ['Many sellers in one shop', 'Sign-up for sellers', 'Flash sales, offers and top brands', 'Wishlist, cart and order tracking'],
+        'Multi-vendor Lifestyle Store' => ['Fashion, home, kitchen, beauty and tech', 'Sign-up for sellers', 'Cash on delivery', 'Wishlist, cart and order tracking'],
     ];
 
     /** The points of this service; a new service the admin added gets general points. */

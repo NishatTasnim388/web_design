@@ -49,6 +49,11 @@ class ServiceSeeder extends Seeder
             ['name' => 'Portfolio Website', 'description' => 'A personal site to show your work, CV and contact details.', 'demo_url' => null],
             ['name' => 'Landing Page', 'description' => 'A single page for a product, event or campaign.', 'demo_url' => null],
             ['name' => 'Website Redesign', 'description' => 'A new modern look and better speed for your existing website.', 'demo_url' => null],
+
+            // Web design company and multi-vendor marketplaces
+            ['name' => 'Web Design Company Website', 'description' => 'A website for a web design company with services, prices, a portfolio, a cost calculator, a blog and a free quote form.', 'demo_url' => 'https://corp6.zamanit.com.bd/', 'demo_name' => 'Opal Web Studio', 'demo_image' => 'images/work/opal-web-studio.jpg', 'demo_category' => 'Corporate & real estate'],
+            ['name' => 'Multi-vendor E-commerce Website', 'description' => 'An online marketplace where many sellers sell their products, with flash sales, top brands, wishlist, cart and order tracking.', 'demo_url' => 'https://ecom9.zamanit.com.bd/', 'demo_name' => 'ShopShelf', 'demo_image' => 'images/work/shopshelf.jpg', 'demo_category' => 'Online shops'],
+            ['name' => 'Multi-vendor Lifestyle Store', 'description' => 'A marketplace for fashion, home, kitchen, beauty and tech products from independent sellers, with cash on delivery and order tracking.', 'demo_url' => 'https://ecom10.zamanit.com.bd/', 'demo_name' => 'Velvet Row', 'demo_image' => 'images/work/velvet-row.jpg', 'demo_category' => 'Online shops'],
         ];
 
         foreach ($services as $service) {

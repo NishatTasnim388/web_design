@@ -524,7 +524,7 @@ CREATE TABLE `services` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `task_template` text DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `services` WRITE;
@@ -551,7 +551,10 @@ INSERT INTO `services` VALUES
 (19,'Landing Page','A single page for a product, event or campaign.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL),
 (20,'Website Redesign','A new modern look and better speed for your existing website.',NULL,NULL,NULL,NULL,1,'2026-12-22 14:22:29','2026-12-22 14:22:29',NULL),
 (21,'Land & Real Estate Website','A property website for buying and selling land, flats, villas and offices, with plot prices per katha, search by area, type and budget, a location map and a home loan calculator.',NULL,NULL,NULL,NULL,1,'2026-12-28 17:50:00','2026-12-28 17:50:00',NULL),
-(22,'Hajj & Umrah Travel Website','A travel agency website for Hajj and Umrah with packages and prices, a cost calculator, visa and hotel information, guides and an enquiry form.','https://corp4.zamanit.com.bd/','Hajj & Umrah Travel Agency','images/work/hajj-umrah.jpg','Travel & tourism',1,'2026-12-28 18:00:00','2026-12-28 18:00:00',NULL);
+(22,'Hajj & Umrah Travel Website','A travel agency website for Hajj and Umrah with packages and prices, a cost calculator, visa and hotel information, guides and an enquiry form.','https://corp4.zamanit.com.bd/','Hajj & Umrah Travel Agency','images/work/hajj-umrah.jpg','Travel & tourism',1,'2026-12-28 18:00:00','2026-12-28 18:00:00',NULL),
+(23,'Web Design Company Website','A website for a web design company with services, prices, a portfolio, a cost calculator, a blog and a free quote form.','https://corp6.zamanit.com.bd/','Opal Web Studio','images/work/opal-web-studio.jpg','Corporate & real estate',1,'2026-12-31 11:00:00','2026-12-31 11:00:00',NULL),
+(24,'Multi-vendor E-commerce Website','An online marketplace where many sellers sell their products, with flash sales, top brands, wishlist, cart and order tracking.','https://ecom9.zamanit.com.bd/','ShopShelf','images/work/shopshelf.jpg','Online shops',1,'2026-12-31 11:00:00','2026-12-31 11:00:00',NULL),
+(25,'Multi-vendor Lifestyle Store','A marketplace for fashion, home, kitchen, beauty and tech products from independent sellers, with cash on delivery and order tracking.','https://ecom10.zamanit.com.bd/','Velvet Row','images/work/velvet-row.jpg','Online shops',1,'2026-12-31 11:00:00','2026-12-31 11:00:00',NULL);
 /*!40000 ALTER TABLE `services` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `settings`;
